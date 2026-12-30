@@ -1,13 +1,73 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - phar://vendor/phpstan/phpstan/phpstan.phar/conf/bleedingEdge.neon
 
 parameters:
+    # tests/Architecture, tests/Browser and tests/Feature are not in this list: Pest runs each test
+    # as a method of the test case, and PHPStan cannot see this.
     paths:
         - app/
         - bootstrap/app.php
         - config/
         - database/
+        - lang/
         - routes/
+        - tests/PhpStan/
 
     level: max
+
+    # The options that level max does not include.
+    checkBenevolentUnionTypes: true
+    checkMissingOverrideMethodAttribute: true
+    checkUninitializedProperties: true
+    reportAnyTypeWideningInVarTag: true
+    reportIgnoresWithoutComments: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    # Off: checked form data is an array, and its type does not name the keys.
+    reportPossiblyNonexistentGeneralArrayOffset: false
+
+    # Each method that can refuse a request must say so with @throws.
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+        checkedExceptionClasses:
+            - App\Support\Refusal
+
+    # The options of Larastan that are off at the start.
+    checkAuthCallsWhenInRequestScope: true
+    checkDispatchInTransactionAfterCommit: true
+    checkJobSerializesModels: true
+    checkMissingTranslations: true
+    checkModelMethodVisibility: true
+    checkModelProperties: true
+    checkUniqueJobUniqueFor: true
+    checkUniqueJobUniqueId: true
+    noImplicitQueryBuilderCall: true
+    noUnnecessaryEnumerableToArrayCalls: true
+    parseModelCastsMethod: true
+    # Off: a setting that has a fixed value today makes each question about it "always true".
+    checkConfigTypes: false
+    # Off: it does not see that the middleware of Inertia uses app.blade.php.
+    checkUnusedViews: false
+
+    strictRules:
+        # Off: it also reports the normal methods of the query builder.
+        dynamicCallOnStaticMethod: false
+
+services:
+    -
+        class: Tests\PhpStan\ModuleLimits
+        tags:
+            - phpstan.restrictedClassNameUsageExtension
+    -
+        class: Tests\PhpStan\RestrictedCalls
+        tags:
+            - phpstan.restrictedFunctionUsageExtension
+            - phpstan.restrictedMethodUsageExtension
+    -
+        class: Tests\PhpStan\TransactionThrowType
+        tags:
+            - phpstan.dynamicStaticMethodThrowTypeExtension

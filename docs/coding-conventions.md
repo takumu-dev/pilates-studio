@@ -1,0 +1,191 @@
+# Coding conventions
+
+These rules apply to all code in this repository. **[checked]** means that `composer check` fails when the code breaks the rule. A review checks the other rules.
+
+Some rules name code that does not exist yet. The first change that needs this code adds it as this document describes it.
+
+## Modules
+
+The application has ten modules. Each module owns its tables, and no module reads or changes the tables of a different module.
+
+| Module | What it does | Menu numbers |
+| --- | --- | --- |
+| `Schedule` | Sessions: plan, repeat, change, cancel | 100–199 |
+| `Booking` | Bookings, private requests, attendance | 200–299 |
+| `Credits` | Credits: add, use, return, expire, history | 300–399 |
+| `Sales` | Products, purchases, invoices, pauses, refunds | 400–499 |
+| `Payments` | Payments by staff, and payments through a gateway | 500–599 |
+| `People` | Users, roles, consent, personal data | 600–699 |
+| `Places` | Locations, rooms, spots, and the local day | 700–799 |
+| `InstructorPay` | Rates, and the pay for a month | 800–899 |
+| `Reports` | Reports for the owner and the managers | 900–999 |
+| `Messages` | Emails | No menu |
+
+The user accounts of the starter kit are still in `app/Models/User.php` and `app/Http/`. All modules can use the class `User` until it moves to `People`.
+
+### Folders
+
+```text
+app/Modules/Booking/
+    Actions/    public: change data, for example BookSpot
+    Queries/    public: read data, for example FindFreeSpots
+    Data/       public: the values that actions and queries take and give
+    Http/       private: controllers and form requests
+    Models/     private: one model for each table of the module
+```
+
+- Only `Actions`, `Queries` and `Data` are public. Other code cannot use a different class of the module. **[checked]**
+- A public class does not take or give a model or a different private class. It uses data classes and simple values. If not, other modules can change a table through the model. **[checked]**
+- An action has one public method, `handle()`. A query has one public method, `get()`. **[checked]**
+- `DB::table()`, `DB::statement()` and similar calls are not permitted in `app/`, because they reach the tables of all modules. Use a model. **[checked]**
+- A row stores the number of a row in a different module, for example `member_id`. The migration can add a foreign key, but the model has no relation to the other module.
+- Only `People` stores a name, an email address or a phone number. Other modules store the number of the member. Then a deletion of personal data cannot miss a place.
+- A controller has no business rules. It checks the form, calls one action or some queries, and gives the page.
+- Put code in `app/Support/` only when two modules use it and it knows no module.
+
+### Files that each module has for itself
+
+Two changes in different modules must not touch the same file. For this reason, each module has its own files, and the application collects them. A name with two words has a hyphen here, for example `routes/modules/instructor-pay.php`. Only the PHP classes have the form `InstructorPay`.
+
+| File | Contents |
+| --- | --- |
+| `routes/modules/booking.php` | Routes |
+| `lang/en/booking.php`, `lang/id/booking.php` | Texts |
+| `resources/js/modules/booking/menu.ts` | Items of the main menu |
+| `resources/js/modules/booking/types.ts` | TypeScript types of its pages. Import them directly. |
+| `resources/js/pages/booking/` | Pages |
+| `database/seeders/Modules/BookingSeeder.php` | Demo data |
+| `database/factories/Modules/Booking/Models/` | Factories. Each factory sets `$model`. |
+| `tests/Feature/Booking/`, `tests/Browser/Booking/` | Tests |
+
+A menu file gives its items with an `order` from the table of modules:
+
+```ts
+export default [
+    { title: 'Bookings', href: bookings(), icon: CalendarCheck, order: 200 },
+] satisfies MenuItem[];
+```
+
+A seeder that needs the data of a different module starts that seeder first. `callOnce()` makes sure that each seeder runs one time:
+
+```php
+$this->callOnce(PlacesSeeder::class);
+```
+
+## Actions
+
+This action shows the rules of this section:
+
+```php
+final readonly class BookSpot
+{
+    public function __construct(private UseCredit $useCredit) {}
+
+    /**
+     * @throws Refusal
+     */
+    public function handle(int $spotId, int $memberId): int
+    {
+        try {
+            return DB::transaction(function () use ($spotId, $memberId): int {
+                $booking = Booking::query()->create(['spot_id' => $spotId, 'member_id' => $memberId]);
+                $this->useCredit->handle($memberId);
+
+                return $booking->id;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new Refusal(BookSpotRefusal::SpotTaken, ['spot' => $spotId]);
+        }
+    }
+}
+```
+
+### Refuse a request
+
+- When a rule does not permit a request, the action throws a `Refusal`. It does not return a result such as `false`, because a caller can forget to look at it.
+- The reason is a case of an enum in `Data/` that implements `RefusalReason`. Its value is the key of the text, for example `booking.refusals.spot_taken`. Each reason has a text in both languages. **[checked]**
+- Each method that can refuse says so with `@throws Refusal`. PHPStan also finds a refusal inside `DB::transaction()`. **[checked]**
+- A controller does not catch a `Refusal`. The class shows itself: the user goes back to the same page, sees the reason as a message, and the page has new data. The refusal is not in the error log.
+- A task of the scheduler or the queue catches the `Refusal` and continues with the next item.
+- A mistake in a form, for example an empty field, is not a refusal. A form request finds it, and the page shows it at the field.
+
+### Transactions and locks
+
+- An action that writes more than one row, or that checks before it writes, does all its work in one `DB::transaction()`. A refusal then undoes everything.
+- Rules that two requests can break at the same time are also in the database, as a unique index, an exclusion constraint or a check. The action catches the error of the database outside the transaction and throws a `Refusal`. After such an error, PostgreSQL accepts no more commands in the same transaction.
+- All locks use the same order: **room, session, member, purchase**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
+- Each module locks only its own rows. An action of a different module asks for the lock through a public action.
+- After the last lock, read the state again. The data from before the lock can be old.
+- Emails and jobs start only after the transaction is complete. **[checked for jobs that start inside a transaction]**
+
+## Money, time and days
+
+- Money is a whole number of rupiah, in the type `App\Support\Rupiah`. There are no decimals. The column has the type `bigInteger`, and its name ends with `_rupiah`.
+- A calculation with a percentage uses whole numbers and rounds one time, at the end.
+- `float()` and `double()` columns are not permitted, because they round their values. **[checked]**
+- A time is in UTC, in the database and in PHP. The column has the type `timestamp`, and its name ends with `_at`.
+- A day is a day at a location, in the type `App\Support\LocalDay`. The column has the type `date`, and its name ends with `_on`. A day has no time zone.
+- Only `Places` knows the time zones. It answers two questions: which day is it now at this location, and on which day is this time at this location. Other code does not use `today()`, `startOfDay()`, `setTimezone()` and similar calls, because they give the day in UTC. **[checked]**
+- `Rupiah` and `LocalDay` do not change after they are made. They accept no value that is not valid, and their methods give a new value.
+
+## Names and texts
+
+- One thing has one name in the code, in the database and on the pages. Do not use a second word for it.
+- These words are easy to mix up:
+
+| Use | Not |
+| --- | --- |
+| `session` for the event in a room | `class`, `appointment` |
+| `credit` for the unit that a member buys | `session`, `token` |
+| `spot` for a reformer or a mat on the map | `seat`, `bed` |
+| `member` | `customer`, `client` |
+| `instructor` | `teacher`, `trainer` |
+| `location` | `branch`, `studio` |
+
+- An action is a verb with an object: `BookSpot`, `CancelSession`. A query starts with `Find`, `List` or `Count`. An enum of reasons is the action with `Refusal`: `BookSpotRefusal`.
+- A table name is the plural of its model, as Laravel does it.
+- PHP code has no fixed text for the user. It uses a key: `__('booking.booked')`. The key must exist. **[checked]**
+- Each text is in English and in Indonesian, with the same values such as `:spot`. **[checked]**
+
+## Tests
+
+A test does what a user or an outside system does, and checks what they can see. It does not check private classes, table names or the order of calls. Such a test breaks when the code changes, although the application is correct.
+
+There are three test points:
+
+| Test point | What it tests |
+| --- | --- |
+| **HTTP requests**, in `tests/Feature/` | All rules. The test signs in, sends requests, moves the clock, runs the scheduler, and reads the result from the next page, the emails or an export. It uses a real PostgreSQL database. |
+| **The gateway contract** | Each payment gateway, also the mock gateway, passes the same tests with saved messages. |
+| **The browser**, in `tests/Browser/` | The main flows, in the size of a phone. |
+
+Only one kind of test is permitted below these points: for each rule that the database protects, one test goes around the application and proves that the database refuses the wrong data.
+
+- Factories can make the start situation of a test. The result comes from a page, an email or an export.
+- A test for requests at the same time uses real connections. A test inside one transaction cannot find this problem.
+- A rule with days has tests for the last minute of a day and for more than one time zone.
+- `tests/Architecture/` and `tests/PhpStan/` check these conventions and not the application.
+
+### Prove the credit and money rules
+
+A mistake in a credit or an amount costs real money, so a green test is not sufficient. It must also be able to fail. A change of `Credits`, `Sales`, `Payments` or `InstructorPay` does these steps:
+
+1. Write at least one test for each rule. The name of the test says the rule in plain words.
+2. When all tests are green, break one rule in the code. For example, change `<=` to `<`, remove a condition, or remove a lock.
+3. Run the tests. One or more tests must fail. If all tests are green, the rule has no real test: write one.
+4. Put the code back, and do the same with the next rule.
+5. Put a table in the pull request: the rule, the break, and the test that failed.
+
+## Strict checks
+
+- Each PHP file starts with `declare(strict_types=1)`, and each class is `final` or `abstract`. **[checked]**
+- PHPStan runs at its highest level with the [strict rules](https://github.com/phpstan/phpstan-strict-rules). ESLint uses the strict rules with types, and each warning is an error. **[checked]**
+- A check that is off has its reason beside it in `phpstan.neon` or `eslint.config.js`.
+- An exception for one line of PHP names the check and the reason. **[checked]**
+
+    ```php
+    // @phpstan-ignore phpstanApi.method (composer.lock keeps the version of PHPStan)
+    ```
+
+- An exception in TypeScript or Vue goes into `eslint.config.js` with its reason. A comment in the code cannot turn a rule off. **[checked]**
+- `docker compose run --rm app composer fix` corrects the format.

@@ -56,7 +56,7 @@ A release also needs `scripts/signoff.sh release`. It builds the production imag
 - `develop` is the default branch, and `main` has only released versions.
 - Make a `feature/<name>` branch from `develop`, and open a pull request into `develop`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
-- Each module has its own route file in `routes/modules/` and its own language files in `lang/<language>/`.
+- The [coding conventions](docs/coding-conventions.md) say where code goes, how a rule refuses a request, and how a change proves its credit and money rules.
 
 ## License
 
