@@ -43,7 +43,7 @@ final class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'version' => $request->user() ? config('app.version') : null,
+            'version' => $request->user() !== null ? config('app.version') : null,
             'auth' => [
                 'user' => $request->user(),
             ],

@@ -41,8 +41,9 @@ final class AppServiceProvider extends ServiceProvider
         // attacker could then receive the link that sets a new password. A command has no visitor, and
         // the command that makes the links for the pages must make them without an address.
         if (app()->isProduction() && ! app()->runningInConsole()) {
-            URL::useOrigin(config()->string('app.url'));
-            URL::forceScheme(parse_url(config()->string('app.url'), PHP_URL_SCHEME) ?: 'https');
+            $address = config()->string('app.url');
+            URL::useOrigin($address);
+            URL::forceHttps(str_starts_with($address, 'https://'));
         }
 
         DB::prohibitDestructiveCommands(
