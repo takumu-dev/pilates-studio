@@ -42,8 +42,7 @@ test('the pages are in the language of the user after the sign-in', function () 
         ->fill('email', 'member@example.com')
         ->fill('password', 'password')
         ->press('@login-button')
-        ->assertPathIs('/dashboard')
-        ->press('Open or close the menu')
+        ->assertPathIs('/schedule')
         ->assertSee('Schedule')
         ->assertNoJavaScriptErrors();
 });
@@ -53,11 +52,11 @@ test('a user changes the language in the profile, and sees it on the next page',
 
     visit('/settings/profile')->resize(360, 740)
         ->assertSee('Bahasa halaman dan email')
-        ->click('main [aria-label="English"] >> nth=1')
+        ->click('main [aria-label="English"]')
         ->assertSee('The language of the pages and the emails')
         ->assertScript('document.documentElement.scrollWidth <= 360')
-        ->click('Appearance')
-        ->assertSee('The colors of the pages on this device')
+        ->click('Security')
+        ->assertSee('Confirm your password')
         ->assertNoJavaScriptErrors();
 });
 
@@ -67,4 +66,4 @@ test('the pages of the account have no serious accessibility problem', function 
     visit($path)->resize(360, 740)
         ->assertScript('document.documentElement.scrollWidth <= 360')
         ->assertNoAccessibilityIssues();
-})->with(['/dashboard', '/settings/profile', '/settings/appearance']);
+})->with(['/schedule', '/settings/profile']);

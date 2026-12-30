@@ -43,7 +43,7 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />{{
+                <LockKeyhole class="size-5" aria-hidden="true" />{{
                     t('settings.recovery_codes.title')
                 }}
             </CardTitle>
@@ -58,7 +58,7 @@ onMounted(async () => {
                 <Button class="w-fit" @click="toggleRecoveryCodesVisibility">
                     <component
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
-                        class="size-4"
+                        aria-hidden="true"
                     />
                     {{
                         isRecoveryCodesVisible
@@ -76,7 +76,7 @@ onMounted(async () => {
                     @success="fetchRecoveryCodes"
                 >
                     <Button
-                        variant="secondary"
+                        variant="outline"
                         type="submit"
                         :disabled="processing"
                     >
@@ -98,7 +98,7 @@ onMounted(async () => {
                 <div v-else class="mt-3 space-y-3">
                     <div
                         ref="recoveryCodeSectionRef"
-                        class="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                        class="grid gap-1 rounded-lg bg-muted p-4 font-semibold tabular-nums"
                     >
                         <div v-if="!recoveryCodesList.length" class="space-y-2">
                             <div

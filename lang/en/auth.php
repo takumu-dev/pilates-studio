@@ -11,14 +11,12 @@ return [
     'hide_password' => 'Hide password',
     'log_in' => [
         'title' => 'Log in',
-        'description' => 'Enter your email and password.',
         'forgot_password' => 'Forgot your password?',
         'remember' => 'Remember me',
         'no_account' => 'No account yet?',
     ],
     'register' => [
         'title' => 'Create account',
-        'description' => 'Enter your details to create an account.',
         'have_account' => 'Already have an account?',
     ],
     'forgot_password' => [
@@ -29,7 +27,6 @@ return [
     ],
     'reset_password' => [
         'title' => 'Set a new password',
-        'description' => 'Enter your new password.',
         'new_password' => 'New password',
         'save' => 'Save password',
     ],
@@ -53,6 +50,6 @@ return [
         'recovery_description' => 'Enter one of the recovery codes that you saved.',
         'recovery_code' => 'Recovery code',
         'use_code' => 'Use a code from the app',
-        'continue' => 'Continue',
+        'code' => 'Code with 6 digits',
     ],
 ];

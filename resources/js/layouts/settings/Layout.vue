@@ -1,64 +1,72 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { LogOut } from '@lucide/vue';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
+import PersonAvatar from '@/components/PersonAvatar.vue';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { t } from '@/lib/texts';
 import { toUrl } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
+import { logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
 
-const sidebarNavItems = computed<NavItem[]>(() => [
+const page = usePage();
+const { isCurrentUrl } = useCurrentUrl();
+
+const tabs = computed<NavItem[]>(() => [
     { title: t('settings.profile.title'), href: editProfile() },
     { title: t('settings.security.title'), href: editSecurity() },
-    { title: t('settings.appearance.title'), href: editAppearance() },
 ]);
-
-const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading
-            :title="t('settings.title')"
-            :description="t('settings.description')"
-        />
-
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav
-                    class="flex flex-col space-y-1 space-x-0"
-                    :aria-label="t('settings.title')"
-                >
-                    <Button
-                        v-for="item in sidebarNavItems"
-                        :key="toUrl(item.href)"
-                        variant="ghost"
-                        :class="[
-                            'w-full justify-start',
-                            { 'bg-muted': isCurrentOrParentUrl(item.href) },
-                        ]"
-                        as-child
-                    >
-                        <Link :href="item.href">
-                            <component :is="item.icon" class="h-4 w-4" />
-                            {{ item.title }}
-                        </Link>
-                    </Button>
-                </nav>
-            </aside>
-
-            <Separator class="my-6 lg:hidden" />
-
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
-                    <slot />
-                </section>
+    <div class="grid w-full max-w-[620px] gap-6 pb-10">
+        <header class="flex items-center gap-4">
+            <PersonAvatar
+                :name="page.props.auth.user.name"
+                class="size-14 [&_[data-slot=avatar-fallback]]:text-lg"
+            />
+            <div class="min-w-0 wrap-anywhere">
+                <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
+                    {{ page.props.auth.user.name }}
+                </h1>
+                <p class="text-muted-foreground">
+                    {{ page.props.auth.user.email }}
+                </p>
             </div>
-        </div>
+        </header>
+
+        <nav
+            :aria-label="t('layout.account')"
+            class="flex w-fit gap-1 rounded-full bg-muted p-1"
+        >
+            <Link
+                v-for="tab in tabs"
+                :key="toUrl(tab.href)"
+                :href="tab.href"
+                :aria-current="isCurrentUrl(tab.href) ? 'page' : undefined"
+                class="flex h-11 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm"
+            >
+                {{ tab.title }}
+            </Link>
+        </nav>
+
+        <slot />
+
+        <Button variant="outline" as-child>
+            <Link
+                :href="logout()"
+                as="button"
+                data-test="logout-button"
+                @click="router.flushAll()"
+            >
+                <LogOut aria-hidden="true" />{{ t('layout.log_out') }}
+            </Link>
+        </Button>
+        <p class="text-center text-xs text-muted-foreground">
+            {{ t('layout.version', { version: page.props.version ?? '' }) }}
+        </p>
     </div>
 </template>

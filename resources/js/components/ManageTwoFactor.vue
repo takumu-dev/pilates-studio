@@ -33,7 +33,6 @@ onUnmounted(() => {
 <template>
     <div v-if="canManageTwoFactor" class="space-y-6">
         <Heading
-            variant="small"
             :title="t('auth.two_factor.title')"
             :description="t('settings.two_factor.description')"
         />
@@ -42,7 +41,7 @@ onUnmounted(() => {
             v-if="!twoFactorEnabled"
             class="flex flex-col items-start justify-start space-y-4"
         >
-            <p class="text-sm text-muted-foreground">
+            <p class="text-[15px]">
                 {{ t('settings.two_factor.explanation_off') }}
             </p>
 
@@ -64,7 +63,7 @@ onUnmounted(() => {
         </div>
 
         <div v-else class="flex flex-col items-start justify-start space-y-4">
-            <p class="text-sm text-muted-foreground">
+            <p class="text-[15px]">
                 {{ t('settings.two_factor.explanation_on') }}
             </p>
 

@@ -286,7 +286,7 @@ The application is off for one or two minutes. Read the notes of the [release](h
     docker compose logs --tail=20 web
     ```
 
-4. Sign in. The user menu must show the new version.
+4. Sign in. The page of the account must show the new version.
 
 **To go back to the old version**, get its code with `git -C source checkout`, change `STUDIO_VERSION` to it in both places, and [restore](#restore) the backup from step 2. The restore is necessary, because the old version cannot use the new tables.
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import SuccessAlert from '@/components/SuccessAlert.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -22,25 +23,17 @@ defineProps<{
 <template>
     <Head :title="t('auth.verify_email.title')" />
 
-    <div
-        v-if="status === 'verification-link-sent'"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
+    <SuccessAlert v-if="status === 'verification-link-sent'">
         {{ t('auth.verify_email.sent') }}
-    </div>
+    </SuccessAlert>
 
-    <Form
-        v-slot="{ processing }"
-        v-bind="send.form()"
-        class="space-y-6 text-center"
-    >
-        <Button :disabled="processing" variant="secondary">
+    <Form v-slot="{ processing }" v-bind="send.form()" class="grid">
+        <Button :disabled="processing">
             <Spinner v-if="processing" />
             {{ t('auth.verify_email.send_again') }}
         </Button>
-
-        <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            {{ t('layout.log_out') }}
-        </TextLink>
     </Form>
+    <TextLink :href="logout()" as="button" class="justify-self-center">
+        {{ t('layout.log_out') }}
+    </TextLink>
 </template>

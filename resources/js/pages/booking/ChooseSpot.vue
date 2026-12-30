@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
-import { Check, ChevronLeft, X } from '@lucide/vue';
+import { Form, Head } from '@inertiajs/vue3';
+import { Check, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { localDay, localTime } from '@/lib/localTime';
@@ -10,6 +11,12 @@ import type { Room, Spot } from '@/modules/places/types';
 import type { Session } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
 import { store } from '@/routes/bookings';
+
+defineOptions({
+    layout: () => ({
+        back: { title: t('booking.choose_spot'), href: schedule() },
+    }),
+});
 
 const props = defineProps<{
     session: Session;
@@ -62,21 +69,13 @@ function description(spot: Spot): string {
 <template>
     <Head :title="t('booking.choose_spot')" />
 
-    <div class="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
-        <Link
-            :href="schedule()"
-            class="flex items-center gap-1 self-start text-sm hover:underline"
-        >
-            <ChevronLeft class="size-4" aria-hidden="true" />
-            {{ t('schedule.title') }}
-        </Link>
-
+    <div class="flex w-full max-w-2xl flex-1 flex-col gap-4">
         <header class="flex items-start justify-between gap-4">
             <div class="min-w-0 wrap-break-word">
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
                     {{ session.classType }}
                 </h1>
-                <p class="text-sm text-muted-foreground">
+                <p class="text-[15px] text-muted-foreground">
                     {{ localDay(session.startsAt, timeZone) }}<br />
                     {{ localTime(session.startsAt, timeZone) }}–{{
                         localTime(session.endsAt, timeZone)
@@ -84,18 +83,14 @@ function description(spot: Spot): string {
                     {{ session.instructor }}
                 </p>
             </div>
-            <p
-                class="shrink-0 rounded-full bg-secondary px-3 py-1 text-sm font-medium"
-            >
-                {{ t('booking.free_count', { count: free }) }}
-            </p>
+            <Badge>{{ t('booking.free_count', { count: free }) }}</Badge>
         </header>
 
         <section
             :aria-label="t('booking.room_map')"
-            class="overflow-x-auto rounded-lg border bg-muted p-3"
+            class="overflow-x-auto rounded-xl bg-floor p-3"
         >
-            <p class="mb-3 text-center text-sm">
+            <p class="mb-3 text-center text-sm font-semibold text-wood-ink">
                 {{ t('booking.front_of_room') }}
             </p>
             <div
@@ -109,12 +104,10 @@ function description(spot: Spot): string {
                     v-for="spot in room.spots"
                     :key="spot.id"
                     type="button"
-                    class="flex flex-col items-center justify-center gap-1 rounded-md border bg-background font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    class="flex flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-input bg-card font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     :class="{
-                        'border-dashed': isTaken(spot) && spot !== own,
-                        'bg-transparent text-muted-foreground': own
-                            ? spot !== own
-                            : isTaken(spot),
+                        'border-transparent bg-taken text-taken-ink':
+                            isTaken(spot) && spot !== own,
                         'border-primary bg-primary text-primary-foreground':
                             spot === own,
                     }"
@@ -143,10 +136,10 @@ function description(spot: Spot): string {
         </section>
 
         <footer
-            class="sticky bottom-0 mt-auto flex flex-col gap-3 border-t bg-background py-4"
+            class="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-3 border-t bg-card p-4 lg:mx-0 lg:rounded-t-xl lg:border-x"
         >
-            <div class="flex justify-between gap-4 text-sm">
-                <p class="font-medium">
+            <div class="flex justify-between gap-4 text-[15px]">
+                <p class="font-semibold">
                     <template v-if="own">{{
                         t('booking.own_spot', { spot: own.label })
                     }}</template>
@@ -166,7 +159,6 @@ function description(spot: Spot): string {
                 <input type="hidden" name="spot_id" :value="chosen?.id" />
                 <Button
                     type="submit"
-                    size="lg"
                     class="w-full"
                     :disabled="!chosen || credits === 0 || processing"
                 >

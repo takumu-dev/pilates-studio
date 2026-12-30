@@ -51,7 +51,7 @@ The image runs each other command as it is, for example `php artisan about`.
 - If the host starts more than one web process, run `php artisan migrate --force` first, before the upgrade. Two web processes must not upgrade the tables at the same time.
 - The host must start a process again when it stops, for example with `--restart unless-stopped`.
 
-The version is in `config/app.php`, and a signed-in user sees it in the user menu.
+The version is in `config/app.php`, and a signed-in user sees it on the page of the account.
 
 ## Checks
 

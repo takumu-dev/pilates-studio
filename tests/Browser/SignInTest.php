@@ -14,8 +14,8 @@ test('a user signs in on a phone', function () {
         ->fill('email', 'member@example.com')
         ->fill('password', 'password')
         ->press('@login-button')
-        ->assertPathIs('/dashboard')
-        ->assertSee('Beranda')
+        ->assertPathIs('/schedule')
+        ->assertSee('Jadwal')
         ->assertNoJavaScriptErrors();
 });
 

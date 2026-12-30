@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
-import { Check, Copy, ScanLine } from '@lucide/vue';
+import { Check, Copy } from '@lucide/vue';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
+import CodeInput from '@/components/CodeInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,13 +14,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
-import { useAppearance } from '@/composables/useAppearance';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import { t } from '@/lib/texts';
 import { confirm } from '@/routes/two-factor';
@@ -29,8 +24,6 @@ type Props = {
     requiresConfirmation: boolean;
     twoFactorEnabled: boolean;
 };
-
-const { resolvedAppearance } = useAppearance();
 
 const props = defineProps<Props>();
 const isOpen = defineModel<boolean>('isOpen');
@@ -57,14 +50,14 @@ const modalConfig = computed<TwoFactorConfigContent>(() => {
         return {
             title: t('auth.two_factor.code_title'),
             description: t('auth.two_factor.code_description'),
-            buttonText: t('auth.two_factor.continue'),
+            buttonText: t('settings.two_factor.continue'),
         };
     }
 
     return {
         title: t('settings.two_factor.setup_title'),
         description: t('settings.two_factor.setup_description'),
-        buttonText: t('auth.two_factor.continue'),
+        buttonText: t('settings.two_factor.continue'),
     };
 });
 
@@ -111,38 +104,9 @@ watch(
 <template>
     <Dialog :open="isOpen" @update:open="isOpen = $event">
         <DialogContent class="sm:max-w-md">
-            <DialogHeader class="flex items-center justify-center">
-                <div
-                    class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
-                >
-                    <div
-                        class="relative overflow-hidden rounded-full border border-border bg-muted p-2.5"
-                    >
-                        <div
-                            class="absolute inset-0 grid grid-cols-5 opacity-50"
-                        >
-                            <div
-                                v-for="i in 5"
-                                :key="`col-${i}`"
-                                class="border-r border-border last:border-r-0"
-                            />
-                        </div>
-                        <div
-                            class="absolute inset-0 grid grid-rows-5 opacity-50"
-                        >
-                            <div
-                                v-for="i in 5"
-                                :key="`row-${i}`"
-                                class="border-b border-border last:border-b-0"
-                            />
-                        </div>
-                        <ScanLine
-                            class="relative z-20 size-6 text-foreground"
-                        />
-                    </div>
-                </div>
+            <DialogHeader>
                 <DialogTitle>{{ modalConfig.title }}</DialogTitle>
-                <DialogDescription class="text-center">
+                <DialogDescription>
                     {{ modalConfig.description }}
                 </DialogDescription>
             </DialogHeader>
@@ -173,12 +137,6 @@ watch(
                                     <!-- eslint-disable vue/no-v-html -->
                                     <div
                                         class="flex aspect-square size-full items-center justify-center"
-                                        :style="{
-                                            filter:
-                                                resolvedAppearance === 'dark'
-                                                    ? 'invert(1) brightness(1.5)'
-                                                    : undefined,
-                                        }"
                                         v-html="qrCodeSvg"
                                     />
                                     <!-- eslint-enable vue/no-v-html -->
@@ -207,7 +165,7 @@ watch(
                             class="flex w-full items-center justify-center space-x-2"
                         >
                             <div
-                                class="flex w-full items-stretch overflow-hidden rounded-xl border border-border"
+                                class="flex w-full items-stretch overflow-hidden rounded-lg border-[1.5px] border-input"
                             >
                                 <div
                                     v-if="!manualSetupKey"
@@ -223,7 +181,7 @@ watch(
                                             t('settings.two_factor.setup_key')
                                         "
                                         :value="manualSetupKey"
-                                        class="h-full w-full bg-background p-3 text-foreground"
+                                        class="h-full w-full bg-card p-3 text-foreground"
                                     />
                                     <button
                                         type="button"
@@ -235,9 +193,9 @@ watch(
                                     >
                                         <Check
                                             v-if="copied"
-                                            class="w-4 text-green-500"
+                                            class="size-5 text-success"
                                         />
-                                        <Copy v-else class="w-4" />
+                                        <Copy v-else class="size-5" />
                                     </button>
                                 </template>
                             </div>
@@ -262,21 +220,11 @@ watch(
                             <div
                                 class="flex w-full flex-col items-center justify-center space-y-3 py-2"
                             >
-                                <InputOTP
+                                <CodeInput
                                     id="otp"
                                     v-model="code"
-                                    :maxlength="6"
                                     :disabled="processing"
-                                    autofocus
-                                >
-                                    <InputOTPGroup>
-                                        <InputOTPSlot
-                                            v-for="index in 6"
-                                            :key="index"
-                                            :index="index - 1"
-                                        />
-                                    </InputOTPGroup>
-                                </InputOTP>
+                                />
                                 <InputError :message="formErrors.code" />
                             </div>
 

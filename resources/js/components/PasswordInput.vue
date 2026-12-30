@@ -28,24 +28,20 @@ defineExpose({
             ref="inputRef"
             v-focus="props.autofocus"
             :type="showPassword ? 'text' : 'password'"
-            :class="cn('pr-10', props.class)"
+            :class="cn('pr-12', props.class)"
             v-bind="$attrs"
         />
         <button
             type="button"
-            :class="
-                cn(
-                    'absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
-                )
-            "
+            class="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3.5 text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
             :aria-label="
                 showPassword ? t('auth.hide_password') : t('auth.show_password')
             "
             :tabindex="-1"
             @click="showPassword = !showPassword"
         >
-            <EyeOff v-if="showPassword" class="size-4" />
-            <Eye v-else class="size-4" />
+            <EyeOff v-if="showPassword" class="size-5" />
+            <Eye v-else class="size-5" />
         </button>
     </div>
 </template>

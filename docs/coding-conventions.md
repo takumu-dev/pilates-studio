@@ -167,6 +167,14 @@ $this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, 
 - Indonesian is the first language. Tests see the Indonesian texts, unless they select English.
 - A new form field needs its Indonesian name in `attributes` of `lang/id/validation.php`. If not, the error shows the name from the code.
 
+## Pages
+
+- The colors, the type sizes and the spacing are in `resources/css/app.css`. A page uses their names, for example `bg-card` or `text-muted-foreground`, and no color value of its own.
+- A page uses the shared components: `Button`, `Badge`, `Alert` and `Card` from `components/ui/`, and `FormField` for a field with its label, help and error.
+- A page is first for a phone. The smallest target for a finger is 44 × 44 pixels, and the page has no scroll to the side at a width of 360 pixels.
+- A state has an icon or a word with its color, because not all people see the difference between the colors.
+- A page that belongs to a different page has a `back` in its layout: `layout: () => ({ back: { title: t('booking.choose_spot'), href: schedule() } })`. On a phone, it then has a back button in place of the menu.
+
 ## Tests
 
 A test does what a user or an outside system does, and checks what they can see. It does not check private classes, table names or the order of calls. Such a test breaks when the code changes, although the application is correct.

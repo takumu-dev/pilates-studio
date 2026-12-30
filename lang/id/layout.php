@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 return [
     'welcome' => 'Selamat datang',
-    'dashboard' => 'Beranda',
     'menu' => 'Menu',
-    'menu_description' => 'Halaman-halaman aplikasi',
-    'toggle_menu' => 'Buka atau tutup menu',
-    'breadcrumbs' => 'Jalur ke halaman ini',
+    'account' => 'Akun',
+    'back' => 'Kembali',
     'language' => 'Bahasa',
     'log_out' => 'Keluar',
     'version' => 'Versi :version',

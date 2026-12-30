@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
+import FormField from '@/components/FormField.vue';
+import SuccessAlert from '@/components/SuccessAlert.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/texts';
 import { login } from '@/routes';
@@ -25,44 +25,37 @@ defineProps<{
 <template>
     <Head :title="t('auth.forgot_password.title')" />
 
-    <div
-        v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+    <SuccessAlert v-if="status">{{ status }}</SuccessAlert>
+
+    <Form
+        v-slot="{ errors, processing }"
+        v-bind="email.form()"
+        class="grid gap-5"
     >
-        {{ status }}
-    </div>
+        <FormField
+            id="email"
+            v-slot="field"
+            :label="t('auth.email')"
+            :error="errors.email"
+        >
+            <Input
+                v-focus
+                v-bind="field"
+                type="email"
+                name="email"
+                autocomplete="off"
+            />
+        </FormField>
+        <Button
+            :disabled="processing"
+            data-test="email-password-reset-link-button"
+        >
+            <Spinner v-if="processing" />
+            {{ t('auth.forgot_password.send') }}
+        </Button>
+    </Form>
 
-    <div class="space-y-6">
-        <Form v-slot="{ errors, processing }" v-bind="email.form()">
-            <div class="grid gap-2">
-                <Label for="email">{{ t('auth.email') }}</Label>
-                <Input
-                    id="email"
-                    v-focus
-                    type="email"
-                    name="email"
-                    autocomplete="off"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
-
-            <div class="my-6 flex items-center justify-start">
-                <Button
-                    class="w-full"
-                    :disabled="processing"
-                    data-test="email-password-reset-link-button"
-                >
-                    <Spinner v-if="processing" />
-                    {{ t('auth.forgot_password.send') }}
-                </Button>
-            </div>
-        </Form>
-
-        <div class="text-center text-sm text-muted-foreground">
-            <TextLink :href="login()">{{
-                t('auth.forgot_password.back')
-            }}</TextLink>
-        </div>
-    </div>
+    <TextLink :href="login()" class="justify-self-center">{{
+        t('auth.forgot_password.back')
+    }}</TextLink>
 </template>

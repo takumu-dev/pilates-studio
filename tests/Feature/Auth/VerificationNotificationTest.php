@@ -19,7 +19,7 @@ test('the link in the email confirms the email address', function (string $langu
     [$email] = sentEmails();
     expect($email->getTo()[0]->getAddress())->toBe($user->email)
         ->and($email->getSubject())->toBe($subject);
-    $this->get(linkIn($email))->assertRedirect(route('dashboard', ['verified' => 1]));
+    $this->get(linkIn($email))->assertRedirect(route('schedule', ['verified' => 1]));
     expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
 })->with([
     ['id', 'Konfirmasi email Anda'],
@@ -51,7 +51,7 @@ test('a new account gets the email in the language of the page', function () {
 test('a user with a confirmed email address does not get the email', function () {
     $this->actingAs(User::factory()->createOne())
         ->post(route('verification.send'))
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('schedule', absolute: false));
 
     expect(sentEmails())->toBe([]);
 });

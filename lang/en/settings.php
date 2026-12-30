@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Settings',
-    'description' => 'Your profile and your account',
     'save' => 'Save',
     'password_updated' => 'Password updated.',
     'profile_updated' => 'Profile updated.',
@@ -35,13 +33,6 @@ return [
         'password_description' => 'Use a long password that you do not use on a different site',
         'current_password' => 'Current password',
     ],
-    'appearance' => [
-        'title' => 'Appearance',
-        'description' => 'The colors of the pages on this device',
-        'light' => 'Light',
-        'dark' => 'Dark',
-        'system' => 'System',
-    ],
     'two_factor' => [
         'description' => 'A second step when you log in, to protect your account',
         'explanation_off' => 'When this is on, you enter a code from an authenticator app on your phone each time you log in.',
@@ -56,6 +47,7 @@ return [
         'or_key' => 'or enter this key',
         'setup_key' => 'Setup key',
         'copy_key' => 'Copy the setup key',
+        'continue' => 'Continue',
         'back' => 'Back',
         'confirm' => 'Confirm',
         'qr_code_failed' => 'The QR code did not load.',
