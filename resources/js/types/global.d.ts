@@ -6,6 +6,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             version: string | null;
+            locale: string;
+            texts: Record<string, string>;
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;

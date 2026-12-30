@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+use App\Modules\Booking\Actions\BookSpot;
+use App\Modules\Places\Queries\FindRoom;
+use App\Modules\Places\Queries\ListLocations;
+use App\Modules\Schedule\Data\SessionData;
+use App\Modules\Schedule\Queries\ListNextSessions;
+use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
+use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
+use Database\Factories\Modules\Sales\Models\PurchaseFactory;
+use Database\Seeders\DatabaseSeeder;
+
+// In the demo data, the first session has five taken spots: R1, R2, R4, R6 and M1.
+
+function firstSession(): SessionData
+{
+    return resolve(ListNextSessions::class)->get(resolve(ListLocations::class)->get()[0]->id)[0];
+}
+
+function demoMember(): User
+{
+    return User::query()->where('email', 'test@example.com')->sole();
+}
+
+beforeEach(fn () => $this->seed(DatabaseSeeder::class));
+
+test('a member signs in on a phone and books a spot', function () {
+    visit('/login')->resize(360, 740)
+        ->fill('email', 'test@example.com')
+        ->fill('password', 'password')
+        ->press('Log in')
+        ->assertPathIs('/dashboard')
+        ->press('Toggle sidebar')
+        ->click('Schedule')
+        ->assertPathIs('/schedule')
+        ->assertSee('Kemang')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->click('Reformer Basic')
+        ->assertSee('08:00–08:50')
+        ->assertSee('Ayu Lestari')
+        ->assertSee('Group credits: 5')
+        ->assertButtonDisabled('Choose a spot first')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->click('[aria-label^="R7,"]')
+        ->press('Book R7 now')
+        ->assertSee('You booked spot R7.')
+        ->assertSee('Your spot: R7')
+        ->assertSee('Group credits: 4')
+        ->assertNoJavaScriptErrors();
+});
+
+test('a member sees a clear message and the new room map when a different member is faster', function () {
+    $session = firstSession();
+    $this->actingAs(demoMember());
+
+    $page = visit(route('bookings.create', $session->id, false))->resize(360, 740)
+        ->assertSee('5 free')
+        ->click('[aria-label^="R7,"]')
+        ->assertAriaAttribute('[aria-label^="R7,"]', 'pressed', 'true');
+
+    $faster = User::factory()->create();
+    CreditEntryFactory::new()->create([
+        'credit_batch_id' => CreditBatchFactory::new()->create([
+            'purchase_id' => PurchaseFactory::new()->create(['member_id' => $faster->id])->id,
+        ])->id,
+    ]);
+    $spots = array_column(resolve(FindRoom::class)->get($session->roomId)->spots, 'id', 'label');
+    resolve(BookSpot::class)->handle($session->id, $spots['R7'], $faster->id);
+
+    $page->press('Book R7 now')
+        ->assertSee('A different member just booked R7. You did not use a credit.')
+        ->assertSee('4 free')
+        ->assertSee('Group credits: 5')
+        ->assertDisabled('[aria-label="R7, Reformer, row 2, position 3, taken"]')
+        ->assertButtonDisabled('Choose a spot first')
+        ->click('[aria-label^="R3,"]')
+        ->press('Book R3 now')
+        ->assertSee('Your spot: R3');
+});
+
+test('the room map works with the keyboard', function () {
+    $this->actingAs(demoMember());
+
+    visit(route('bookings.create', firstSession()->id, false))->resize(360, 740)
+        ->keys('[aria-label^="R3,"]', 'Tab')
+        ->assertScript('document.activeElement.ariaLabel', 'R5, Reformer, row 2, position 1, free')
+        ->keys('[aria-label^="R5,"]', 'Space')
+        ->assertAriaAttribute('[aria-label^="R5,"]', 'pressed', 'true')
+        ->keys('button[type="submit"]', 'Enter')
+        ->assertSee('Your spot: R5');
+});
+
+test('the pages have no serious accessibility problem', function () {
+    $this->actingAs(demoMember());
+
+    visit('/schedule')->resize(360, 740)
+        ->assertSee('Reformer Flow')
+        ->assertNoAccessibilityIssues();
+
+    visit(route('bookings.create', firstSession()->id, false))->resize(360, 740)
+        ->click('[aria-label^="R7,"]')
+        ->assertSee('Book R7 now')
+        ->assertNoAccessibilityIssues()
+        ->press('Book R7 now')
+        ->assertSee('Your spot: R7')
+        ->assertNoAccessibilityIssues();
+});

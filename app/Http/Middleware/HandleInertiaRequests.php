@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Texts;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 final class HandleInertiaRequests extends Middleware
 {
@@ -44,10 +47,26 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'version' => $request->user() !== null ? config('app.version') : null,
+            'locale' => app()->getLocale(),
             'auth' => [
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * The texts of the pages. The browser keeps them until the language changes.
+     *
+     * @return array<string, OnceProp>
+     */
+    #[\Override]
+    public function shareOnce(Request $request): array
+    {
+        $locale = app()->getLocale();
+
+        return [
+            'texts' => Inertia::once(fn (): array => Texts::all($locale))->as("texts.{$locale}"),
         ];
     }
 }

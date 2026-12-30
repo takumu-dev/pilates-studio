@@ -88,7 +88,7 @@ return [
     |
     */
 
-    'table' => env('SESSION_TABLE', 'sessions'),
+    'table' => env('SESSION_TABLE', 'sign_ins'),
 
     /*
     |--------------------------------------------------------------------------

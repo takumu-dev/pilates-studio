@@ -8,16 +8,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\User;
+use App\Support\Refusal;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class ProfileController extends Controller
 {
+    private const string FOREIGN_KEY_VIOLATION = '23503';
+
     /**
      * Show the user's profile settings page.
      */
@@ -48,13 +53,22 @@ final class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's profile.
+     * Delete the user's profile. The database refuses it when other data needs the user.
+     *
+     * @throws Refusal
      */
     public function destroy(ProfileDeleteRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
-        Auth::logout();
+        try {
+            DB::transaction(fn () => $user->delete());
+        } catch (QueryException $error) {
+            throw $error->getCode() === self::FOREIGN_KEY_VIOLATION
+                ? new Refusal(DeleteProfileRefusal::HasBookingsOrCredits)
+                : $error;
+        }
 
-        $user->delete();
+        // logout() saves the user, and this makes the deleted user again.
+        Auth::logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
