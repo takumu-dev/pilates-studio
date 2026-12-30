@@ -468,6 +468,12 @@ A backup is only good when a restore works. This test uses your own computer, a 
     MAIL_MAILER=log
     ```
 
+    Then permit only your user to read the files of the test, because the key and the backup are real:
+
+    ```bash
+    chmod 700 ~/pilates-test
+    ```
+
 3. Make the file `~/pilates-test/compose.yaml` as step 5 of [Install](#install) describes.
 
 4. Copy the newest backup of the real installation into `~/pilates-test/backups`.
@@ -478,7 +484,13 @@ A backup is only good when a restore works. This test uses your own computer, a 
     docker compose up --detach
     ```
 
-    Open <http://localhost:8080>, and make an account. The test sends no email, so you cannot confirm the address. Then make a backup, and delete all data of the test:
+    Open <http://localhost:8080>, and make an account. The test sends no email, but writes it to the log. To confirm the address, open the link that this command shows:
+
+    ```bash
+    docker compose logs --no-log-prefix web | grep --only-matching 'http://localhost:8080/email/verify/[^ &]*&signature=[0-9a-f]*' | tail -1
+    ```
+
+    Then make a backup, and delete all data of the test:
 
     ```bash
     chmod +x backup.sh
@@ -494,7 +506,7 @@ A backup is only good when a restore works. This test uses your own computer, a 
     docker compose up --detach web
     ```
 
-7. Open <http://localhost:8080>, and sign in with your account. Look at the newest data, and compare it with the real installation.
+7. Open <http://localhost:8080>, and sign in with your account. If the account uses two-factor sign-in, the code must also work: this proves that `APP_KEY` is correct. Look at the newest data, and compare it with the real installation. If there is no real installation, your name and your email address must be on the page **Settings**.
 
 8. Write down the date, the time that you needed, and each step that was not clear.
 
