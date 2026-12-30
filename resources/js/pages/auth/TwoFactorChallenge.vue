@@ -26,7 +26,7 @@ watchEffect(() => {
     );
 });
 
-function change(clearErrors: () => void) {
+function toggleRecoveryCode(clearErrors: () => void) {
     usesRecoveryCode.value = !usesRecoveryCode.value;
     clearErrors();
     code.value = '';
@@ -76,7 +76,11 @@ function change(clearErrors: () => void) {
             <Spinner v-if="processing" />
             {{ t('auth.log_in.title') }}
         </Button>
-        <Button type="button" variant="ghost" @click="change(clearErrors)">
+        <Button
+            type="button"
+            variant="ghost"
+            @click="toggleRecoveryCode(clearErrors)"
+        >
             {{
                 usesRecoveryCode
                     ? t('auth.two_factor.use_code')

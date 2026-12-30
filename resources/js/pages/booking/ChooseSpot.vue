@@ -2,6 +2,7 @@
 import { Form, Head } from '@inertiajs/vue3';
 import { Check, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import PageTitle from '@/components/PageTitle.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -72,10 +73,8 @@ function description(spot: Spot): string {
     <div class="flex w-full max-w-2xl flex-1 flex-col gap-4">
         <header class="flex items-start justify-between gap-4">
             <div class="min-w-0 wrap-break-word">
-                <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
-                    {{ session.classType }}
-                </h1>
-                <p class="text-[15px] text-muted-foreground">
+                <PageTitle>{{ session.classType }}</PageTitle>
+                <p class="text-md text-muted-foreground">
                     {{ localDay(session.startsAt, timeZone) }}<br />
                     {{ localTime(session.startsAt, timeZone) }}–{{
                         localTime(session.endsAt, timeZone)
@@ -108,6 +107,8 @@ function description(spot: Spot): string {
                     :class="{
                         'border-transparent bg-taken text-taken-ink':
                             isTaken(spot) && spot !== own,
+                        'border-transparent text-muted-foreground':
+                            own && !isTaken(spot),
                         'border-primary bg-primary text-primary-foreground':
                             spot === own,
                     }"
@@ -138,7 +139,7 @@ function description(spot: Spot): string {
         <footer
             class="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-3 border-t bg-card p-4 lg:mx-0 lg:rounded-t-xl lg:border-x"
         >
-            <div class="flex justify-between gap-4 text-[15px]">
+            <div class="flex justify-between gap-4 text-md">
                 <p class="font-semibold">
                     <template v-if="own">{{
                         t('booking.own_spot', { spot: own.label })

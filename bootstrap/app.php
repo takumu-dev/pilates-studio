@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // A user who is signed in and opens the page for the sign-in.
+        $middleware->redirectUsersTo(fn (): string => config()->string('fortify.home'));
         // The page for an old form or for too many tries is also in the language of the user.
         $middleware->prependToPriorityList(ShareErrorsFromSession::class, SetLanguage::class);
     })

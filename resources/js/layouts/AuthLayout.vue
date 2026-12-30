@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import LanguageSwitch from '@/components/LanguageSwitch.vue';
+import PageTitle from '@/components/PageTitle.vue';
 import SpotPicture from '@/components/SpotPicture.vue';
 import { home } from '@/routes';
 
@@ -35,15 +36,13 @@ const spots = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6'];
             >
                 <Link
                     :href="home()"
-                    class="text-lg font-bold tracking-tight text-primary"
+                    class="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-primary"
                     >{{ page.props.name }}</Link
                 >
                 <LanguageSwitch />
             </header>
             <main class="mx-auto w-full max-w-[460px] px-4 pt-4 pb-10 lg:pt-10">
-                <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
-                    {{ title }}
-                </h1>
+                <PageTitle>{{ title }}</PageTitle>
                 <p v-if="description" class="mt-2">{{ description }}</p>
                 <div class="mt-5 grid gap-4">
                     <slot />

@@ -31,7 +31,7 @@ const user = computed(() => page.props.auth.user);
             {{ t('auth.verify_email.sent') }}
         </SuccessAlert>
         <Alert
-            v-else-if="page.props.mustVerifyEmail && !user.email_verified_at"
+            v-if="page.props.mustVerifyEmail && !user.email_verified_at"
             variant="warning"
         >
             <TriangleAlert aria-hidden="true" />

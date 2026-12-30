@@ -64,10 +64,12 @@ const tabs = computed<NavItem[]>(() => [
                 <LanguageSwitch />
                 <Link
                     :href="account()"
-                    class="flex items-center gap-2 rounded-full font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                    class="flex min-h-11 items-center gap-2 rounded-full font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                     <PersonAvatar :name="page.props.auth.user.name" />
-                    {{ page.props.auth.user.name }}
+                    <span class="max-w-48 truncate">{{
+                        page.props.auth.user.name
+                    }}</span>
                 </Link>
             </div>
             <div class="flex h-14 items-center px-4 lg:hidden">

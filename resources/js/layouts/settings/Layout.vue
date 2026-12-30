@@ -2,6 +2,7 @@
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { LogOut } from '@lucide/vue';
 import { computed } from 'vue';
+import PageTitle from '@/components/PageTitle.vue';
 import PersonAvatar from '@/components/PersonAvatar.vue';
 import { Button } from '@/components/ui/button';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
@@ -29,9 +30,7 @@ const tabs = computed<NavItem[]>(() => [
                 class="size-14 [&_[data-slot=avatar-fallback]]:text-lg"
             />
             <div class="min-w-0 wrap-anywhere">
-                <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
-                    {{ page.props.auth.user.name }}
-                </h1>
+                <PageTitle>{{ page.props.auth.user.name }}</PageTitle>
                 <p class="text-muted-foreground">
                     {{ page.props.auth.user.email }}
                 </p>
@@ -47,7 +46,7 @@ const tabs = computed<NavItem[]>(() => [
                 :key="toUrl(tab.href)"
                 :href="tab.href"
                 :aria-current="isCurrentUrl(tab.href) ? 'page' : undefined"
-                class="flex h-11 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm"
+                class="flex h-11 items-center rounded-full px-4 text-md font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm"
             >
                 {{ tab.title }}
             </Link>

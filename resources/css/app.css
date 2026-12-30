@@ -53,11 +53,15 @@
     /* The smallest text: 13 px. */
     --text-xs: 0.8125rem;
     --text-xs--line-height: calc(1.125 / 0.8125);
+    /* Details: 15 px. */
+    --text-md: 0.9375rem;
+    --text-md--line-height: calc(1.375 / 0.9375);
 }
 
 /*
- * The style of the studio. For different colors, change only this block, and then run the browser
- * tests: they check the contrast.
+ * The style of the studio. For different colors, change this block, the background color in
+ * resources/views/app.blade.php and the icon in public/. Then run the browser tests: they check
+ * the contrast.
  *
  * Type     30/700 page title on a computer, 24/700 page title on a phone, 18/700 section title,
  *          16/400 text and fields, 15/400 details, 14/600 labels, 14/400 help, 13/600 badges and tabs.

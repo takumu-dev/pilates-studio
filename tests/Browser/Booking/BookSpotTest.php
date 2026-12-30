@@ -41,6 +41,8 @@ test('a member signs in on a phone and books a spot', function () {
         ->click('[aria-label^="R7,"]')
         ->press('Booking R7 sekarang')
         ->assertSee('Booking berhasil. Tempat Anda: R7.')
+        // The message is above the text of the page, so it needs its own background.
+        ->assertScript('getComputedStyle(document.querySelector("[data-sonner-toast]")).backgroundColor', 'rgb(255, 255, 255)')
         ->assertSee('Tempat Anda: R7')
         ->assertSee('Kredit grup: 4')
         // One spot is the maximum in a session.

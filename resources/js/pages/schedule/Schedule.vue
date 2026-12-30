@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
+import PageTitle from '@/components/PageTitle.vue';
 import { localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
@@ -47,9 +48,7 @@ const days = computed(() => {
 
     <div class="flex w-full max-w-2xl flex-col gap-6 pb-10">
         <header>
-            <h1 class="text-2xl font-bold tracking-tight lg:text-3xl">
-                {{ t('schedule.title') }}
-            </h1>
+            <PageTitle>{{ t('schedule.title') }}</PageTitle>
             <p v-if="location" class="text-muted-foreground">
                 {{ location.name }}
             </p>
@@ -70,18 +69,16 @@ const days = computed(() => {
                         class="flex items-center gap-4 p-4 hover:bg-accent"
                     >
                         <span class="flex flex-col tabular-nums">
-                            <span class="text-[17px] font-bold">{{
-                                start
-                            }}</span>
+                            <span class="text-lg font-bold">{{ start }}</span>
                             <span class="text-sm text-muted-foreground"
                                 >–{{ end }}</span
                             >
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col">
-                            <span class="text-[17px] font-bold">{{
+                            <span class="text-lg font-bold">{{
                                 session.classType
                             }}</span>
-                            <span class="text-[15px] text-muted-foreground">{{
+                            <span class="text-md text-muted-foreground">{{
                                 session.instructor
                             }}</span>
                         </span>

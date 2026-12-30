@@ -41,7 +41,7 @@ onUnmounted(() => {
             v-if="!twoFactorEnabled"
             class="flex flex-col items-start justify-start space-y-4"
         >
-            <p class="text-[15px]">
+            <p class="text-md">
                 {{ t('settings.two_factor.explanation_off') }}
             </p>
 
@@ -63,7 +63,7 @@ onUnmounted(() => {
         </div>
 
         <div v-else class="flex flex-col items-start justify-start space-y-4">
-            <p class="text-[15px]">
+            <p class="text-md">
                 {{ t('settings.two_factor.explanation_on') }}
             </p>
 

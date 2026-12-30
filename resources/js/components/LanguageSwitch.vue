@@ -28,7 +28,7 @@ const page = usePage();
             :aria-label="name"
             :aria-pressed="page.props.locale === value"
             :lang="value"
-            class="h-11 min-w-11 rounded-full px-3 text-sm font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm lg:h-10"
+            class="h-11 min-w-11 rounded-full px-3 text-sm font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
         >
             {{ label }}
         </Link>
