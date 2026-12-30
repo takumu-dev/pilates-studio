@@ -15,8 +15,8 @@ The application has ten modules. Each module owns its tables, and no module read
 | `Credits` | Credits: add, use, return, expire, history | 300–399 |
 | `Sales` | Products, purchases, invoices, pauses, refunds | 400–499 |
 | `Payments` | Payments by staff, and payments through a gateway | 500–599 |
-| `People` | Users, roles, consent, personal data | 600–699 |
-| `Places` | Locations, rooms, spots, and the local day | 700–799 |
+| `Places` | Locations, rooms, spots, and the local day | 600–699 |
+| `People` | Users, roles, consent, personal data | 700–799 |
 | `InstructorPay` | Rates, and the pay for a month | 800–899 |
 | `Reports` | Reports for the owner and the managers | 900–999 |
 | `Messages` | Emails | No menu |
@@ -67,6 +67,9 @@ export default [
     { title: 'booking.my_bookings', href: bookings(), icon: CalendarCheck, order: 200 },
 ] satisfies MenuItem[];
 ```
+
+- `group` puts the item into a different part of the staff menu: `studio` for the work of a manager, and `settings` for the work of the owner. Without a group, the item is in the daily work, which also has a place at the bottom of a phone.
+- `permission` hides the item from a user who cannot open the page.
 
 A seeder that needs the data of a different module starts that seeder first. `callOnce()` makes sure that each seeder runs one time:
 
@@ -119,6 +122,28 @@ final readonly class BookSpot
 - Each module locks only its own rows. An action of a different module asks for the lock through a public action.
 - After the last lock, read the state again. The data from before the lock can be old.
 - A job starts only after the transaction is complete. **[checked]** An email is different: see the next section.
+
+## Permissions
+
+A person has one or more roles, and a staff user or an instructor has one or more own locations. Code asks for a permission and not for a role. The enum `Permission` of `People` has the one table that says which roles have it.
+
+- A new kind of work is a case of `Permission`, with its roles. It also goes into the type `Permission` in `resources/js/modules/people/types.ts`.
+- A route names its permission: `->can(Permission::ManageTeam)`. A user without the permission sees which roles can open the page.
+- A route cannot know the location. The action checks it, and throws a `Refusal`:
+
+    ```php
+    if (! $this->findAccess->get($userId)->may(Permission::ManageTeam, $locationId)) {
+        throw new Refusal(ChangeRolesRefusal::NotOwnLocation);
+    }
+    ```
+
+- A page hides what the user cannot do: `const { can } = useAccess()`. This is only for a clear page. The server always checks again.
+- Each route with a permission has a row in `tests/Feature/People/PermissionsTest.php`, which tries it with each role.
+- `User::factory()->withRoles(Role::Manager, $locationId)` makes a user with a role. Without it, the user is a member. An owner or a manager also needs `->withTwoFactor()`: if not, each page goes to the setup of the two-factor sign-in.
+
+### The history of changes
+
+A change of a role, a price, a payment or a setting calls `RecordChange` in its transaction, with the old value and the new value. The database refuses to change or delete a row of the history. A new kind of change is a case of `ChangeKind`, and the page of the history shows its values.
 
 ## Emails
 

@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Modules\People\Data\Role;
 use App\Support\Language;
+use Database\Factories\Modules\People\Models\OwnLocationFactory;
+use Database\Factories\Modules\People\Models\RoleAssignmentFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -42,6 +46,49 @@ final class UserFactory extends Factory
     }
 
     /**
+     * Each account is a member, unless the test selects other roles.
+     */
+    #[\Override]
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            RoleAssignmentFactory::new()->createOne(['person_id' => $user->id, 'role' => Role::Member]);
+        });
+    }
+
+    /**
+     * Only these roles, at these locations.
+     *
+     * @param  Role|list<Role>  $roles
+     */
+    public function withRoles(Role|array $roles, int ...$locationIds): static
+    {
+        return $this->afterCreating(function (User $user) use ($roles, $locationIds): void {
+            RoleAssignmentFactory::new()->newModel()->newQuery()->where('person_id', $user->id)->delete();
+
+            foreach (Arr::wrap($roles) as $role) {
+                RoleAssignmentFactory::new()->createOne(['person_id' => $user->id, 'role' => $role]);
+            }
+
+            foreach ($locationIds as $locationId) {
+                OwnLocationFactory::new()->createOne(['person_id' => $user->id, 'location_id' => $locationId]);
+            }
+        });
+    }
+
+    /**
+     * The person did not accept the invitation yet.
+     */
+    public function invited(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+            'password' => null,
+            'invited_at' => now(),
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static
@@ -54,10 +101,10 @@ final class UserFactory extends Factory
     /**
      * Indicate that the model has two-factor authentication configured.
      */
-    public function withTwoFactor(): static
+    public function withTwoFactor(string $key = 'secret'): static
     {
         return $this->state(fn (array $attributes) => [
-            'two_factor_secret' => encrypt('secret'),
+            'two_factor_secret' => encrypt($key),
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);

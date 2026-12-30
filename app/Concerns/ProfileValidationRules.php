@@ -25,6 +25,16 @@ trait ProfileValidationRules
     }
 
     /**
+     * For example 0812 5550 0175 or +62 812 5550 0175.
+     *
+     * @return list<string>
+     */
+    protected function phoneRules(): array
+    {
+        return ['string', 'max:30', 'regex:/^\+?[0-9]([ -]?[0-9]){6,14}$/'];
+    }
+
+    /**
      * Get the validation rules used to validate user names.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>

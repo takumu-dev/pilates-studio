@@ -13,5 +13,4 @@ return [
     'messages' => 'Pesan',
     'close' => 'Tutup',
     'loading' => 'Mohon tunggu',
-    'something_wrong' => 'Terjadi kesalahan.',
 ];

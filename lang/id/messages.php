@@ -16,4 +16,10 @@ return [
         'button' => 'Konfirmasi email',
         'note' => 'Jika Anda tidak membuat akun, abaikan email ini.',
     ],
+    'invitation' => [
+        'subject' => 'Undangan ke tim studio',
+        'text' => 'Studio mengundang Anda untuk bekerja di aplikasinya. Dengan tombol ini Anda membuat kata sandi sendiri. Tautan berlaku selama :days hari.',
+        'button' => 'Terima undangan',
+        'note' => 'Jika Anda tidak mengenal studio ini, abaikan email ini.',
+    ],
 ];

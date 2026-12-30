@@ -32,7 +32,12 @@ final readonly class LinkMessage implements Message
     #[\Override]
     public function values(): array
     {
-        return ['minutes' => (int) ceil(CarbonImmutable::now()->diffInMinutes($this->expiresAt))];
+        $now = CarbonImmutable::now();
+
+        return [
+            'minutes' => (int) ceil($now->diffInMinutes($this->expiresAt)),
+            'days' => (int) ceil($now->diffInDays($this->expiresAt)),
+        ];
     }
 
     #[\Override]

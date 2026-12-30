@@ -16,4 +16,10 @@ return [
         'button' => 'Confirm the email address',
         'note' => 'If you did not make an account, do nothing.',
     ],
+    'invitation' => [
+        'subject' => 'Invitation to the team of the studio',
+        'text' => 'The studio invites you to work in its application. With this button you set your own password. The link works for :days days.',
+        'button' => 'Accept the invitation',
+        'note' => 'If you do not know this studio, ignore this email.',
+    ],
 ];

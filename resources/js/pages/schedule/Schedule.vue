@@ -7,12 +7,15 @@ import { localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
 import type { Session } from '@/modules/schedule/types';
+import { useAccess } from '@/modules/people/useAccess';
 import { create } from '@/routes/bookings';
 
 const props = defineProps<{
     location: Location | null;
     sessions: Session[];
 }>();
+
+const { can } = useAccess();
 
 type Row = { id: number; start: string; end: string; session: Session };
 
@@ -64,9 +67,10 @@ const days = computed(() => {
             <h2 class="text-lg font-bold">{{ day }}</h2>
             <ul class="divide-y overflow-hidden rounded-xl border bg-card">
                 <li v-for="{ id, start, end, session } in rows" :key="id">
-                    <Link
-                        :href="create(id)"
-                        class="flex items-center gap-4 p-4 hover:bg-accent"
+                    <component
+                        :is="can('book_for_self') ? Link : 'div'"
+                        :href="can('book_for_self') ? create(id) : undefined"
+                        class="flex items-center gap-4 p-4 [a]:hover:bg-accent"
                     >
                         <span class="flex flex-col tabular-nums">
                             <span class="text-lg font-bold">{{ start }}</span>
@@ -83,10 +87,11 @@ const days = computed(() => {
                             }}</span>
                         </span>
                         <ChevronRight
+                            v-if="can('book_for_self')"
                             class="size-5 text-primary"
                             aria-hidden="true"
                         />
-                    </Link>
+                    </component>
                 </li>
             </ul>
         </section>

@@ -13,5 +13,4 @@ return [
     'messages' => 'Messages',
     'close' => 'Close',
     'loading' => 'Please wait',
-    'something_wrong' => 'Something went wrong.',
 ];
