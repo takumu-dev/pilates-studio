@@ -35,8 +35,9 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         // Without this, a link in an email uses the address that the visitor sent in the request. An
-        // attacker could then receive the link that sets a new password.
-        if (app()->isProduction()) {
+        // attacker could then receive the link that sets a new password. A command has no visitor, and
+        // the command that makes the links for the pages must make them without an address.
+        if (app()->isProduction() && ! app()->runningInConsole()) {
             URL::useOrigin(config()->string('app.url'));
             URL::forceScheme(parse_url(config()->string('app.url'), PHP_URL_SCHEME) ?: 'https');
         }

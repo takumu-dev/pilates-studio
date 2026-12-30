@@ -72,6 +72,10 @@ for tool in composer node npm; do
     docker run --rm --entrypoint sh "$image" -c "! command -v $tool" || fail "The image has $tool."
 done
 
+# The build does not know the address of the installation, so the pages must have only relative links.
+docker run --rm --entrypoint sh "$image" -c '! grep -rqE "https?://[a-z0-9.:-]+/register" public/build' ||
+    fail "The pages have the address of the build in their links."
+
 # The health check of the base image asks the web server, so it always fails for the other processes.
 [ "$(docker image inspect --format '{{json .Config.Healthcheck.Test}}' "$image")" = '["NONE"]' ] ||
     fail "The image has a health check that is wrong for the queue and the scheduler."
