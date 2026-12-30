@@ -25,7 +25,7 @@ return [
         'title' => 'Forgot password',
         'description' => 'Enter your email. We send a link to set a new password.',
         'send' => 'Send link',
-        'back' => 'Back to the log in page',
+        'back' => 'Back to log in',
     ],
     'reset_password' => [
         'title' => 'Set a new password',
