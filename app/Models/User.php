@@ -10,7 +10,6 @@ use App\Modules\Messages\Data\MessageKind;
 use App\Support\Language;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,19 +36,10 @@ use SensitiveParameter;
  */
 #[Fillable(['name', 'email', 'language', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
+final class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
-
-    /**
-     * The language of each email to this user.
-     */
-    #[\Override]
-    public function preferredLocale(): string
-    {
-        return $this->language->value;
-    }
 
     /**
      * @param  string  $token
@@ -60,6 +50,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
         resolve(SendMessage::class)->handle($this->id, new LinkMessage(
             MessageKind::NewPassword,
             route('password.reset', ['token' => $token, 'email' => $this->email]),
+            $this->email,
             config()->integer('auth.passwords.users.expire'),
         ));
     }
@@ -73,7 +64,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
             'hash' => sha1($this->email),
         ]);
 
-        resolve(SendMessage::class)->handle($this->id, new LinkMessage(MessageKind::EmailCheck, $link, $minutes));
+        resolve(SendMessage::class)->handle($this->id, new LinkMessage(MessageKind::EmailCheck, $link, $this->email, $minutes));
     }
 
     /**

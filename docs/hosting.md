@@ -487,7 +487,7 @@ A backup is only good when a restore works. This test uses your own computer, a 
     Open <http://localhost:8080>, and make an account. The test sends no email, but writes it to the log. To confirm the address, open the link that this command shows:
 
     ```bash
-    docker compose logs --no-log-prefix web | grep --only-matching 'http://localhost:8080/email/verify/[^ &]*&signature=[0-9a-f]*' | tail -1
+    docker compose logs --no-log-prefix queue | grep --only-matching 'http://localhost:8080/email/verify/[^ &]*&signature=[0-9a-f]*' | tail -1
     ```
 
     Then make a backup, and delete all data of the test:

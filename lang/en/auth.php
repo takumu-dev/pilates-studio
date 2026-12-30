@@ -45,7 +45,7 @@ return [
         'send_again' => 'Send the email again',
     ],
     'two_factor' => [
-        'title' => 'Two-step verification',
+        'title' => 'Two-factor sign-in',
         'code_title' => 'Enter the code',
         'code_description' => 'Open your authenticator app and enter the code with 6 digits.',
         'use_recovery_code' => 'Use a recovery code',

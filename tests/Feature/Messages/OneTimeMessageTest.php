@@ -7,7 +7,6 @@ use App\Modules\Messages\Actions\SendMessage;
 use App\Modules\Messages\Data\LinkMessage;
 use App\Modules\Messages\Data\MessageKind;
 use Illuminate\Queue\Events\JobQueueing;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schedule;
 use Symfony\Component\Mime\Email;
@@ -15,19 +14,17 @@ use Symfony\Component\Mime\Email;
 beforeEach(function () {
     // A task like the reminder for a session: each minute, it finds the same members again.
     Schedule::call(function () {
-        foreach (User::query()->orderBy('id')->pluck('id') as $memberId) {
-            resolve(SendMessage::class)->handle(
-                $memberId,
-                new LinkMessage(MessageKind::EmailCheck, 'https://studio.example.com', minutes: 60),
-                occasion: 'session 1',
-            );
+        foreach (User::query()->orderBy('id')->get() as $member) {
+            remind($member, MessageKind::EmailCheck, 'session 1');
         }
     })->everyMinute();
 });
 
-function runTask(): void
+function remind(User $member, MessageKind $kind, string $occasion): void
 {
-    Artisan::call('schedule:run');
+    $message = new LinkMessage($kind, 'https://studio.example.com', $member->email, minutes: 60);
+
+    resolve(SendMessage::class)->handle($member->id, $message, $occasion);
 }
 
 /**
@@ -41,12 +38,12 @@ function receivers(): array
 test('a time-based email goes out one time when its task runs again', function () {
     $members = User::factory()->count(2)->create();
 
-    runTask();
-    runTask();
+    runScheduler();
+    runScheduler();
     expect(receivers())->toBe($members->pluck('email')->all());
 
     $this->travel(3)->hours();
-    runTask();
+    runScheduler();
     expect(receivers())->toBe($members->pluck('email')->all());
 });
 
@@ -59,19 +56,18 @@ test('after a stop of its task, a time-based email goes out one time to each mem
         }
     });
 
-    runTask();
+    runScheduler();
     expect(receivers())->toBe([$members[0]->email]);
 
-    runTask();
+    runScheduler();
     expect(receivers())->toBe($members->pluck('email')->all());
 });
 
 test('a member gets an email for each occasion, and each kind of email for an occasion', function (MessageKind $kind, string $occasion) {
     $member = User::factory()->createOne();
-    $message = new LinkMessage($kind, 'https://studio.example.com', minutes: 60);
+    Schedule::call(fn () => remind($member, $kind, $occasion))->everyMinute();
 
-    runTask();
-    resolve(SendMessage::class)->handle($member->id, $message, $occasion);
+    runScheduler();
 
     expect(receivers())->toBe([$member->email, $member->email]);
 })->with([
@@ -81,7 +77,7 @@ test('a member gets an email for each occasion, and each kind of email for an oc
 
 test('a member who got a time-based email can delete the account', function () {
     $member = User::factory()->createOne();
-    runTask();
+    runScheduler();
 
     $this->actingAs($member)->delete('/settings/profile', ['password' => 'password'])->assertRedirect('/');
 

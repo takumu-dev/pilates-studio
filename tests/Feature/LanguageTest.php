@@ -82,3 +82,24 @@ test('the page for a wrong address is in the language of the user', function (st
     ['id', 'Halaman tidak ditemukan'],
     ['en', 'Not Found'],
 ]);
+
+test('the pages for an expired link and for too many tries are in the language of the visitor', function (string $language, string $tooMany, string $expired) {
+    $this->withCookie('language', $language);
+
+    foreach (range(1, 5) as $ignored) {
+        $this->post('/login', ['email' => 'member@example.com', 'password' => 'wrong']);
+    }
+    // A real request starts with this language. The requests of a test share the application.
+    app()->setLocale('id');
+    $this->post('/login', ['email' => 'member@example.com', 'password' => 'wrong'])
+        ->assertTooManyRequests()
+        ->assertSee($tooMany);
+
+    $this->actingAs(User::factory()->unverified()->createOne(['language' => $language]))
+        ->get('/email/verify/1/a?expires=1&signature=a')
+        ->assertForbidden()
+        ->assertSee($expired);
+})->with([
+    ['id', 'Terlalu banyak permintaan', 'Tautan ini tidak berlaku lagi.'],
+    ['en', 'Too Many Requests', 'Invalid signature.'],
+]);

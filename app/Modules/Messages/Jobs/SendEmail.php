@@ -13,8 +13,8 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * The queue keeps the number of the person, and not the address or the language. It is encrypted,
- * because a message can have a link that sets a new password.
+ * Reads the address and the language when the email goes out, because the person can change them. The
+ * job is encrypted, because a message can have a link that sets a new password.
  */
 final class SendEmail implements ShouldBeEncrypted, ShouldQueue
 {
@@ -45,10 +45,11 @@ final class SendEmail implements ShouldBeEncrypted, ShouldQueue
     {
         $person = User::query()->find($this->personId);
 
-        if ($person === null || $this->message->expiresAt()->isPast()) {
+        if ($person === null || ! $this->message->isUseful($person->email)) {
             return;
         }
 
-        Mail::to($person)->send(new MessageEmail($this->message));
+        // Without the name: a stranger can put a link in the name of a new account.
+        Mail::to($person->email)->locale($person->language->value)->send(new MessageEmail($this->message));
     }
 }

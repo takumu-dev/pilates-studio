@@ -33,6 +33,7 @@ app/Modules/Booking/
     Http/       private: controllers and form requests
     Models/     private: one model for each table of the module
     Jobs/       private: work for the queue
+    Mail/       private: the emails of `Messages`
 ```
 
 - Only `Actions`, `Queries` and `Data` are public. Other code cannot use a different class of the module. **[checked]**
@@ -124,14 +125,14 @@ final readonly class BookSpot
 All emails go out through the action `SendMessage` of `Messages`. It puts the email in the queue, and the queue sends it in the language of the person who gets it.
 
 ```php
-$this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, $link, minutes: 60));
+$this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, $link, $address, minutes: 60));
 ```
 
-- Call the action inside the transaction of the change that the email tells about. The queue is in the same database, so the change and the email are saved together, or not at all.
-- A failed email does not stop the caller. The queue tries again for about four hours, but not after the message has no more use (`expiresAt()`).
+- Call the action inside the transaction of the change that the email tells about. The queue is in the same database, so the change and the email are saved together, or not at all. The emails of Laravel Fortify for a new password and a new account are an exception: the user can ask for them again.
+- A failed email does not stop the caller. The queue tries again for about four hours, but not when the message has no more use (`isUseful()`).
 - A task that sends emails at a fixed time gives an `occasion`, for example `session 12`. A person gets each kind of message one time for each occasion, also when the task runs again, runs late, or stops in the middle.
 - A new kind of email is a case of `MessageKind`, with its texts in `lang/en/messages.php` and `lang/id/messages.php`: `subject`, `text`, `button` and `note`. **[checked]**
-- An email has no text that a visitor or a member typed, for example a name. If not, a stranger can send a link in the name of the studio.
+- An email has no text that a visitor or a member typed, and it does not have the name of the person. If not, a stranger can send a link in the name of the studio.
 
 ## Money, time and days
 

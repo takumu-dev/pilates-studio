@@ -13,7 +13,7 @@ test('the email for a new password is in the language of the user, not of the vi
         ->assertSessionHasNoErrors();
 
     [$email] = sentEmails();
-    expect($email->getTo()[0]->getAddress())->toBe($user->email)
+    expect($email->getTo()[0]->toString())->toBe($user->email)
         ->and($email->getSubject())->toBe($subject)
         ->and($email->getHtmlBody())->toContain($time)->toContain("lang=\"{$language}\"")
         ->and($email->getTextBody())->toContain($time);

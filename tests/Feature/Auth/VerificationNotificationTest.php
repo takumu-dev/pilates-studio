@@ -26,6 +26,17 @@ test('the link in the email confirms the email address', function (string $langu
     ['en', 'Confirm your email address'],
 ]);
 
+test('a link for the old email address does not go to the new one', function () {
+    $user = User::factory()->unverified()->createOne();
+    $this->actingAs($user)->post(route('verification.send'));
+    $this->patch('/settings/profile', ['name' => $user->name, 'email' => 'new@example.com'])->assertSessionHasNoErrors();
+
+    expect(sentEmails())->toBe([]);
+
+    $this->post(route('verification.send'));
+    expect(sentEmails()[0]->getTo()[0]->getAddress())->toBe('new@example.com');
+});
+
 test('a new account gets the email in the language of the page', function () {
     $this->withCookie('language', 'en')->post('/register', [
         'name' => 'Test User',

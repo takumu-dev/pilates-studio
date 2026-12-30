@@ -41,6 +41,14 @@ function memberWithCredits(int $credits, CreditKind $kind = CreditKind::Group): 
 }
 
 /**
+ * Runs all tasks of the scheduler that have their time now, as the scheduler process does.
+ */
+function runScheduler(): void
+{
+    Artisan::call('schedule:run');
+}
+
+/**
  * Runs the jobs that wait, as the queue process does.
  *
  * @return list<Email> all emails that the application sent in this test

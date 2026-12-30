@@ -8,6 +8,7 @@ use App\Modules\Messages\Data\LinkMessage;
 use App\Modules\Messages\Data\MessageKind;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Schedule;
 
 // Nothing answers on this port, so each email fails.
 function breakEmail(): void
@@ -31,16 +32,19 @@ test('a failed email does not stop the request, and goes out later', function ()
     expect(sentEmails())->toBe([]);
 
     repairEmail();
-    $this->travel(2)->minutes();
+    $this->travel(10)->minutes();
 
-    expect(sentEmails())->toHaveCount(1);
+    expect(sentEmails())->toHaveCount(1)
+        ->and(sentEmails()[0]->getTextBody())->toContain('berlaku selama 50 menit');
     $this->travel(1)->day();
     expect(sentEmails())->toHaveCount(1);
 });
 
 test('an email goes out after the email service was away for two hours', function () {
-    $message = new LinkMessage(MessageKind::NewPassword, 'https://studio.example.com', minutes: 24 * 60);
-    resolve(SendMessage::class)->handle(User::factory()->createOne()->id, $message);
+    $member = User::factory()->createOne();
+    $message = new LinkMessage(MessageKind::EmailCheck, 'https://studio.example.com', $member->email, minutes: 24 * 60);
+    Schedule::call(fn () => resolve(SendMessage::class)->handle($member->id, $message))->everyMinute();
+    runScheduler();
     breakEmail();
 
     foreach (range(1, 12) as $ignored) {
@@ -81,11 +85,13 @@ test('an email for a deleted account does not go out', function () {
 test('an email does not go out when the transaction of the action fails', function () {
     $user = User::factory()->createOne();
 
-    rescue(fn () => DB::transaction(function () use ($user) {
+    Schedule::call(fn () => DB::transaction(function () use ($user) {
         $user->sendPasswordResetNotification('token');
 
         throw new RuntimeException('The action failed.');
-    }), report: false);
+    }))->everyMinute();
+
+    runScheduler();
 
     expect(sentEmails())->toBe([]);
 });

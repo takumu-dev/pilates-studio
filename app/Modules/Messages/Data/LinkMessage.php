@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use SensitiveParameter;
 
 /**
- * An email with a link that works for a limited time.
+ * An email with a link that works for a limited time, and only for the owner of one address.
  */
 final readonly class LinkMessage implements Message
 {
@@ -17,7 +17,8 @@ final readonly class LinkMessage implements Message
     public function __construct(
         private MessageKind $kind,
         #[SensitiveParameter] private string $link,
-        private int $minutes,
+        private string $address,
+        int $minutes,
     ) {
         $this->expiresAt = CarbonImmutable::now()->addMinutes($minutes);
     }
@@ -31,7 +32,7 @@ final readonly class LinkMessage implements Message
     #[\Override]
     public function values(): array
     {
-        return ['minutes' => $this->minutes];
+        return ['minutes' => (int) ceil(CarbonImmutable::now()->diffInMinutes($this->expiresAt))];
     }
 
     #[\Override]
@@ -41,8 +42,8 @@ final readonly class LinkMessage implements Message
     }
 
     #[\Override]
-    public function expiresAt(): CarbonImmutable
+    public function isUseful(string $address): bool
     {
-        return $this->expiresAt;
+        return $address === $this->address && $this->expiresAt->isFuture();
     }
 }

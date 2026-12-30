@@ -72,13 +72,19 @@ test('the sentences of the packages are also in Indonesian', function () {
         ->and(array_values(array_diff($sentences, array_keys(File::json(lang_path('id.json'))))))->toBe([]);
 });
 
-test('each text of a page is in the language files', function () {
+test('each text of a page or an email is in the language files', function () {
     $keys = [];
 
     foreach (File::allFiles(resource_path('js')) as $file) {
         // t('booking.taken') in a page, and title: 'schedule.title' in a menu.
         $pattern = $file->getFilename() === 'menu.ts' ? "/\\btitle:\s*'([^']+)'/" : "/\\bt\(\s*'([^']+)'/";
         preg_match_all($pattern, $file->getContents(), $found);
+        $keys = [...$keys, ...$found[1]];
+    }
+
+    // __('messages.button_help') in an email.
+    foreach (File::allFiles(resource_path('views')) as $file) {
+        preg_match_all("/__\\(\s*'([^']+)'/", $file->getContents(), $found);
         $keys = [...$keys, ...$found[1]];
     }
 

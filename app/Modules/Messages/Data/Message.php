@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Messages\Data;
 
-use Carbon\CarbonImmutable;
-
 /**
  * What one email says. The queue keeps it until the email goes out.
  */
@@ -28,7 +26,7 @@ interface Message
     public function link(): string;
 
     /**
-     * After this time, the message has no use. The email does not go out any more.
+     * Asks at the time of sending, which can be hours later. If the answer is no, the email does not go out.
      */
-    public function expiresAt(): CarbonImmutable;
+    public function isUseful(string $address): bool;
 }
