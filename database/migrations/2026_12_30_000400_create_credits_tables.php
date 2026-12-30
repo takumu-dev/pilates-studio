@@ -30,6 +30,9 @@ return new class extends Migration
         });
 
         DB::unprepared(<<<'SQL'
+            ALTER TABLE credit_entries ADD CONSTRAINT credit_entries_amount_agrees_with_type
+                CHECK (amount <> 0 AND (amount > 0) = (type IN ('added', 'returned')));
+
             CREATE OR REPLACE FUNCTION refuse_credit_entry_change() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 RAISE EXCEPTION 'A credit entry never changes. Add a new entry.'

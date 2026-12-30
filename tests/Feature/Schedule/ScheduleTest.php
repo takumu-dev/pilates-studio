@@ -14,6 +14,14 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create());
 });
 
+test('only a signed-in user with a confirmed email address sees the schedule', function () {
+    $this->actingAs(User::factory()->unverified()->create());
+    $this->get(route('schedule'))->assertRedirect(route('verification.notice'));
+
+    auth()->logout();
+    $this->get(route('schedule'))->assertRedirect(route('login'));
+});
+
 test('the schedule shows the sessions of the next seven days, the first one first', function () {
     $location = LocationFactory::new()->create(['name' => 'Kemang', 'time_zone' => 'Asia/Jakarta']);
     $room = RoomFactory::new()->create(['location_id' => $location->id]);

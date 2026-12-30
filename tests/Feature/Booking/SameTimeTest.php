@@ -9,6 +9,7 @@ use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
 use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Inertia\Support\SessionKey;
@@ -93,6 +94,7 @@ function memberWithOneCredit(): User
 beforeEach(function () {
     // The other connections see only data that is saved. The next test then gets a new database.
     DB::rollBack();
+    RefreshDatabaseState::$migrated = false;
 });
 
 test('50 requests at the same time for one spot give 1 booking and 1 used credit', function () {

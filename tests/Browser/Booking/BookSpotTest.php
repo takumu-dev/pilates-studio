@@ -49,6 +49,8 @@ test('a member signs in on a phone and books a spot', function () {
         ->assertSee('You booked spot R7.')
         ->assertSee('Your spot: R7')
         ->assertSee('Group credits: 4')
+        // One spot is the maximum in a session.
+        ->assertDisabled('[aria-label^="R3,"]')
         ->assertNoJavaScriptErrors();
 });
 
@@ -79,6 +81,27 @@ test('a member sees a clear message and the new room map when a different member
         ->click('[aria-label^="R3,"]')
         ->press('Book R3 now')
         ->assertSee('Your spot: R3');
+});
+
+test('a member without a credit cannot send a booking', function () {
+    $this->actingAs(User::factory()->create());
+
+    visit(route('bookings.create', firstSession()->id, false))->resize(360, 740)
+        ->assertSee('Group credits: 0')
+        ->click('[aria-label^="R7,"]')
+        ->assertButtonDisabled('You have no group credit left.');
+});
+
+test('each spot is at its place in the room', function () {
+    $this->actingAs(demoMember());
+    $place = fn (string $spot, string $side): string => "document.querySelector('[aria-label^=\"{$spot},\"]').getBoundingClientRect().{$side}";
+
+    // R1 to R4 are in the first row, and R5 to R8 are in the second row.
+    visit(route('bookings.create', firstSession()->id, false))->resize(360, 740)
+        ->assertScript("{$place('R1', 'right')} < {$place('R4', 'left')}")
+        ->assertScript("{$place('R1', 'top')} === {$place('R4', 'top')}")
+        ->assertScript("{$place('R1', 'bottom')} < {$place('R5', 'top')}")
+        ->assertScript("{$place('R1', 'left')} === {$place('R5', 'left')}");
 });
 
 test('the room map works with the keyboard', function () {

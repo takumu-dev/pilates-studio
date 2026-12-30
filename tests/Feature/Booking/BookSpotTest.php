@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Booking\Data\BookingState;
+use App\Modules\Credits\Data\CreditEntryType;
 use App\Modules\Credits\Data\CreditKind;
 use Database\Factories\Modules\Booking\Models\BookingFactory;
 use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
@@ -20,7 +22,12 @@ function memberWithCredits(int $credits, CreditKind $kind = CreditKind::Group): 
     $member = User::factory()->create();
     $purchase = PurchaseFactory::new()->create(['member_id' => $member->id]);
     $batch = CreditBatchFactory::new()->create(['purchase_id' => $purchase->id, 'kind' => $kind]);
-    CreditEntryFactory::new()->create(['credit_batch_id' => $batch->id, 'amount' => $credits]);
+    CreditEntryFactory::new()->create(['credit_batch_id' => $batch->id, 'amount' => $credits + 1]);
+    CreditEntryFactory::new()->create([
+        'credit_batch_id' => $batch->id,
+        'type' => CreditEntryType::Used,
+        'amount' => -1,
+    ]);
 
     return $member;
 }
@@ -84,6 +91,18 @@ test('a different member sees that the spot is taken, but not by whom', function
         ->where('takenSpotIds', [$this->r2->id])
         ->where('ownSpotId', null)
         ->where('credits', 1));
+});
+
+test('the room map does not show a cancelled booking or a booking of a different session', function () {
+    BookingFactory::new()->create([
+        'session_id' => $this->session->id,
+        'spot_id' => $this->r1->id,
+        'state' => BookingState::CancelledInTime,
+    ]);
+    BookingFactory::new()->create(['spot_id' => $this->r2->id]);
+
+    $this->actingAs(memberWithCredits(1))->get($this->map)
+        ->assertInertia(fn (Page $page) => $page->where('takenSpotIds', []));
 });
 
 test('a taken spot is refused, and the member keeps the credit and sees the new room map', function () {
