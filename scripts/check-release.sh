@@ -17,8 +17,9 @@ rm -f "$passed"
 
 fail() {
     for process in web queue scheduler; do
+        docker inspect "$project-$process" >/dev/null 2>&1 || continue
         echo "--- $process" >&2
-        docker logs "$project-$process" >&2 || true
+        docker logs "$project-$process" >&2
     done
     echo "$1" >&2
     exit 1
@@ -97,7 +98,7 @@ docker exec "$project-web" curl --fail --silent --header 'X-Forwarded-Proto: htt
     grep -q 'src="https://' || fail "The pages do not use HTTPS behind a proxy."
 
 docker exec "$project-web" php artisan tinker --execute="Artisan::queue('about')" >/dev/null
-wait_for 60 "The queue did not run a job." log_has queue 'QueuedCommand.*DONE'
+wait_for 60 "The queue did not run a job." log_has queue 'about.*DONE'
 # The scheduler looks for tasks at the start of each minute.
 wait_for 90 "The scheduler did not look for tasks." log_has scheduler 'scheduled command'
 

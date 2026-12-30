@@ -22,6 +22,8 @@ test('the application or the image reads each variable in the list', function ()
     $listed = environmentVariables('/^\| `([A-Z_]+)`/m', base_path('docs/environment.md'));
     $read = [
         ...environmentVariables("/env\\('([A-Z_]+)'/", ...glob(config_path('*.php')) ?: []),
+        // Laravel also reads its own configuration files.
+        ...environmentVariables("/env\\('([A-Z_]+)'/", ...glob(base_path('vendor/laravel/framework/config/*.php')) ?: []),
         ...environmentVariables('/\\$\\{([A-Z_]+)/', base_path('docker/start.sh')),
     ];
 

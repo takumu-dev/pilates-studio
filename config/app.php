@@ -13,7 +13,19 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Pilates Studio'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | This is the only place in the source that has the version. The user menu
+    | shows it. A version with "-dev" is not released.
+    |
+    */
+
+    'version' => '0.1.0-dev',
 
     /*
     |--------------------------------------------------------------------------

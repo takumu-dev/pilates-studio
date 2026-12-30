@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { LogOut, Settings } from '@lucide/vue';
 import {
     DropdownMenuGroup,
@@ -15,6 +15,8 @@ import type { User } from '@/types';
 type Props = {
     user: User;
 };
+
+const page = usePage();
 
 const handleLogout = () => {
     router.flushAll();
@@ -51,4 +53,8 @@ defineProps<Props>();
             Log out
         </Link>
     </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
+        Version {{ page.props.version }}
+    </DropdownMenuLabel>
 </template>
