@@ -34,13 +34,11 @@ setLayoutProps({
     <section class="grid gap-3">
         <h2 class="font-semibold">{{ t('people.two_factor.scan') }}</h2>
         <!-- The server makes this image. It has no text from a user. -->
-        <!-- eslint-disable vue/no-v-html -->
         <div
             aria-hidden="true"
             class="w-fit rounded-xl border bg-card p-3 [&>svg]:size-44"
             v-html="qrCode"
         />
-        <!-- eslint-enable vue/no-v-html -->
         <p class="text-md text-muted-foreground">
             {{ t('people.two_factor.type_key') }}
             <span class="font-semibold text-foreground" data-test="key">{{

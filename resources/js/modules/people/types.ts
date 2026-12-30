@@ -4,7 +4,8 @@ export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
 export type Role = TeamRole | 'member';
 
 /** What a user can do. The server has the same list, and refuses what a page hides. */
-export type Permission = 'manage_team' | 'see_history' | 'book_for_self';
+export type Permission =
+    'manage_team' | 'manage_managers' | 'see_history' | 'book_for_self';
 
 export type Access = {
     roles: Role[];

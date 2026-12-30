@@ -8,73 +8,10 @@ use Database\Factories\Modules\Places\Models\SpotFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Page;
 
-// Both tests are in this file, so that they do not run at the same time: PostgreSQL permits 100
-// connections.
-
-/**
- * Sends the requests at the same time. Each request has its own process and its own connection.
- *
- * @param  list<Closure>  $requests
- * @return array<string, int> how many times each message came back
- */
-function sendTogether(array $requests): array
-{
-    $folder = storage_path('framework/testing/'.uniqid('together', true));
-    File::makeDirectory($folder);
-    DB::disconnect();
-    $processes = [];
-
-    foreach ($requests as $number => $request) {
-        $process = pcntl_fork();
-
-        if ($process === 0) {
-            try {
-                DB::select('select 1');
-                touch("{$folder}/ready-{$number}");
-
-                while (! file_exists("{$folder}/start")) {
-                    usleep(100);
-                    clearstatcache();
-                }
-
-                $request();
-                $message = session()->get(SessionKey::FLASH_DATA)['toast']['message'] ?? 'no message';
-            } catch (Throwable $error) {
-                $message = $error->getMessage();
-            }
-
-            file_put_contents("{$folder}/message-{$number}", $message);
-            // A normal exit runs the end of the test run a second time.
-            posix_kill(getmypid(), SIGKILL);
-        }
-
-        $processes[] = $process;
-    }
-
-    $end = microtime(true) + 20;
-
-    while (count(File::glob("{$folder}/ready-*")) < count($requests) && microtime(true) < $end) {
-        usleep(1000);
-    }
-
-    $ready = count(File::glob("{$folder}/ready-*"));
-    touch("{$folder}/start");
-
-    foreach ($processes as $process) {
-        pcntl_waitpid($process, $status);
-    }
-
-    $messages = array_count_values(array_map(File::get(...), File::glob("{$folder}/message-*")));
-    File::deleteDirectory($folder);
-
-    expect($ready)->toBe(count($requests));
-
-    return $messages;
-}
+// The tests with many connections are in this file, so that they do not run at the same time:
+// PostgreSQL permits 100 connections.
 
 beforeEach(function () {
     // The other connections see only data that is saved. The next test then gets a new database.

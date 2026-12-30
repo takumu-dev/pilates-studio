@@ -169,6 +169,8 @@ return [
         'language' => 'bahasa',
         'phone' => 'nomor telepon',
         'roles' => 'peran',
+        'roles.*' => 'peran',
         'locations' => 'lokasi',
+        'locations.*' => 'lokasi',
     ],
 ];

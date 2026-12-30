@@ -17,7 +17,7 @@ const props = defineProps<{
     locations: Location[];
 }>();
 
-const timeZone = computed(() => props.locations[0]?.timeZone ?? 'Asia/Jakarta');
+const timeZone = computed(() => props.locations[0]?.timeZone ?? 'UTC');
 
 /** The name of each kind of change. */
 const kinds: Record<Change['kind'], () => string> = {

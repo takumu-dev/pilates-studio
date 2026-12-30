@@ -18,10 +18,11 @@ final class HistoryController extends Controller
         $request->validate(['before' => ['nullable', 'integer', 'min:1', 'max_digits:18']]);
 
         $changes = $listChanges->get($request->filled('before') ? $request->integer('before') : null);
+        $page = array_slice($changes, 0, ListChanges::PAGE_SIZE);
 
         return Inertia::render('people/History', [
-            'changes' => $changes,
-            'older' => count($changes) === ListChanges::PAGE_SIZE ? array_last($changes)->id : null,
+            'changes' => $page,
+            'older' => count($changes) > count($page) ? array_last($page)?->id : null,
             'locations' => $listLocations->get(),
         ]);
     }

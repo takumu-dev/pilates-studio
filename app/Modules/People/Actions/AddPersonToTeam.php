@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\People\Actions;
 
 use App\Models\User;
-use App\Modules\People\Data\AddPersonRefusal;
+use App\Modules\People\Data\AddPersonToTeamRefusal;
 use App\Modules\People\Data\Role;
+use App\Modules\People\Data\TeamPerson;
 use App\Modules\People\Queries\FindAccess;
+use App\Modules\People\Queries\ListTeam;
+use App\Modules\People\Roles\SaveRoles;
 use App\Support\Language;
 use App\Support\Refusal;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -15,13 +18,16 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Adds a staff user or an instructor, and sends the invitation. A person who has an account, for
- * example a member, keeps it and gets the roles immediately.
+ * example a member, keeps it and gets the roles immediately. A manager can also add a person who
+ * works at a different location, with the same roles.
  */
 final readonly class AddPersonToTeam
 {
     public function __construct(
         private FindAccess $findAccess,
+        private ListTeam $listTeam,
         private ChangeRoles $changeRoles,
+        private SaveRoles $saveRoles,
         private SendInvitation $sendInvitation,
     ) {}
 
@@ -36,14 +42,16 @@ final readonly class AddPersonToTeam
     {
         try {
             return DB::transaction(function () use ($userId, $name, $email, $phone, $roles, $locationIds): bool {
+                $this->saveRoles->lockOwners();
                 $person = User::query()->where('email', $email)->lockForUpdate()->first();
 
                 if ($person !== null) {
-                    $this->checkAccount($person);
+                    $this->checkAccount($userId, $person);
                 }
 
+                $isNew = $person === null
+                    || ($person->password === null && $this->findAccess->get($person->id)->teamRoles() === []);
                 $person ??= new User(['email' => $email, 'language' => Language::Indonesian]);
-                $isNew = $person->password === null;
 
                 if ($isNew) {
                     $person->fill(['name' => $name, 'phone' => $phone])->save();
@@ -58,7 +66,7 @@ final readonly class AddPersonToTeam
                 return $isNew;
             });
         } catch (UniqueConstraintViolationException) {
-            throw new Refusal(AddPersonRefusal::AlreadyInTeam);
+            throw new Refusal(AddPersonToTeamRefusal::AlreadyInTeam);
         }
     }
 
@@ -68,14 +76,14 @@ final readonly class AddPersonToTeam
      *
      * @throws Refusal
      */
-    private function checkAccount(User $person): void
+    private function checkAccount(int $userId, User $person): void
     {
-        if ($this->findAccess->get($person->id)->teamRoles() !== []) {
-            throw new Refusal(AddPersonRefusal::AlreadyInTeam);
+        if (array_any($this->listTeam->get($userId), fn (TeamPerson $other): bool => $other->id === $person->id)) {
+            throw new Refusal(AddPersonToTeamRefusal::AlreadyInTeam);
         }
 
         if ($person->password !== null && ! $person->hasVerifiedEmail()) {
-            throw new Refusal(AddPersonRefusal::EmailNotConfirmed);
+            throw new Refusal(AddPersonToTeamRefusal::EmailNotConfirmed);
         }
     }
 }

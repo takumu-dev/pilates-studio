@@ -112,7 +112,7 @@ return [
         'works_elsewhere' => 'Orang ini juga bekerja di lokasi lain. Hanya pemilik yang bisa mengubah perannya.',
         'no_location' => 'Pilih minimal satu lokasi.',
         'last_owner' => 'Studio harus punya minimal satu pemilik.',
-        'already_in_team' => 'Email ini sudah dipakai oleh orang di tim. Pemilik bisa mengubah lokasinya.',
+        'already_in_team' => 'Orang dengan email ini sudah ada di tim.',
         'email_not_confirmed' => 'Akun dengan email ini belum dikonfirmasi. Minta orang ini mengonfirmasi emailnya dulu.',
         'already_accepted' => 'Undangan ini sudah diterima.',
         'no_account' => 'Tidak ada akun dengan email yang sudah dikonfirmasi ini.',

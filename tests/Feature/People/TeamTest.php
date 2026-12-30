@@ -138,6 +138,11 @@ test('a manager changes only the own location of a person who also works at a di
         ->assertInertiaFlash('toast.type', 'error');
     expect(teamOf($this->manager)['Ayu Lestari'])->toMatchArray(['roles' => ['instructor'], 'canChangeRoles' => false]);
 
+    // The same role is not a change, and the other location stays.
+    $this->actingAs($this->manager)->put("/team/{$ayu->id}", ['roles' => ['instructor'], 'locations' => [$this->kemang]])
+        ->assertInertiaFlash('toast.type', 'success');
+    expect(teamOf($this->owner)['Ayu Lestari']['locationIds'])->toBe([$this->kemang, $this->dago]);
+
     $this->actingAs($this->manager)->delete("/team/{$ayu->id}")->assertRedirect('/team');
     expect(teamOf($this->owner)['Ayu Lestari'])->toMatchArray(['roles' => ['instructor'], 'locationIds' => [$this->dago]]);
 });
@@ -170,6 +175,10 @@ test('the last owner stays an owner', function () {
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Studio harus punya minimal satu pemilik.']);
     expect(teamOf($this->owner)['Larasati Hadi']['roles'])->toBe(['owner']);
 
+    // A person who did not accept the invitation cannot do the work of the owner.
+    User::factory()->invited()->withRoles(Role::Owner)->createOne();
+    $this->actingAs($this->owner)->delete("/team/{$this->owner->id}")->assertInertiaFlash('toast.type', 'error');
+
     $second = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
     $this->actingAs($this->owner)->delete("/team/{$this->owner->id}")->assertInertiaFlash('toast.type', 'success');
     expect(teamOf($second))->not->toHaveKey('Larasati Hadi');
@@ -196,9 +205,34 @@ test('an account with an email address that nobody confirmed gets no role', func
 });
 
 test('a person of the team is not added a second time', function () {
-    addPerson($this->owner, ['instructor'], [$this->dago]);
+    addPerson($this->owner, ['instructor'], [$this->kemang]);
 
-    addPerson($this->manager, ['front_desk'], [$this->kemang])
-        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Email ini sudah dipakai oleh orang di tim. Pemilik bisa mengubah lokasinya.']);
+    foreach ([$this->manager, $this->owner] as $user) {
+        addPerson($user, ['front_desk'], [$this->kemang])
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Orang dengan email ini sudah ada di tim.']);
+    }
+
     expect(teamOf($this->owner)['Dimas Prakoso']['roles'])->toBe(['instructor']);
 });
+
+test('a manager adds the own location to a person who works at a different one, but changes no role', function () {
+    addPerson($this->owner, ['instructor'], [$this->dago]);
+
+    addPerson($this->manager, ['front_desk'], [$this->kemang])->assertInertiaFlash('toast.type', 'error');
+    expect(teamOf($this->owner)['Dimas Prakoso'])->toMatchArray(['roles' => ['instructor'], 'locationIds' => [$this->dago]]);
+
+    addPerson($this->manager, ['instructor'], [$this->kemang])->assertInertiaFlash('toast.type', 'success');
+    expect(teamOf($this->owner)['Dimas Prakoso'])->toMatchArray([
+        'roles' => ['instructor'],
+        'locationIds' => [$this->kemang, $this->dago],
+    ])->and(sentEmails())->toHaveCount(1);
+});
+
+test('a manager cannot add a manager or an owner of a different location to the own one', function (Role $role) {
+    // An owner has no own location, because all locations are own.
+    $locations = $role === Role::Owner ? [] : [$this->dago];
+    User::factory()->withRoles($role, ...$locations)->createOne(['email' => 'dimas@example.com', 'name' => 'Dimas Prakoso']);
+
+    addPerson($this->manager, ['instructor'], [$this->kemang])->assertInertiaFlash('toast.type', 'error');
+    expect(teamOf($this->owner)['Dimas Prakoso']['roles'])->toBe([$role->value]);
+})->with([[Role::Manager], [Role::Owner]]);

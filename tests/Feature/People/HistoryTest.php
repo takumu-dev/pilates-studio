@@ -77,7 +77,10 @@ test('a person in the history cannot delete the account', function () {
 });
 
 test('the history has pages', function () {
-    ChangeFactory::new()->count(51)->create();
+    ChangeFactory::new()->count(50)->create();
+    expect($this->actingAs($this->owner)->get('/history')->inertiaProps('older'))->toBeNull();
+
+    ChangeFactory::new()->create();
 
     $page = $this->actingAs($this->owner)->get('/history');
     expect($page->inertiaProps('changes'))->toHaveCount(50);

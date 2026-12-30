@@ -112,7 +112,7 @@ return [
         'works_elsewhere' => 'This person also works at a different location. Only the owner can change the role.',
         'no_location' => 'Select one or more locations.',
         'last_owner' => 'The studio must have one or more owners.',
-        'already_in_team' => 'A person of the team has this email address. The owner can change the locations.',
+        'already_in_team' => 'The person with this email address is already in the team.',
         'email_not_confirmed' => 'The email address of this account is not confirmed. Ask this person to confirm it first.',
         'already_accepted' => 'This invitation is already accepted.',
         'no_account' => 'There is no account with this confirmed email address.',

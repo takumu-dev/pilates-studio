@@ -39,13 +39,17 @@ final class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
-        $user->fill($request->validated());
+        DB::transaction(function () use ($request, $user): void {
+            // Without the lock, a link for the old address can confirm the new address.
+            User::query()->lockForUpdate()->findOrFail($user->id);
+            $user->refresh()->fill($request->validated());
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
 
-        $user->save();
+            $user->save();
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.profile_updated')]);
 
@@ -72,6 +76,7 @@ final class ProfileController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        Inertia::clearHistory();
 
         return redirect('/');
     }

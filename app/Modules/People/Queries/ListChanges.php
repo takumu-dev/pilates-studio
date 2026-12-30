@@ -17,14 +17,14 @@ final readonly class ListChanges
 
     /**
      * @param  int|null  $before  only the changes that are older than this one
-     * @return list<ChangeData>
+     * @return list<ChangeData> one more than a page when there are older changes
      */
     public function get(?int $before = null): array
     {
         $changes = Change::query()
             ->when($before !== null, fn ($query) => $query->where('id', '<', $before))
             ->orderByDesc('id')
-            ->limit(self::PAGE_SIZE)
+            ->limit(self::PAGE_SIZE + 1)
             ->get();
         $people = User::query()
             ->whereIn('id', [...$changes->pluck('changed_by_id'), ...$changes->pluck('person_id')])

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\People\Http;
 
 use App\Modules\People\Data\Role;
+use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ abstract class TeamRequest extends FormRequest
             'roles' => ['required', 'array'],
             'roles.*' => [Rule::enum(Role::class)->except(Role::Member)],
             'locations' => ['array', Rule::requiredIf(! in_array(Role::Owner->value, $this->array('roles'), true))],
-            'locations.*' => ['integer', 'exists:locations,id'],
+            'locations.*' => ['integer', Rule::in(array_column(resolve(ListLocations::class)->get(), 'id'))],
         ];
     }
 

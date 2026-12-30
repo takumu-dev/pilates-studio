@@ -58,6 +58,19 @@ final class User extends Authenticatable implements MustVerifyEmail
         ));
     }
 
+    /**
+     * Confirms only the address that the link was for. The user can change it at the same time.
+     */
+    #[\Override]
+    public function markEmailAsVerified(): bool
+    {
+        $isConfirmed = self::query()->whereKey($this->id)->where('email', $this->email)
+            ->update(['email_verified_at' => now()]) === 1;
+        $this->refresh();
+
+        return $isConfirmed;
+    }
+
     #[\Override]
     public function sendEmailVerificationNotification(): void
     {

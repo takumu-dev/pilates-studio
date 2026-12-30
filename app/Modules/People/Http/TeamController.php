@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Modules\People\Actions\AddPersonToTeam;
 use App\Modules\People\Actions\ChangeRoles;
 use App\Modules\People\Actions\SendInvitation;
-use App\Modules\People\Data\Role;
+use App\Modules\People\Data\Permission;
 use App\Modules\People\Data\TeamPerson;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\ListTeam;
@@ -119,7 +119,7 @@ final class TeamController extends Controller
         $access = $this->findAccess->get($user->id);
 
         return [
-            'canChooseManagers' => $access->has(Role::Owner),
+            'canChooseManagers' => $access->may(Permission::ManageManagers),
             'locations' => array_values(array_filter(
                 $this->listLocations->get(),
                 fn (LocationData $location): bool => $access->worksAt($location->id),

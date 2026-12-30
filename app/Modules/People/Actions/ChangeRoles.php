@@ -42,7 +42,7 @@ final readonly class ChangeRoles
 
             $user = $this->findAccess->get($userId);
 
-            if (! $user->has(Role::Owner)) {
+            if (! $user->may(Permission::ManageManagers)) {
                 [$roles, $locationIds] = $this->limit($user, $this->findAccess->get($personId), $roles, $locationIds);
             }
 
@@ -65,11 +65,7 @@ final readonly class ChangeRoles
             throw new Refusal(ChangeRolesRefusal::OnlyOwnerForManagers);
         }
 
-        if (
-            ! array_all($locationIds, $isOwn)
-            || ($person->teamRoles() !== [] && ! array_any($person->locationIds, $isOwn))
-            || ! $manager->may(Permission::ManageTeam)
-        ) {
+        if (! $manager->may(Permission::ManageTeam) || ! array_all($locationIds, $isOwn)) {
             throw new Refusal(ChangeRolesRefusal::NotOwnLocation);
         }
 

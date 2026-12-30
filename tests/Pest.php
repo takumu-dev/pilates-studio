@@ -10,7 +10,10 @@ use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Support\SessionKey;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
@@ -70,4 +73,65 @@ function linkIn(Email $email): string
     preg_match('/<a href="([^"]+)" class="button/', (string) $email->getHtmlBody(), $link);
 
     return html_entity_decode($link[1]);
+}
+
+/**
+ * Sends the requests at the same time. Each request has its own process and its own connection.
+ *
+ * @param  list<Closure>  $requests
+ * @return array<string, int> how many times each message came back
+ */
+function sendTogether(array $requests): array
+{
+    $folder = storage_path('framework/testing/'.uniqid('together', true));
+    File::makeDirectory($folder);
+    DB::disconnect();
+    $processes = [];
+
+    foreach ($requests as $number => $request) {
+        $process = pcntl_fork();
+
+        if ($process === 0) {
+            try {
+                DB::select('select 1');
+                touch("{$folder}/ready-{$number}");
+
+                while (! file_exists("{$folder}/start")) {
+                    usleep(100);
+                    clearstatcache();
+                }
+
+                $request();
+                $message = session()->get(SessionKey::FLASH_DATA)['toast']['message'] ?? 'no message';
+            } catch (Throwable $error) {
+                $message = $error->getMessage();
+            }
+
+            file_put_contents("{$folder}/message-{$number}", $message);
+            // A normal exit runs the end of the test run a second time.
+            posix_kill(getmypid(), SIGKILL);
+        }
+
+        $processes[] = $process;
+    }
+
+    $end = microtime(true) + 20;
+
+    while (count(File::glob("{$folder}/ready-*")) < count($requests) && microtime(true) < $end) {
+        usleep(1000);
+    }
+
+    $ready = count(File::glob("{$folder}/ready-*"));
+    touch("{$folder}/start");
+
+    foreach ($processes as $process) {
+        pcntl_waitpid($process, $status);
+    }
+
+    $messages = array_count_values(array_map(File::get(...), File::glob("{$folder}/message-*")));
+    File::deleteDirectory($folder);
+
+    expect($ready)->toBe(count($requests));
+
+    return $messages;
 }

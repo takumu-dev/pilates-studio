@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\People\Roles;
 
+use App\Models\User;
 use App\Modules\People\Actions\RecordChange;
 use App\Modules\People\Data\Access;
 use App\Modules\People\Data\ChangeKind;
@@ -54,7 +55,7 @@ final readonly class SaveRoles
 
         if (
             $before->has(Role::Owner) && ! $after->has(Role::Owner)
-            && RoleAssignment::query()->where('role', Role::Owner)->count() === 1
+            && ! $this->hasOtherOwner($personId)
         ) {
             throw new Refusal(ChangeRolesRefusal::LastOwner);
         }
@@ -77,6 +78,16 @@ final readonly class SaveRoles
             $this->value($before->teamRoles(), $before->locationIds),
             $this->value($after->roles, $after->locationIds),
         );
+    }
+
+    /**
+     * An owner who did not accept the invitation yet cannot help the studio.
+     */
+    private function hasOtherOwner(int $personId): bool
+    {
+        $ownerIds = RoleAssignment::query()->where('role', Role::Owner)->where('person_id', '!=', $personId)->pluck('person_id');
+
+        return User::query()->whereIn('id', $ownerIds)->whereNotNull('password')->exists();
     }
 
     /**

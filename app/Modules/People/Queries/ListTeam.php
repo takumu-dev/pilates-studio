@@ -57,13 +57,13 @@ final readonly class ListTeam
 
     private function isVisible(Access $user, Access $person): bool
     {
-        return $user->has(Role::Owner)
+        return $user->may(Permission::ManageManagers)
             || (! $person->has(Role::Owner) && array_any($person->locationIds, $user->worksAt(...)));
     }
 
     private function person(Access $user, User $person, Access $access): TeamPerson
     {
-        $canChange = $user->has(Role::Owner) || ! $access->needsTwoFactor();
+        $canChange = $user->may(Permission::ManageManagers) || ! $access->needsTwoFactor();
 
         return new TeamPerson(
             $person->id,

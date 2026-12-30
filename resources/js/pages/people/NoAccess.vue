@@ -28,7 +28,10 @@ defineProps<{
         <h1 class="text-lg font-bold">
             {{ t('people.no_access.title', { roles: rolesInSentence(roles) }) }}
         </h1>
-        <p class="text-md text-muted-foreground">
+        <p
+            v-if="$page.props.auth.roles.length > 0"
+            class="text-md text-muted-foreground"
+        >
             {{
                 t('people.no_access.text', {
                     own: rolesInSentence($page.props.auth.roles),

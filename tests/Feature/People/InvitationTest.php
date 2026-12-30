@@ -139,6 +139,7 @@ test('the team page sends the invitation again', function () {
     $this->get('/team')->assertInertia(fn (Assert $page) => $page
         ->where('team.1.invitedAt', fn (string $time) => now()->equalTo($time)));
     accept(linkIn(sentEmails()[1]))->assertRedirect('/schedule');
+    $this->post('/logout');
 
     $this->actingAs($this->owner)->from('/team')->post("/team/{$dimas->id}/invitation")
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Undangan ini sudah diterima.']);

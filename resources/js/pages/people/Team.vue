@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Check, Clock, TriangleAlert, UserPlus } from '@lucide/vue';
 import PageTitle from '@/components/PageTitle.vue';
 import PersonAvatar from '@/components/PersonAvatar.vue';
@@ -18,8 +18,8 @@ const props = defineProps<{
     locations: Location[];
 }>();
 
-const page = usePage();
 const access = useAccess();
+const seesAll = access.can('manage_managers');
 
 /** The day at a location of the person. */
 function invitedOn(person: TeamPerson, invitedAt: string): string {
@@ -27,7 +27,7 @@ function invitedOn(person: TeamPerson, invitedAt: string): string {
         props.locations.find(({ id }) => person.locationIds.includes(id)) ??
         props.locations[0];
 
-    return localShortDay(invitedAt, location?.timeZone ?? 'Asia/Jakarta');
+    return localShortDay(invitedAt, location?.timeZone ?? 'UTC');
 }
 </script>
 
@@ -38,7 +38,7 @@ function invitedOn(person: TeamPerson, invitedAt: string): string {
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <PageTitle>{{ t('people.team.title') }}</PageTitle>
-                <p class="text-muted-foreground">
+                <p v-if="!seesAll" class="text-muted-foreground">
                     {{ access.locationNames.value }}
                 </p>
             </div>
@@ -140,7 +140,7 @@ function invitedOn(person: TeamPerson, invitedAt: string): string {
                     </div>
                     <div
                         role="cell"
-                        class="flex flex-wrap gap-2 max-lg:pt-1 max-lg:pl-13 lg:flex-col"
+                        class="flex flex-wrap gap-2 max-lg:pt-1 max-lg:pl-13 lg:flex-col lg:items-start"
                     >
                         <template v-if="person.canChange">
                             <Button variant="outline" size="sm" as-child>
@@ -177,10 +177,7 @@ function invitedOn(person: TeamPerson, invitedAt: string): string {
                 </div>
             </div>
         </div>
-        <p
-            v-if="!page.props.auth.roles.includes('owner')"
-            class="text-sm text-muted-foreground"
-        >
+        <p v-if="!seesAll" class="text-sm text-muted-foreground">
             {{ t('people.team.only_owner') }}
         </p>
     </div>
