@@ -18,6 +18,9 @@ final class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Laravel keeps this list between two tests, but the second test has an empty database.
+        self::$called = [];
+
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',

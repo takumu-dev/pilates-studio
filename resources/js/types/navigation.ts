@@ -8,6 +8,8 @@ export type BreadcrumbItem = {
 
 /** An item of the main menu. A module gives its items in resources/js/modules/<module>/menu.ts. */
 export type MenuItem = NavItem & {
+    /** The key of a text, for example "schedule.title". */
+    title: string;
     icon: LucideIcon;
     /** The items are in the order of these numbers. The coding conventions give each module its numbers. */
     order: number;
