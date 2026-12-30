@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Messages\Data\MessageKind;
 use App\Support\Language;
 use App\Support\RefusalReason;
 use Illuminate\Support\Arr;
@@ -93,6 +94,22 @@ test('each reason of a refusal has a text', function () {
             foreach (Language::cases() as $language) {
                 if (! Lang::hasForLocale($reason->value, $language->value)) {
                     $missing[] = "{$language->value}: {$reason->value}";
+                }
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+test('each kind of email has its texts', function () {
+    $missing = [];
+
+    foreach (MessageKind::cases() as $kind) {
+        foreach (Language::cases() as $language) {
+            foreach (['subject', 'text', 'button', 'note'] as $part) {
+                if (! Lang::hasForLocale("{$kind->value}.{$part}", $language->value)) {
+                    $missing[] = "{$language->value}: {$kind->value}.{$part}";
                 }
             }
         }

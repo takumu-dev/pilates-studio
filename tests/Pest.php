@@ -9,6 +9,9 @@ use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
 use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -35,4 +38,28 @@ function memberWithCredits(int $credits, CreditKind $kind = CreditKind::Group): 
     addCredits($member, $credits, $kind);
 
     return $member;
+}
+
+/**
+ * Runs the jobs that wait, as the queue process does.
+ *
+ * @return list<Email> all emails that the application sent in this test
+ */
+function sentEmails(): array
+{
+    Artisan::call('queue:work', ['--stop-when-empty' => true]);
+
+    return Mail::mailer('array')->getSymfonyTransport()->messages()
+        ->map(fn ($message) => $message->getOriginalMessage())
+        ->all();
+}
+
+/**
+ * The address behind the button of an email.
+ */
+function linkIn(Email $email): string
+{
+    preg_match('/<a href="([^"]+)" class="button/', (string) $email->getHtmlBody(), $link);
+
+    return html_entity_decode($link[1]);
 }

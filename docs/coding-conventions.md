@@ -32,6 +32,7 @@ app/Modules/Booking/
     Data/       public: the values that actions and queries take and give
     Http/       private: controllers and form requests
     Models/     private: one model for each table of the module
+    Jobs/       private: work for the queue
 ```
 
 - Only `Actions`, `Queries` and `Data` are public. Other code cannot use a different class of the module. **[checked]**
@@ -116,7 +117,21 @@ final readonly class BookSpot
 - All locks use the same order: **room, session, member, purchase**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
 - Each module locks only its own rows. An action of a different module asks for the lock through a public action.
 - After the last lock, read the state again. The data from before the lock can be old.
-- Emails and jobs start only after the transaction is complete. **[checked for jobs that start inside a transaction]**
+- A job starts only after the transaction is complete. **[checked]** An email is different: see the next section.
+
+## Emails
+
+All emails go out through the action `SendMessage` of `Messages`. It puts the email in the queue, and the queue sends it in the language of the person who gets it.
+
+```php
+$this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, $link, minutes: 60));
+```
+
+- Call the action inside the transaction of the change that the email tells about. The queue is in the same database, so the change and the email are saved together, or not at all.
+- A failed email does not stop the caller. The queue tries again for about four hours, but not after the message has no more use (`expiresAt()`).
+- A task that sends emails at a fixed time gives an `occasion`, for example `session 12`. A person gets each kind of message one time for each occasion, also when the task runs again, runs late, or stops in the middle.
+- A new kind of email is a case of `MessageKind`, with its texts in `lang/en/messages.php` and `lang/id/messages.php`: `subject`, `text`, `button` and `note`. **[checked]**
+- An email has no text that a visitor or a member typed, for example a name. If not, a stranger can send a link in the name of the studio.
 
 ## Money, time and days
 
@@ -147,6 +162,9 @@ final readonly class BookSpot
 - PHP code has no fixed text for the user. It uses a key: `__('booking.booked')`. The key must exist. **[checked]**
 - A page uses the same texts with `t()` from `@/lib/texts`: `t('booking.book_spot', { spot: 'R7' })`. Write the full key, because the check does not find a key that the code puts together. The key must exist. **[checked]**
 - Each text is in English and in Indonesian, with the same values such as `:spot`. **[checked]**
+- A template has no fixed text, also not in `title`, `placeholder` or `aria-label`. **[checked]** The title of a page is in a function, because the texts come after the code of the page: `defineOptions({ layout: () => ({ title: t('settings.title') }) })`.
+- Indonesian is the first language. Tests see the Indonesian texts, unless they select English.
+- A new form field needs its Indonesian name in `attributes` of `lang/id/validation.php`. If not, the error shows the name from the code.
 
 ## Tests
 

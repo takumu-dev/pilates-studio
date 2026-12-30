@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Modules\Messages\Actions\SendMessage;
+use App\Modules\Messages\Data\LinkMessage;
+use App\Modules\Messages\Data\MessageKind;
 use App\Support\Language;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use SensitiveParameter;
 
 /**
  * @property int $id
@@ -31,10 +37,44 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'language', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-final class User extends Authenticatable implements MustVerifyEmail
+final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * The language of each email to this user.
+     */
+    #[\Override]
+    public function preferredLocale(): string
+    {
+        return $this->language->value;
+    }
+
+    /**
+     * @param  string  $token
+     */
+    #[\Override]
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        resolve(SendMessage::class)->handle($this->id, new LinkMessage(
+            MessageKind::NewPassword,
+            route('password.reset', ['token' => $token, 'email' => $this->email]),
+            config()->integer('auth.passwords.users.expire'),
+        ));
+    }
+
+    #[\Override]
+    public function sendEmailVerificationNotification(): void
+    {
+        $minutes = 60;
+        $link = URL::temporarySignedRoute('verification.verify', now()->addMinutes($minutes), [
+            'id' => $this->id,
+            'hash' => sha1($this->email),
+        ]);
+
+        resolve(SendMessage::class)->handle($this->id, new LinkMessage(MessageKind::EmailCheck, $link, $minutes));
+    }
 
     /**
      * Get the attributes that should be cast.

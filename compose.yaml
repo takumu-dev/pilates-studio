@@ -1,6 +1,6 @@
 services:
     app:
-        build:
+        build: &build
             context: .
             target: dev
             args:
@@ -10,6 +10,17 @@ services:
         ports:
             - "127.0.0.1:${APP_PORT:-8000}:8080"
             - "127.0.0.1:${VITE_PORT:-5173}:5173"
+        depends_on:
+            db:
+                condition: service_healthy
+
+    # Sends the emails, and reads the code again for each job.
+    queue:
+        build: *build
+        command: ["php", "artisan", "queue:listen"]
+        init: true
+        volumes:
+            - .:/app
         depends_on:
             db:
                 condition: service_healthy

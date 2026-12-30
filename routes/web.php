@@ -16,5 +16,5 @@ foreach (File::glob(__DIR__.'/modules/*.php') as $file) {
     require $file;
 }
 
-// An address without a route does not know the user. With this route, the page is in the language of the user.
-Route::fallback(fn () => abort(404));
+// Without this route, Laravel does not look who the user is, and the page for a wrong address is in the wrong language.
+Route::any('{address}', fn () => abort(404))->where('address', '.*')->fallback();

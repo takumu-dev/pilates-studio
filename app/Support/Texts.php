@@ -23,8 +23,8 @@ final class Texts
             $texts[basename($file, '.php')] = File::getRequire($file);
         }
 
-        // The server puts the errors of a form together. A page gets the complete sentence.
-        unset($texts['validation']);
+        // No page uses these: the server makes the emails and the errors of a form.
+        unset($texts['messages'], $texts['validation']);
 
         return Arr::dot($texts);
     }

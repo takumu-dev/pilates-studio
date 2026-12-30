@@ -3,34 +3,44 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::emailVerification());
 });
 
-test('sends verification notification', function () {
-    Notification::fake();
-
-    $user = User::factory()->unverified()->create();
+test('the link in the email confirms the email address', function (string $language, string $subject) {
+    $user = User::factory()->unverified()->createOne(['language' => $language]);
 
     $this->actingAs($user)
         ->post(route('verification.send'))
         ->assertRedirect(route('home'));
 
-    Notification::assertSentTo($user, VerifyEmail::class);
+    [$email] = sentEmails();
+    expect($email->getTo()[0]->getAddress())->toBe($user->email)
+        ->and($email->getSubject())->toBe($subject);
+    $this->get(linkIn($email))->assertRedirect(route('dashboard', ['verified' => 1]));
+    expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
+})->with([
+    ['id', 'Konfirmasi email Anda'],
+    ['en', 'Confirm your email address'],
+]);
+
+test('a new account gets the email in the language of the page', function () {
+    $this->withCookie('language', 'en')->post('/register', [
+        'name' => 'Test User',
+        'email' => 'member@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasNoErrors();
+
+    expect(sentEmails()[0]->getSubject())->toBe('Confirm your email address');
 });
 
-test('does not send verification notification if email is verified', function () {
-    Notification::fake();
-
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
+test('a user with a confirmed email address does not get the email', function () {
+    $this->actingAs(User::factory()->createOne())
         ->post(route('verification.send'))
         ->assertRedirect(route('dashboard', absolute: false));
 
-    Notification::assertNothingSent();
+    expect(sentEmails())->toBe([]);
 });
