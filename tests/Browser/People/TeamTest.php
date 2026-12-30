@@ -108,6 +108,8 @@ test('an owner changes a role, removes a person, and sees both changes in the hi
         ->press('Simpan')
         ->assertPathIs('/team')
         ->assertSee('Resepsionis, Instruktur')
+        // The short message comes in slowly. Until then, its color has too little contrast.
+        ->assertScript('getComputedStyle(document.querySelector("[data-sonner-toast]")).opacity', '1')
         ->assertNoAccessibilityIssues()
         ->click('[aria-label="Ubah Rani Wijaya"]')
         ->press('Keluarkan dari tim')
