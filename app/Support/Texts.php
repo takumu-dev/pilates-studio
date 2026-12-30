@@ -23,9 +23,6 @@ final class Texts
             $texts[basename($file, '.php')] = File::getRequire($file);
         }
 
-        // No page uses these: the server makes the emails and the errors of a form.
-        unset($texts['messages'], $texts['validation']);
-
         return Arr::dot($texts);
     }
 }

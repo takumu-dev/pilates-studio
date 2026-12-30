@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 
-test('the email for a new password is in the language of the user, not of the visitor', function (string $language, string $visitor, string $subject, string $button) {
+test('the email for a new password is in the language of the user, not of the visitor', function (string $language, string $visitor, string $subject, string $time) {
     $user = User::factory()->createOne(['language' => $language]);
 
     $this->withCookie('language', $visitor)->from('/forgot-password')
@@ -15,11 +15,11 @@ test('the email for a new password is in the language of the user, not of the vi
     [$email] = sentEmails();
     expect($email->getTo()[0]->getAddress())->toBe($user->email)
         ->and($email->getSubject())->toBe($subject)
-        ->and($email->getHtmlBody())->toContain($button)->toContain("lang=\"{$language}\"")
-        ->and($email->getTextBody())->toContain($button);
+        ->and($email->getHtmlBody())->toContain($time)->toContain("lang=\"{$language}\"")
+        ->and($email->getTextBody())->toContain($time);
 })->with([
-    ['id', 'en', 'Buat kata sandi baru', 'Buat kata sandi baru'],
-    ['en', 'id', 'Set a new password', 'Set a new password'],
+    ['id', 'en', 'Buat kata sandi baru', '60 menit'],
+    ['en', 'id', 'Set a new password', '60 minutes'],
 ]);
 
 test('the link in the email sets a new password', function () {

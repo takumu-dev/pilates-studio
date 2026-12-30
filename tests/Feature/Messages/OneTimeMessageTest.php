@@ -66,15 +66,18 @@ test('after a stop of its task, a time-based email goes out one time to each mem
     expect(receivers())->toBe($members->pluck('email')->all());
 });
 
-test('a member gets the same kind of email again for a different occasion', function () {
+test('a member gets an email for each occasion, and each kind of email for an occasion', function (MessageKind $kind, string $occasion) {
     $member = User::factory()->createOne();
-    $message = new LinkMessage(MessageKind::EmailCheck, 'https://studio.example.com', minutes: 60);
+    $message = new LinkMessage($kind, 'https://studio.example.com', minutes: 60);
 
     runTask();
-    resolve(SendMessage::class)->handle($member->id, $message, occasion: 'session 2');
+    resolve(SendMessage::class)->handle($member->id, $message, $occasion);
 
     expect(receivers())->toBe([$member->email, $member->email]);
-});
+})->with([
+    'a different occasion' => [MessageKind::EmailCheck, 'session 2'],
+    'a different kind' => [MessageKind::NewPassword, 'session 1'],
+]);
 
 test('a member who got a time-based email can delete the account', function () {
     $member = User::factory()->createOne();
