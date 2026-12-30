@@ -2,6 +2,9 @@
 # Starts one process of the application: web, queue or scheduler. Runs all other commands as they are.
 set -eu
 
+# The shell ignores a stop request without this line. The host then waits, and kills the container.
+trap 'exit 0' TERM INT
+
 # The tables come from the web process. A queue or a scheduler that starts first must wait for them,
 # also after an upgrade, because new code can fail with old tables.
 wait_for_tables() {

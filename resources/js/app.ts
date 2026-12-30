@@ -7,8 +7,11 @@ import { initializeFlashToast } from '@/lib/flashToast';
 
 void createInertiaApp({
     // The name comes from the server, because one image can run with different names.
-    title: (title, page) =>
-        title ? `${title} - ${page.props.name}` : page.props.name,
+    title: (title, page) => {
+        const name = page.props.name as string;
+
+        return title ? `${title} - ${name}` : name;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':

@@ -5,6 +5,7 @@ namespace App\Providers;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Without this, a link in an email uses the address that the visitor sent in the request. An
+        // attacker could then receive the link that sets a new password.
+        if (app()->isProduction()) {
+            URL::useOrigin(config()->string('app.url'));
+            URL::forceScheme(parse_url(config()->string('app.url'), PHP_URL_SCHEME) ?: 'https');
+        }
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

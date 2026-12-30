@@ -39,7 +39,10 @@ RUN composer install --no-dev --no-interaction --no-progress --classmap-authorit
 # The image that runs the application. The web server, the queue and the scheduler use this image
 # with a different start command: web, queue or scheduler.
 FROM base AS production
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+# The web server has a file capability for the ports below 1024. A strict host permits no
+# capabilities, and then the file does not start.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && useradd --uid 1000 app \
     && chown -R app /config /data
 COPY --from=build --chown=app /app /app
