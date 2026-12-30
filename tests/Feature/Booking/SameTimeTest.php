@@ -3,11 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
-use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
-use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
@@ -79,18 +76,6 @@ function sendTogether(array $requests): array
     return $messages;
 }
 
-function memberWithOneCredit(): User
-{
-    $member = User::factory()->create();
-    CreditEntryFactory::new()->create([
-        'credit_batch_id' => CreditBatchFactory::new()->create([
-            'purchase_id' => PurchaseFactory::new()->create(['member_id' => $member->id])->id,
-        ])->id,
-    ]);
-
-    return $member;
-}
-
 beforeEach(function () {
     // The other connections see only data that is saved. The next test then gets a new database.
     DB::rollBack();
@@ -101,7 +86,7 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
     $room = RoomFactory::new()->create();
     $spot = SpotFactory::new()->create(['room_id' => $room->id, 'label' => 'R7']);
     $session = SessionFactory::new()->create(['room_id' => $room->id]);
-    $members = array_map(memberWithOneCredit(...), array_fill(0, 50, null));
+    $members = array_map(memberWithCredits(...), array_fill(0, 50, 1));
 
     $messages = sendTogether(array_map(
         fn (User $member) => fn () => $this->actingAs($member)
@@ -131,7 +116,7 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
 });
 
 test('10 bookings at the same time with one credit give 1 booking, and the balance is not less than zero', function () {
-    $member = memberWithOneCredit();
+    $member = memberWithCredits(1);
     $requests = [];
 
     foreach (range(1, 10) as $number) {

@@ -47,7 +47,8 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'version' => $request->user() !== null ? config('app.version') : null,
-            'locale' => app()->getLocale(),
+            // A browser knows "id-ID", but not "id_ID".
+            'locale' => str_replace('_', '-', app()->getLocale()),
             'auth' => [
                 'user' => $request->user(),
             ],

@@ -4,33 +4,14 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\Booking\Data\BookingState;
-use App\Modules\Credits\Data\CreditEntryType;
 use App\Modules\Credits\Data\CreditKind;
 use Database\Factories\Modules\Booking\Models\BookingFactory;
-use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
-use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
-use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Page;
-
-function memberWithCredits(int $credits, CreditKind $kind = CreditKind::Group): User
-{
-    $member = User::factory()->create();
-    $purchase = PurchaseFactory::new()->create(['member_id' => $member->id]);
-    $batch = CreditBatchFactory::new()->create(['purchase_id' => $purchase->id, 'kind' => $kind]);
-    CreditEntryFactory::new()->create(['credit_batch_id' => $batch->id, 'amount' => $credits + 1]);
-    CreditEntryFactory::new()->create([
-        'credit_batch_id' => $batch->id,
-        'type' => CreditEntryType::Used,
-        'amount' => -1,
-    ]);
-
-    return $member;
-}
 
 beforeEach(function () {
     $this->room = RoomFactory::new()->create([
@@ -105,6 +86,27 @@ test('the room map does not show a cancelled booking or a booking of a different
         ->assertInertia(fn (Page $page) => $page->where('takenSpotIds', []));
 });
 
+test('a member can book the same spot again after a cancellation', function (BookingState $cancelled) {
+    $member = memberWithCredits(1);
+    BookingFactory::new()->create([
+        'session_id' => $this->session->id,
+        'spot_id' => $this->r1->id,
+        'member_id' => $member->id,
+        'state' => $cancelled,
+    ]);
+
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'You booked spot R1.']);
+})->with([BookingState::CancelledInTime, BookingState::CancelledLate, BookingState::CancelledByStudio]);
+
+test('a member can book the same spot in two sessions', function () {
+    $member = memberWithCredits(1);
+    BookingFactory::new()->create(['spot_id' => $this->r1->id, 'member_id' => $member->id]);
+
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'You booked spot R1.']);
+});
+
 test('a taken spot is refused, and the member keeps the credit and sees the new room map', function () {
     BookingFactory::new()->create(['session_id' => $this->session->id, 'spot_id' => $this->r2->id]);
 
@@ -166,9 +168,7 @@ test('the credits of a different member do not pay', function () {
 
 test('a member with an empty purchase uses the credit of the next one', function () {
     $member = memberWithCredits(0);
-    $purchase = PurchaseFactory::new()->create(['member_id' => $member->id]);
-    $batch = CreditBatchFactory::new()->create(['purchase_id' => $purchase->id]);
-    CreditEntryFactory::new()->create(['credit_batch_id' => $batch->id, 'amount' => 1]);
+    addCredits($member, 1);
 
     $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'You booked spot R1.']);

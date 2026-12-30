@@ -8,9 +8,6 @@ use App\Modules\Places\Queries\FindRoom;
 use App\Modules\Places\Queries\ListLocations;
 use App\Modules\Schedule\Data\SessionData;
 use App\Modules\Schedule\Queries\ListNextSessions;
-use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
-use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
-use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 use Database\Seeders\DatabaseSeeder;
 
 // In the demo data, the first session has five taken spots: R1, R2, R4, R6 and M1.
@@ -82,12 +79,7 @@ test('a member sees a clear message and the new room map when a different member
         ->click('[aria-label^="R7,"]')
         ->assertAriaAttribute('[aria-label^="R7,"]', 'pressed', 'true');
 
-    $faster = User::factory()->create();
-    CreditEntryFactory::new()->create([
-        'credit_batch_id' => CreditBatchFactory::new()->create([
-            'purchase_id' => PurchaseFactory::new()->create(['member_id' => $faster->id])->id,
-        ])->id,
-    ]);
+    $faster = memberWithCredits(1);
     $spots = array_column(resolve(FindRoom::class)->get($session->roomId)->spots, 'id', 'label');
     resolve(BookSpot::class)->handle($session->id, $spots['R7'], $faster->id);
 
