@@ -13,6 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { moduleMenu } from '@/lib/moduleMenu';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -22,6 +23,7 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    ...moduleMenu,
 ];
 </script>
 

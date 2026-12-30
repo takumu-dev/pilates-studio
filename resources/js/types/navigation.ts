@@ -6,6 +6,13 @@ export type BreadcrumbItem = {
     href: NonNullable<InertiaLinkProps['href']>;
 };
 
+/** An item of the main menu. A module gives its items in resources/js/modules/<module>/menu.ts. */
+export type MenuItem = NavItem & {
+    icon: LucideIcon;
+    /** The items are in the order of these numbers. The coding conventions give each module its numbers. */
+    order: number;
+};
+
 export type NavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;

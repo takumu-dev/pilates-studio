@@ -1,5 +1,8 @@
 <?php
 
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -9,6 +12,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Each module has its own route file, so that two modules can change at the same time without a conflict.
-foreach (glob(__DIR__.'/modules/*.php') ?: [] as $file) {
+foreach (File::glob(__DIR__.'/modules/*.php') as $file) {
     require $file;
 }

@@ -1,25 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
-class DatabaseSeeder extends Seeder
+final class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Fill the database with demo data.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Each module has its own demo data, so that two modules can change at the same time
+        // without a conflict. callOnce() starts a seeder that a different module needs only one time.
+        foreach (array_filter(File::glob(__DIR__.'/Modules/*Seeder.php'), is_string(...)) as $file) {
+            $this->callOnce(__NAMESPACE__.'\\Modules\\'.basename($file, '.php'));
+        }
     }
 }
