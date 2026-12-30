@@ -121,7 +121,7 @@ test('a member with a purchase cannot delete the account, and stays signed in', 
         ->assertRedirect(route('profile.edit'))
         ->assertInertiaFlash('toast', [
             'type' => 'error',
-            'message' => 'The studio still needs your account, for example for your bookings or credits. Ask the studio to delete it.',
+            'message' => 'Studio masih memerlukan akun Anda, misalnya untuk booking atau kredit Anda. Minta studio untuk menghapusnya.',
         ]);
 
     $this->assertAuthenticatedAs($user);

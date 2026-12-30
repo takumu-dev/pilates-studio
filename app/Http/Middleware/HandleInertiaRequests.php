@@ -23,14 +23,16 @@ final class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
+     * Determines the current asset version. With a different version, the browser loads the page again
+     * and does not use the pages that it kept. A change of the language needs this too: if not, the
+     * back button shows a page in the old language.
      *
      * @see https://inertiajs.com/asset-versioning
      */
     #[\Override]
-    public function version(Request $request): ?string
+    public function version(Request $request): string
     {
-        return parent::version($request);
+        return parent::version($request).app()->getLocale();
     }
 
     /**
@@ -47,8 +49,7 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'version' => $request->user() !== null ? config('app.version') : null,
-            // A browser knows "id-ID", but not "id_ID".
-            'locale' => str_replace('_', '-', app()->getLocale()),
+            'locale' => app()->getLocale(),
             'auth' => [
                 'user' => $request->user(),
             ],

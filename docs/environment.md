@@ -40,8 +40,6 @@ docker run --rm <image> php artisan key:generate --show
 | Name | Default | Meaning |
 | --- | --- | --- |
 | `APP_NAME` | `Pilates Studio` | The name on the pages and in the emails. After a change, all users must sign in again. |
-| `APP_LOCALE` | `en` | The language of the application. |
-| `APP_FALLBACK_LOCALE` | `en` | The language for a text that has no translation. |
 | `APP_PREVIOUS_KEYS` | none | Old values of `APP_KEY`, with commas between them. With the old key here, a new `APP_KEY` does not stop a session or two-factor sign-in. |
 | `DB_PORT` | `5432` | The port of the PostgreSQL server. |
 | `DB_SSLMODE` | `prefer` | The encryption of the connection to PostgreSQL. Use `require` when the database is on a different network. `verify-full` also checks the certificate of the server, and then PostgreSQL needs `PGSSLROOTCERT`: `system`, or the path of a certificate file. |

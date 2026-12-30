@@ -9,13 +9,13 @@ test('a user signs in on a phone', function () {
 
     visit('/')->on()->mobile()
         ->assertSee('Pilates Studio')
-        ->click('Log in')
+        ->click('Masuk')
         ->assertPathIs('/login')
         ->fill('email', 'member@example.com')
         ->fill('password', 'password')
-        ->press('Log in')
+        ->press('@login-button')
         ->assertPathIs('/dashboard')
-        ->assertSee('Dashboard')
+        ->assertSee('Beranda')
         ->assertNoJavaScriptErrors();
 });
 
@@ -25,8 +25,8 @@ test('a wrong password does not sign in', function () {
     visit('/login')->on()->mobile()
         ->fill('email', 'member@example.com')
         ->fill('password', 'wrong')
-        ->press('Log in')
-        ->assertSee('These credentials do not match our records.')
+        ->press('@login-button')
+        ->assertSee('Email atau kata sandi salah.')
         ->assertPathIs('/login');
 });
 

@@ -15,3 +15,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 foreach (File::glob(__DIR__.'/modules/*.php') as $file) {
     require $file;
 }
+
+// An address without a route does not know the user. With this route, the page is in the language of the user.
+Route::fallback(fn () => abort(404));

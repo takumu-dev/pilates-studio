@@ -22,7 +22,7 @@ import type { NavItem } from '@/types';
 
 const mainNavItems = computed<NavItem[]>(() => [
     {
-        title: 'Dashboard',
+        title: t('layout.dashboard'),
         href: dashboard(),
         icon: LayoutGrid,
     },
