@@ -49,6 +49,20 @@ test('each text is in Indonesian and in English, with the same values', function
     expect(texts('id'))->toBe(texts('en'));
 });
 
+test('each text of a page is in the language files', function () {
+    $keys = [];
+
+    foreach (File::allFiles(resource_path('js')) as $file) {
+        // t('booking.taken') in a page, and title: 'schedule.title' in a menu.
+        $pattern = $file->getFilename() === 'menu.ts' ? "/\\btitle:\s*'([^']+)'/" : "/\\bt\(\s*'([^']+)'/";
+        preg_match_all($pattern, $file->getContents(), $found);
+        $keys = [...$keys, ...$found[1]];
+    }
+
+    expect($keys)->not->toBeEmpty()
+        ->and(array_values(array_diff($keys, array_keys(texts('en')))))->toBe([]);
+});
+
 test('each reason of a refusal has a text', function () {
     $missing = [];
 

@@ -58,11 +58,11 @@ Two changes in different modules must not touch the same file. For this reason, 
 | `database/factories/Modules/Booking/Models/` | Factories. Each factory sets `$model`. |
 | `tests/Feature/Booking/`, `tests/Browser/Booking/` | Tests |
 
-A menu file gives its items with an `order` from the table of modules:
+A menu file gives its items with an `order` from the table of modules. The title is the key of a text:
 
 ```ts
 export default [
-    { title: 'Bookings', href: bookings(), icon: CalendarCheck, order: 200 },
+    { title: 'booking.my_bookings', href: bookings(), icon: CalendarCheck, order: 200 },
 ] satisfies MenuItem[];
 ```
 
@@ -143,8 +143,9 @@ final readonly class BookSpot
 | `location` | `branch`, `studio` |
 
 - An action is a verb with an object: `BookSpot`, `CancelSession`. A query starts with `Find`, `List` or `Count`. An enum of reasons is the action with `Refusal`: `BookSpotRefusal`.
-- A table name is the plural of its model, as Laravel does it.
+- A table name is the plural of its model, as Laravel does it. The sign-in sessions of Laravel are in the table `sign_ins`, because `sessions` has the sessions in a room.
 - PHP code has no fixed text for the user. It uses a key: `__('booking.booked')`. The key must exist. **[checked]**
+- A page uses the same texts with `t()` from `@/lib/texts`: `t('booking.book_spot', { spot: 'R7' })`. Write the full key, because the check does not find a key that the code puts together. The key must exist. **[checked]**
 - Each text is in English and in Indonesian, with the same values such as `:spot`. **[checked]**
 
 ## Tests

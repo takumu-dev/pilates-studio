@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Database\Factories\Modules\Sales\Models\PurchaseFactory;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -108,6 +109,23 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();
+});
+
+test('a member with a purchase cannot delete the account, and stays signed in', function () {
+    $user = User::factory()->create();
+    PurchaseFactory::new()->create(['member_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertRedirect(route('profile.edit'))
+        ->assertInertiaFlash('toast', [
+            'type' => 'error',
+            'message' => 'The studio still needs your account, for example for your bookings or credits. Ask the studio to delete it.',
+        ]);
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
 });
 
 test('correct password must be provided to delete account', function () {
