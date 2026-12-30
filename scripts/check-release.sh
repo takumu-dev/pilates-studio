@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the checks that only a release needs: the production image starts, migrates an empty
-# database and answers.
+# Runs the checks that only a release needs: the production image has only the files that it must
+# have, and its three processes start together with an empty database.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 project="pilates-release-check-$$"
@@ -8,12 +8,37 @@ image="$project-app"
 passed="$(git rev-parse --git-dir)/check-release-passed"
 
 clean_up() {
-    docker rm --force "$project-app" "$project-db" >/dev/null 2>&1 || true
+    docker rm --force --volumes "$project-web" "$project-queue" "$project-scheduler" "$project-db" >/dev/null 2>&1 || true
     docker network rm "$project" >/dev/null 2>&1 || true
     docker image rm "$image" >/dev/null 2>&1 || true
 }
 trap clean_up EXIT
 rm -f "$passed"
+
+fail() {
+    for process in web queue scheduler; do
+        echo "--- $process" >&2
+        docker logs "$project-$process" >&2 || true
+    done
+    echo "$1" >&2
+    exit 1
+}
+
+# wait_for <seconds> <message on failure> <command...>
+wait_for() {
+    seconds=$1
+    message=$2
+    shift 2
+    until "$@" >/dev/null 2>&1; do
+        seconds=$((seconds - 1))
+        [ "$seconds" -gt 0 ] || fail "$message"
+        sleep 1
+    done
+}
+
+log_has() {
+    docker logs "$project-$1" 2>&1 | grep -q "$2"
+}
 
 if [ -n "$(git status --porcelain)" ]; then
     echo "The release checks must run on a commit. Commit or stash the changes first." >&2
@@ -21,33 +46,69 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 docker build --quiet --target production --tag "$image" .
+
+# A file that is not in the repository can have secrets. The build makes only the files in the
+# folders that this command skips.
+extra="$(docker run --rm --entrypoint find "$image" . \
+    \( -path ./vendor -o -path ./public/build -o -path ./bootstrap/cache \
+    -o -path ./resources/js/actions -o -path ./resources/js/routes -o -path ./resources/js/wayfinder \) -prune \
+    -o -type f -print | sed 's|^\./||' | while read -r file; do
+        git ls-files --error-unmatch "$file" >/dev/null 2>&1 || echo "$file"
+    done)"
+[ -z "$extra" ] || fail "The image has files that are not in the repository: $extra"
+
+docker run --rm --entrypoint php "$image" -r '
+    $installed = require "vendor/composer/installed.php";
+    $packages = array_filter($installed["versions"], fn (array $package) => $package["dev_requirement"]);
+    echo implode(PHP_EOL, array_keys($packages));
+    exit($installed["root"]["dev"] || $packages ? 1 : 0);
+' || fail "The image has development packages."
+for tool in composer node npm; do
+    ! docker run --rm --entrypoint sh "$image" -c "command -v $tool" || fail "The image has $tool."
+done
+
+# The health check of the base image asks the web server, so it always fails for the other processes.
+[ "$(docker image inspect --format '{{json .Config.Healthcheck.Test}}' "$image")" = '["NONE"]' ] ||
+    fail "The image has a health check that is wrong for the queue and the scheduler."
+
 docker network create "$project" >/dev/null
 docker run --detach --name "$project-db" --network "$project" --tmpfs /var/lib/postgresql \
     --env POSTGRES_DB=pilates --env POSTGRES_USER=pilates --env POSTGRES_PASSWORD=pilates \
     postgres:18 >/dev/null
+wait_for 60 "The database did not start." \
+    docker exec "$project-db" pg_isready --quiet --host=127.0.0.1 --username=pilates
 
 key="base64:$(head -c 32 /dev/urandom | base64)"
-docker run --detach --name "$project-app" --network "$project" \
-    --env APP_ENV=production --env APP_KEY="$key" --env APP_URL=http://localhost \
-    --env LOG_CHANNEL=stderr --env DB_CONNECTION=pgsql --env DB_HOST="$project-db" \
-    --env DB_DATABASE=pilates --env DB_USERNAME=pilates --env DB_PASSWORD=pilates \
-    "$image" >/dev/null
-
-try=0
-until docker exec "$project-db" pg_isready --quiet --host=127.0.0.1 --username=pilates; do
-    try=$((try + 1))
-    [ "$try" -lt 60 ] || { echo "The database did not start." >&2; exit 1; }
-    sleep 1
+# The queue and the scheduler start first, because a host does not always start the web process first.
+for process in queue scheduler web; do
+    docker run --detach --name "$project-$process" --network "$project" \
+        --env APP_KEY="$key" --env APP_URL=http://localhost --env DB_HOST="$project-db" \
+        --env DB_DATABASE=pilates --env DB_USERNAME=pilates --env DB_PASSWORD=pilates \
+        --env TRUSTED_PROXIES='*' "$image" "$process" >/dev/null
 done
-docker exec "$project-app" php artisan migrate --force
 
 for path in /up / /login; do
-    if ! docker exec "$project-app" curl --fail --silent --show-error --output /dev/null \
-        --retry 20 --retry-delay 1 --retry-connrefused "http://localhost:8080$path"; then
-        docker logs "$project-app" >&2
-        echo "The application did not answer on $path." >&2
-        exit 1
-    fi
+    wait_for 60 "The application did not answer on $path." \
+        docker exec "$project-web" curl --fail --silent --output /dev/null "http://localhost:8080$path"
 done
+
+# Most hosts receive HTTPS in a proxy and send HTTP to the container. The links must stay HTTPS.
+docker exec "$project-web" curl --fail --silent --header 'X-Forwarded-Proto: https' http://localhost:8080/login |
+    grep -q 'src="https://' || fail "The pages do not use HTTPS behind a proxy."
+
+docker exec "$project-web" php artisan tinker --execute="Artisan::queue('about')" >/dev/null
+wait_for 60 "The queue did not run a job." log_has queue 'QueuedCommand.*DONE'
+# The scheduler looks for tasks at the start of each minute.
+wait_for 90 "The scheduler did not look for tasks." log_has scheduler 'scheduled command'
+
+version="$(docker exec "$project-web" php artisan tinker --execute="echo config('app.version')")"
+[ -n "$version" ] || fail "The application has no version."
+
+for process in web queue scheduler; do
+    docker stop --timeout 20 "$project-$process" >/dev/null
+    code="$(docker inspect --format '{{.State.ExitCode}}' "$project-$process")"
+    [ "$code" = 0 ] || fail "The $process process did not stop correctly. Its exit code is $code."
+done
+
 git rev-parse HEAD > "$passed"
-echo "The release checks passed for $(git rev-parse --short HEAD)."
+echo "The release checks passed for $(git rev-parse --short HEAD), version $version."
