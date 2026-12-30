@@ -20,6 +20,8 @@ export default defineConfig(
     ts.configs.stylisticTypeChecked,
     vue.configs['flat/recommended'],
     {
+        // A comment in the code cannot turn a rule off. An exception goes here, with its reason.
+        linterOptions: { noInlineConfig: true },
         languageOptions: {
             parserOptions: {
                 parser: ts.parser,
