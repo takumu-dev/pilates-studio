@@ -8,5 +8,5 @@ use App\Support\RefusalReason;
 
 enum DeleteProfileRefusal: string implements RefusalReason
 {
-    case HasBookingsOrCredits = 'settings.refusals.has_bookings_or_credits';
+    case AccountInUse = 'settings.refusals.account_in_use';
 }

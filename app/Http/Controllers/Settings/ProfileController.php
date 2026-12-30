@@ -63,7 +63,7 @@ final class ProfileController extends Controller
             DB::transaction(fn () => $user->delete());
         } catch (QueryException $error) {
             throw $error->getCode() === self::FOREIGN_KEY_VIOLATION
-                ? new Refusal(DeleteProfileRefusal::HasBookingsOrCredits)
+                ? new Refusal(DeleteProfileRefusal::AccountInUse)
                 : $error;
         }
 

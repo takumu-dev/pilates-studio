@@ -72,7 +72,7 @@ function description(spot: Spot): string {
         </Link>
 
         <header class="flex items-start justify-between gap-4">
-            <div>
+            <div class="min-w-0 wrap-break-word">
                 <h1 class="text-xl font-semibold tracking-tight">
                     {{ session.classType }}
                 </h1>
@@ -84,7 +84,9 @@ function description(spot: Spot): string {
                     {{ session.instructor }}
                 </p>
             </div>
-            <p class="rounded-full bg-secondary px-3 py-1 text-sm font-medium">
+            <p
+                class="shrink-0 rounded-full bg-secondary px-3 py-1 text-sm font-medium"
+            >
                 {{ t('booking.free_count', { count: free }) }}
             </p>
         </header>
@@ -109,8 +111,10 @@ function description(spot: Spot): string {
                     type="button"
                     class="flex flex-col items-center justify-center gap-1 rounded-md border bg-background font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     :class="{
-                        'border-dashed bg-transparent text-muted-foreground':
-                            isTaken(spot) && spot !== own,
+                        'border-dashed': isTaken(spot) && spot !== own,
+                        'bg-transparent text-muted-foreground': own
+                            ? spot !== own
+                            : isTaken(spot),
                         'border-primary bg-primary text-primary-foreground':
                             spot === own,
                     }"

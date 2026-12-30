@@ -187,12 +187,12 @@ test('a booking without a spot is a mistake in the form', function () {
     $this->actingAs(memberWithCredits(1))->post($this->book)->assertSessionHasErrors('spot_id');
 });
 
-test('a session that does not exist is not found', function () {
+test('a session that does not exist is not found', function (int|string $number) {
     $this->actingAs(memberWithCredits(1));
 
-    $this->get(route('bookings.create', 999_999))->assertNotFound();
-    $this->post(route('bookings.store', 999_999), ['spot_id' => $this->r1->id])->assertNotFound();
-});
+    $this->get(route('bookings.create', $number))->assertNotFound();
+    $this->post(route('bookings.store', $number), ['spot_id' => $this->r1->id])->assertNotFound();
+})->with([999_999, 'too long for an integer' => '9223372036854775808']);
 
 test('only a signed-in user with a confirmed email address can book', function () {
     $this->get($this->map)->assertRedirect(route('login'));

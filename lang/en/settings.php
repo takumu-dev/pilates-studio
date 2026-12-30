@@ -6,6 +6,6 @@ return [
     'password_updated' => 'Password updated.',
     'profile_updated' => 'Profile updated.',
     'refusals' => [
-        'has_bookings_or_credits' => 'Your account has bookings or credits. Ask the studio to delete it.',
+        'account_in_use' => 'The studio still needs your account, for example for your bookings or credits. Ask the studio to delete it.',
     ],
 ];

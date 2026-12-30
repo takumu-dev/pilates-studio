@@ -5,11 +5,10 @@ declare(strict_types=1);
 use App\Modules\Booking\Http\BookingController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// More than 18 digits can be too large for an integer.
+Route::middleware(['auth', 'verified'])->where(['session' => '[0-9]{1,18}'])->group(function () {
     Route::get('sessions/{session}/book', [BookingController::class, 'create'])
-        ->whereNumber('session')
         ->name('bookings.create');
     Route::post('sessions/{session}/bookings', [BookingController::class, 'store'])
-        ->whereNumber('session')
         ->name('bookings.store');
 });

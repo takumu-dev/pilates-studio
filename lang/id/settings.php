@@ -6,6 +6,6 @@ return [
     'password_updated' => 'Kata sandi diperbarui.',
     'profile_updated' => 'Profil diperbarui.',
     'refusals' => [
-        'has_bookings_or_credits' => 'Akun Anda punya booking atau kredit. Minta studio untuk menghapusnya.',
+        'account_in_use' => 'Studio masih memerlukan akun Anda, misalnya untuk booking atau kredit Anda. Minta studio untuk menghapusnya.',
     ],
 ];

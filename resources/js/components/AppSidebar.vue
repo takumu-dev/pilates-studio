@@ -31,11 +31,12 @@ const mainNavItems = computed<NavItem[]>(() => [
 
 // On a phone, the menu is in front of the page.
 const { setOpenMobile } = useSidebar();
-onUnmounted(
-    router.on('navigate', () => {
-        setOpenMobile(false);
-    }),
-);
+const closeMenu = () => {
+    setOpenMobile(false);
+};
+// A tap on the link of the open page starts a visit, but it does not navigate.
+onUnmounted(router.on('start', closeMenu));
+onUnmounted(router.on('navigate', closeMenu));
 </script>
 
 <template>

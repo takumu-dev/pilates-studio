@@ -54,6 +54,25 @@ test('a member signs in on a phone and books a spot', function () {
         ->assertNoJavaScriptErrors();
 });
 
+test('the menu does not stay in front of the page', function () {
+    $this->actingAs(demoMember());
+    $openMenus = "document.querySelectorAll('[role=dialog]').length";
+
+    $page = visit('/schedule')->resize(360, 740)
+        ->click('Reformer Flow')
+        ->assertSee('Ruang Reformer')
+        ->press('Toggle sidebar')
+        ->assertScript($openMenus, 1);
+    $page->script('history.back()');
+    $page->assertSee('Reformer Flow')->assertScript($openMenus, 0);
+
+    // Also after a tap on the link of the page that is already open.
+    $page->press('Toggle sidebar')
+        ->assertScript($openMenus, 1)
+        ->click('[role=dialog] a[href$="/schedule"]')
+        ->assertScript($openMenus, 0);
+});
+
 test('a member sees a clear message and the new room map when a different member is faster', function () {
     $session = firstSession();
     $this->actingAs(demoMember());
@@ -79,6 +98,18 @@ test('a member sees a clear message and the new room map when a different member
         ->assertDisabled('[aria-label="R7, Reformer, row 2, position 3, taken"]')
         ->assertButtonDisabled('Choose a spot first')
         ->click('[aria-label^="R3,"]')
+        ->wait(0.5);
+
+    // The message does not cover the button. assertScript() waits, and the message then goes away.
+    expect($page->script(<<<'JS'
+        () => {
+            const button = document.querySelector('footer button');
+            const { left, top, width, height } = button.getBoundingClientRect();
+            return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        }
+        JS))->toBeTrue();
+
+    $page->assertSee('A different member just booked R7.')
         ->press('Book R3 now')
         ->assertSee('Your spot: R3');
 });
