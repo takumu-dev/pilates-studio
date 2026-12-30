@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 use App\Models\User;
 
-test('a user sees the version of the application in the user menu', function () {
+test('a user sees the version of the application on the page of the account', function () {
     config(['app.version' => '12.34.56']);
     $this->actingAs(User::factory()->create());
 
     visit('/settings/profile')
-        ->click('@sidebar-menu-button')
         ->assertSee('Versi 12.34.56')
         ->assertNoJavaScriptErrors();
 });

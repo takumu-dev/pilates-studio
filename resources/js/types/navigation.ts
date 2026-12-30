@@ -1,11 +1,6 @@
 import type { InertiaLinkProps } from '@inertiajs/vue3';
 import type { LucideIcon } from '@lucide/vue';
 
-export type BreadcrumbItem = {
-    title: string;
-    href: NonNullable<InertiaLinkProps['href']>;
-};
-
 /** An item of the main menu. A module gives its items in resources/js/modules/<module>/menu.ts. */
 export type MenuItem = NavItem & {
     /** The key of a text, for example "schedule.title". */
@@ -19,5 +14,6 @@ export type NavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
-    isActive?: boolean;
+    /** The start of the address of all pages of this item, when it is not `href`. */
+    area?: string;
 };

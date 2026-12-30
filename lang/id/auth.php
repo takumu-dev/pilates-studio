@@ -15,14 +15,12 @@ return [
     'hide_password' => 'Sembunyikan kata sandi',
     'log_in' => [
         'title' => 'Masuk',
-        'description' => 'Ketik email dan kata sandi Anda.',
         'forgot_password' => 'Lupa kata sandi?',
         'remember' => 'Tetap masuk di perangkat ini',
         'no_account' => 'Belum punya akun?',
     ],
     'register' => [
         'title' => 'Buat akun',
-        'description' => 'Isi data Anda untuk membuat akun.',
         'have_account' => 'Sudah punya akun?',
     ],
     'forgot_password' => [
@@ -33,7 +31,6 @@ return [
     ],
     'reset_password' => [
         'title' => 'Buat kata sandi baru',
-        'description' => 'Ketik kata sandi baru Anda.',
         'new_password' => 'Kata sandi baru',
         'save' => 'Simpan kata sandi',
     ],
@@ -57,6 +54,6 @@ return [
         'recovery_description' => 'Masukkan salah satu kode cadangan yang Anda simpan.',
         'recovery_code' => 'Kode cadangan',
         'use_code' => 'Pakai kode dari aplikasi',
-        'continue' => 'Lanjut',
+        'code' => 'Kode 6 angka',
     ],
 ];

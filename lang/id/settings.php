@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Pengaturan',
-    'description' => 'Profil dan akun Anda',
     'save' => 'Simpan',
     'password_updated' => 'Kata sandi diperbarui.',
     'profile_updated' => 'Profil diperbarui.',
@@ -35,13 +33,6 @@ return [
         'password_description' => 'Pakai kata sandi panjang yang tidak Anda pakai di situs lain',
         'current_password' => 'Kata sandi sekarang',
     ],
-    'appearance' => [
-        'title' => 'Tampilan',
-        'description' => 'Warna halaman di perangkat ini',
-        'light' => 'Terang',
-        'dark' => 'Gelap',
-        'system' => 'Sistem',
-    ],
     'two_factor' => [
         'description' => 'Langkah kedua saat Anda masuk, untuk melindungi akun Anda',
         'explanation_off' => 'Jika aktif, Anda memasukkan kode dari aplikasi autentikator di ponsel setiap kali masuk.',
@@ -56,6 +47,7 @@ return [
         'or_key' => 'atau masukkan kunci ini',
         'setup_key' => 'Kunci pengaturan',
         'copy_key' => 'Salin kunci pengaturan',
+        'continue' => 'Lanjut',
         'back' => 'Kembali',
         'confirm' => 'Konfirmasi',
         'qr_code_failed' => 'Kode QR gagal dimuat.',

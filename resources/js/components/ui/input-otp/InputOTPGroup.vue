@@ -15,7 +15,7 @@ const forwarded = useForwardProps(delegatedProps)
   <div
     data-slot="input-otp-group"
     v-bind="forwarded"
-    :class="cn('flex items-center', props.class)"
+    :class="cn('grid w-full grid-cols-6 gap-2', props.class)"
   >
     <slot />
   </div>

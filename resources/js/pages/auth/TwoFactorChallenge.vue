@@ -1,131 +1,91 @@
 <script setup lang="ts">
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { computed, ref, watchEffect } from 'vue';
-import InputError from '@/components/InputError.vue';
+import { ref, watchEffect } from 'vue';
+import CodeInput from '@/components/CodeInput.vue';
+import FormField from '@/components/FormField.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
+import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/texts';
 import { store } from '@/routes/two-factor/login';
-import type { TwoFactorConfigContent } from '@/types';
 
-const showRecoveryInput = ref<boolean>(false);
-const code = ref<string>('');
-
-const authConfigContent = computed<TwoFactorConfigContent>(() => {
-    if (showRecoveryInput.value) {
-        return {
-            title: t('auth.two_factor.recovery_title'),
-            description: t('auth.two_factor.recovery_description'),
-            buttonText: t('auth.two_factor.use_code'),
-        };
-    }
-
-    return {
-        title: t('auth.two_factor.code_title'),
-        description: t('auth.two_factor.code_description'),
-        buttonText: t('auth.two_factor.use_recovery_code'),
-    };
-});
+const usesRecoveryCode = ref(false);
+const code = ref('');
 
 watchEffect(() => {
-    setLayoutProps({
-        title: authConfigContent.value.title,
-        description: authConfigContent.value.description,
-    });
+    setLayoutProps(
+        usesRecoveryCode.value
+            ? {
+                  title: t('auth.two_factor.recovery_title'),
+                  description: t('auth.two_factor.recovery_description'),
+              }
+            : {
+                  title: t('auth.two_factor.code_title'),
+                  description: t('auth.two_factor.code_description'),
+              },
+    );
 });
 
-const toggleRecoveryMode = (clearErrors: () => void): void => {
-    showRecoveryInput.value = !showRecoveryInput.value;
+function toggleRecoveryCode(clearErrors: () => void) {
+    usesRecoveryCode.value = !usesRecoveryCode.value;
     clearErrors();
     code.value = '';
-};
+}
 </script>
 
 <template>
     <Head :title="t('auth.two_factor.title')" />
 
-    <div class="space-y-6">
-        <template v-if="!showRecoveryInput">
-            <Form
-                v-slot="{ errors, processing, clearErrors }"
-                v-bind="store.form()"
-                class="space-y-4"
-                reset-on-error
-                @error="code = ''"
-            >
-                <input type="hidden" name="code" :value="code" />
-                <div
-                    class="flex flex-col items-center justify-center space-y-3 text-center"
-                >
-                    <div class="flex w-full items-center justify-center">
-                        <InputOTP
-                            id="otp"
-                            v-model="code"
-                            :maxlength="6"
-                            :disabled="processing"
-                            autofocus
-                        >
-                            <InputOTPGroup>
-                                <InputOTPSlot
-                                    v-for="index in 6"
-                                    :key="index"
-                                    :index="index - 1"
-                                />
-                            </InputOTPGroup>
-                        </InputOTP>
-                    </div>
-                    <InputError :message="errors.code" />
-                </div>
-                <Button type="submit" class="w-full" :disabled="processing">{{
-                    t('auth.two_factor.continue')
-                }}</Button>
-                <div class="text-center text-sm text-muted-foreground">
-                    <button
-                        type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                        @click="() => toggleRecoveryMode(clearErrors)"
-                    >
-                        {{ authConfigContent.buttonText }}
-                    </button>
-                </div>
-            </Form>
-        </template>
-
-        <template v-else>
-            <Form
-                v-slot="{ errors, processing, clearErrors }"
-                v-bind="store.form()"
-                class="space-y-4"
-                reset-on-error
-            >
-                <Input
-                    v-focus
-                    name="recovery_code"
-                    type="text"
-                    :placeholder="t('auth.two_factor.recovery_code')"
-                    :aria-label="t('auth.two_factor.recovery_code')"
-                    required
-                />
-                <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing">{{
-                    t('auth.two_factor.continue')
-                }}</Button>
-
-                <div class="text-center text-sm text-muted-foreground">
-                    <button
-                        type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                        @click="() => toggleRecoveryMode(clearErrors)"
-                    >
-                        {{ authConfigContent.buttonText }}
-                    </button>
-                </div>
-            </Form>
-        </template>
-    </div>
+    <Form
+        v-slot="{ errors, processing, clearErrors }"
+        v-bind="store.form()"
+        class="grid gap-5"
+        reset-on-error
+        @error="code = ''"
+    >
+        <FormField
+            v-if="usesRecoveryCode"
+            id="recovery_code"
+            v-slot="field"
+            :label="t('auth.two_factor.recovery_code')"
+            :error="errors.recovery_code"
+        >
+            <Input
+                v-focus
+                v-bind="field"
+                name="recovery_code"
+                type="text"
+                autocomplete="off"
+                required
+            />
+        </FormField>
+        <FormField
+            v-else
+            id="otp"
+            v-slot="field"
+            :label="t('auth.two_factor.code')"
+            :error="errors.code"
+        >
+            <input type="hidden" name="code" :value="code" />
+            <CodeInput v-bind="field" v-model="code" />
+        </FormField>
+        <Button
+            type="submit"
+            :disabled="processing || (!usesRecoveryCode && code.length < 6)"
+        >
+            <Spinner v-if="processing" />
+            {{ t('auth.log_in.title') }}
+        </Button>
+        <Button
+            type="button"
+            variant="ghost"
+            @click="toggleRecoveryCode(clearErrors)"
+        >
+            {{
+                usesRecoveryCode
+                    ? t('auth.two_factor.use_code')
+                    : t('auth.two_factor.use_recovery_code')
+            }}
+        </Button>
+    </Form>
 </template>

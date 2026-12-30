@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
+import { TriangleAlert } from '@lucide/vue';
 import { useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import FormField from '@/components/FormField.vue';
 import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,30 +18,27 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { t } from '@/lib/texts';
 
 const passwordInput = useTemplateRef('passwordInput');
 </script>
 
 <template>
-    <div class="space-y-6">
+    <section class="grid gap-4">
         <Heading
-            variant="small"
             :title="t('settings.delete_account.title')"
             :description="t('settings.delete_account.description')"
         />
-        <div
-            class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
-        >
-            <div class="relative space-y-0.5 text-red-700 dark:text-red-100">
-                <p class="font-medium">
-                    {{ t('settings.delete_account.warning') }}
-                </p>
-                <p class="text-sm">
-                    {{ t('settings.delete_account.warning_text') }}
-                </p>
-            </div>
+        <div class="grid justify-items-start gap-4">
+            <Alert variant="destructive">
+                <TriangleAlert aria-hidden="true" />
+                <AlertTitle>{{
+                    t('settings.delete_account.warning')
+                }}</AlertTitle>
+                <AlertDescription>{{
+                    t('settings.delete_account.warning_text')
+                }}</AlertDescription>
+            </Alert>
             <Dialog>
                 <DialogTrigger as-child>
                     <Button
@@ -68,23 +67,23 @@ const passwordInput = useTemplateRef('passwordInput');
                             </DialogDescription>
                         </DialogHeader>
 
-                        <div class="grid gap-2">
-                            <Label for="password" class="sr-only">{{
-                                t('auth.password_label')
-                            }}</Label>
+                        <FormField
+                            id="password"
+                            v-slot="field"
+                            :label="t('auth.password_label')"
+                            :error="errors.password"
+                        >
                             <PasswordInput
-                                id="password"
+                                v-bind="field"
                                 ref="passwordInput"
                                 name="password"
-                                :placeholder="t('auth.password_label')"
                             />
-                            <InputError :message="errors.password" />
-                        </div>
+                        </FormField>
 
                         <DialogFooter class="gap-2">
                             <DialogClose as-child>
                                 <Button
-                                    variant="secondary"
+                                    variant="outline"
                                     @click="
                                         () => {
                                             clearErrors();
@@ -109,5 +108,5 @@ const passwordInput = useTemplateRef('passwordInput');
                 </DialogContent>
             </Dialog>
         </div>
-    </div>
+    </section>
 </template>

@@ -1,24 +1,18 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
-import { Link } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { TriangleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
+import FormField from '@/components/FormField.vue';
 import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
 import LanguageSwitch from '@/components/LanguageSwitch.vue';
+import SuccessAlert from '@/components/SuccessAlert.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { t } from '@/lib/texts';
-import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
-
-defineOptions({
-    layout: () => ({
-        breadcrumbs: [{ title: t('settings.profile.title'), href: edit() }],
-    }),
-});
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -27,87 +21,84 @@ const user = computed(() => page.props.auth.user);
 <template>
     <Head :title="t('settings.profile.title')" />
 
-    <h1 class="sr-only">{{ t('settings.profile.title') }}</h1>
-
-    <div class="flex flex-col space-y-6">
+    <section class="grid gap-4">
         <Heading
-            variant="small"
             :title="t('settings.profile.title')"
             :description="t('settings.profile.description')"
         />
 
+        <SuccessAlert v-if="page.props.status === 'verification-link-sent'">
+            {{ t('auth.verify_email.sent') }}
+        </SuccessAlert>
+        <Alert
+            v-if="page.props.mustVerifyEmail && !user.email_verified_at"
+            variant="warning"
+        >
+            <TriangleAlert aria-hidden="true" />
+            <AlertTitle>{{
+                t('settings.profile.email_not_confirmed')
+            }}</AlertTitle>
+            <AlertDescription>
+                <Link
+                    :href="send()"
+                    as="button"
+                    class="min-h-11 font-semibold text-primary underline underline-offset-4"
+                >
+                    {{ t('auth.verify_email.send_again') }}
+                </Link>
+            </AlertDescription>
+        </Alert>
+
         <Form
             v-slot="{ errors, processing }"
             v-bind="ProfileController.update.form()"
-            class="space-y-6"
+            class="grid gap-4"
         >
-            <div class="grid gap-2">
-                <Label for="name">{{ t('auth.name') }}</Label>
+            <FormField
+                id="name"
+                v-slot="field"
+                :label="t('auth.name')"
+                :error="errors.name"
+            >
                 <Input
-                    id="name"
-                    class="mt-1 block w-full"
+                    v-bind="field"
                     name="name"
                     :default-value="user.name"
                     required
                     autocomplete="name"
-                    :placeholder="t('auth.name')"
                 />
-                <InputError class="mt-2" :message="errors.name" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="email">{{ t('auth.email') }}</Label>
+            </FormField>
+            <FormField
+                id="email"
+                v-slot="field"
+                :label="t('auth.email')"
+                :error="errors.email"
+            >
                 <Input
-                    id="email"
+                    v-bind="field"
                     type="email"
-                    class="mt-1 block w-full"
                     name="email"
                     :default-value="user.email"
                     required
                     autocomplete="username"
-                    :placeholder="t('auth.email')"
                 />
-                <InputError class="mt-2" :message="errors.email" />
-            </div>
-
-            <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
-                <p class="-mt-4 text-sm text-muted-foreground">
-                    {{ t('settings.profile.email_not_confirmed') }}
-                    <Link
-                        :href="send()"
-                        as="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                    >
-                        {{ t('auth.verify_email.send_again') }}
-                    </Link>
-                </p>
-
-                <div
-                    v-if="page.props.status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600"
-                >
-                    {{ t('auth.verify_email.sent') }}
-                </div>
-            </div>
-
-            <div class="flex items-center gap-4">
-                <Button
-                    :disabled="processing"
-                    data-test="update-profile-button"
-                    >{{ t('settings.save') }}</Button
-                >
-            </div>
+            </FormField>
+            <Button
+                class="justify-self-start"
+                :disabled="processing"
+                data-test="update-profile-button"
+                >{{ t('settings.save') }}</Button
+            >
         </Form>
-    </div>
+    </section>
 
-    <div class="flex items-center justify-between gap-4">
+    <section class="flex items-center justify-between gap-4">
         <Heading
-            variant="small"
             :title="t('settings.language.title')"
             :description="t('settings.language.description')"
         />
         <LanguageSwitch />
-    </div>
+    </section>
 
     <DeleteUser />
 </template>

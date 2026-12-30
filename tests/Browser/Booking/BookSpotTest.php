@@ -29,9 +29,6 @@ test('a member signs in on a phone and books a spot', function () {
         ->fill('email', 'test@example.com')
         ->fill('password', 'password')
         ->press('@login-button')
-        ->assertPathIs('/dashboard')
-        ->press('Buka atau tutup menu')
-        ->click('Jadwal')
         ->assertPathIs('/schedule')
         ->assertSee('Kemang')
         ->assertScript('document.documentElement.scrollWidth <= 360')
@@ -44,6 +41,8 @@ test('a member signs in on a phone and books a spot', function () {
         ->click('[aria-label^="R7,"]')
         ->press('Booking R7 sekarang')
         ->assertSee('Booking berhasil. Tempat Anda: R7.')
+        // The message is above the text of the page, so it needs its own background.
+        ->assertScript('getComputedStyle(document.querySelector("[data-sonner-toast]")).backgroundColor', 'rgb(255, 255, 255)')
         ->assertSee('Tempat Anda: R7')
         ->assertSee('Kredit grup: 4')
         // One spot is the maximum in a session.
@@ -51,23 +50,18 @@ test('a member signs in on a phone and books a spot', function () {
         ->assertNoJavaScriptErrors();
 });
 
-test('the menu does not stay in front of the page', function () {
+test('on a phone, the page of a session has a back button and no menu', function () {
     $this->actingAs(demoMember());
-    $openMenus = "document.querySelectorAll('[role=dialog]').length";
+    $menu = '[...document.querySelectorAll(\'nav[aria-label="Menu"]\')].some((menu) => menu.checkVisibility())';
 
-    $page = visit('/schedule')->resize(360, 740)
+    visit('/schedule')->resize(360, 740)
+        ->assertScript($menu, true)
         ->click('Reformer Flow')
         ->assertSee('Ruang Reformer')
-        ->press('Buka atau tutup menu')
-        ->assertScript($openMenus, 1);
-    $page->script('history.back()');
-    $page->assertSee('Reformer Flow')->assertScript($openMenus, 0);
-
-    // Also after a tap on the link of the page that is already open.
-    $page->press('Buka atau tutup menu')
-        ->assertScript($openMenus, 1)
-        ->click('[role=dialog] a[href$="/schedule"]')
-        ->assertScript($openMenus, 0);
+        ->assertScript($menu, false)
+        ->click('[aria-label="Kembali"]')
+        ->assertPathIs('/schedule')
+        ->assertScript($menu, true);
 });
 
 test('a member sees a clear message and the new room map when a different member is faster', function () {

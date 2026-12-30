@@ -13,10 +13,11 @@ const props = defineProps<ToasterProps>()
   <Sonner
     :class="cn('toaster group', props.class)"
     :style="{
-      '--normal-bg': 'var(--popover)',
-      '--normal-text': 'var(--popover-foreground)',
+      '--normal-bg': 'var(--card)',
+      '--normal-text': 'var(--foreground)',
       '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      '--font-size': '15px',
     }"
     v-bind="props"
   >

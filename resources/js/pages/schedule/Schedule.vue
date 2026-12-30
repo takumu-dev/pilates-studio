@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
+import PageTitle from '@/components/PageTitle.vue';
 import { localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
@@ -45,12 +46,10 @@ const days = computed(() => {
 <template>
     <Head :title="t('schedule.title')" />
 
-    <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
+    <div class="flex w-full max-w-2xl flex-col gap-6 pb-10">
         <header>
-            <h1 class="text-xl font-semibold tracking-tight">
-                {{ t('schedule.title') }}
-            </h1>
-            <p v-if="location" class="text-sm text-muted-foreground">
+            <PageTitle>{{ t('schedule.title') }}</PageTitle>
+            <p v-if="location" class="text-muted-foreground">
                 {{ location.name }}
             </p>
         </header>
@@ -62,28 +61,31 @@ const days = computed(() => {
             :key="day"
             class="flex flex-col gap-2"
         >
-            <h2 class="font-medium">{{ day }}</h2>
-            <ul class="divide-y rounded-lg border">
+            <h2 class="text-lg font-bold">{{ day }}</h2>
+            <ul class="divide-y overflow-hidden rounded-xl border bg-card">
                 <li v-for="{ id, start, end, session } in rows" :key="id">
                     <Link
                         :href="create(id)"
                         class="flex items-center gap-4 p-4 hover:bg-accent"
                     >
                         <span class="flex flex-col tabular-nums">
-                            <span class="font-semibold">{{ start }}</span>
+                            <span class="text-lg font-bold">{{ start }}</span>
                             <span class="text-sm text-muted-foreground"
                                 >–{{ end }}</span
                             >
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col">
-                            <span class="font-medium">{{
+                            <span class="text-lg font-bold">{{
                                 session.classType
                             }}</span>
-                            <span class="text-sm text-muted-foreground">{{
+                            <span class="text-md text-muted-foreground">{{
                                 session.instructor
                             }}</span>
                         </span>
-                        <ChevronRight class="size-4" aria-hidden="true" />
+                        <ChevronRight
+                            class="size-5 text-primary"
+                            aria-hidden="true"
+                        />
                     </Link>
                 </li>
             </ul>

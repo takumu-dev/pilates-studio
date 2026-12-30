@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLanguage;
 use Illuminate\Foundation\Application;
@@ -19,15 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
-
         $middleware->web(append: [
             SetLanguage::class,
-            HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // A user who is signed in and opens the page for the sign-in.
+        $middleware->redirectUsersTo(fn (): string => config()->string('fortify.home'));
         // The page for an old form or for too many tries is also in the language of the user.
         $middleware->prependToPriorityList(ShareErrorsFromSession::class, SetLanguage::class);
     })

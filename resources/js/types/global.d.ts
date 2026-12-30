@@ -9,7 +9,6 @@ declare module '@inertiajs/core' {
             locale: string;
             texts: Record<string, string>;
             auth: Auth;
-            sidebarOpen: boolean;
             [key: string]: unknown;
         };
     }

@@ -21,8 +21,14 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('schedule', absolute: false));
 });
+
+test('a user who is signed in goes from the sign-in pages to the schedule', function (string $page) {
+    $this->actingAs(User::factory()->createOne())
+        ->get(route($page))
+        ->assertRedirect('/schedule');
+})->with(['login', 'register']);
 
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());

@@ -163,9 +163,17 @@ $this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, 
 - PHP code has no fixed text for the user. It uses a key: `__('booking.booked')`. The key must exist. **[checked]**
 - A page uses the same texts with `t()` from `@/lib/texts`: `t('booking.book_spot', { spot: 'R7' })`. Write the full key, because the check does not find a key that the code puts together. The key must exist. **[checked]**
 - Each text is in English and in Indonesian, with the same values such as `:spot`. **[checked]**
-- A template has no fixed text, also not in `title`, `placeholder` or `aria-label`. **[checked]** The title of a page is in a function, because the texts come after the code of the page: `defineOptions({ layout: () => ({ title: t('settings.title') }) })`.
+- A template has no fixed text, also not in `title`, `placeholder` or `aria-label`. **[checked]** The title of a page is in a function, because the texts come after the code of the page: `defineOptions({ layout: () => ({ title: t('schedule.title') }) })`.
 - Indonesian is the first language. Tests see the Indonesian texts, unless they select English.
 - A new form field needs its Indonesian name in `attributes` of `lang/id/validation.php`. If not, the error shows the name from the code.
+
+## Pages
+
+- The colors, the type sizes and the spacing are in `resources/css/app.css`. A page uses their names, for example `bg-card` or `text-muted-foreground`, and no color value of its own.
+- A page uses the shared components: `PageTitle`, `Button`, `Badge`, `Alert` and `Card` from `components/ui/`, and `FormField` for a field with its label, help and error.
+- A page is first for a phone. The smallest target for a finger is 44 × 44 pixels, and the page has no scroll to the side at a width of 360 pixels.
+- A state has an icon or a word with its color, because not all people see the difference between the colors.
+- A page that belongs to a different page has a `back` in its layout: `layout: () => ({ back: { title: t('booking.choose_spot'), href: schedule() } })`. On a phone, it then has a back button in place of the menu.
 
 ## Tests
 
