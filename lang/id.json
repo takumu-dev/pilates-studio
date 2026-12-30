@@ -1,0 +1,16 @@
+{
+    "All rights reserved.": "Hak cipta dilindungi.",
+    "Forbidden": "Akses ditolak",
+    "Invalid signature.": "Tautan ini tidak berlaku lagi.",
+    "Not Found": "Halaman tidak ditemukan",
+    "Page Expired": "Halaman kedaluwarsa",
+    "Payment Required": "Pembayaran diperlukan",
+    "Server Error": "Terjadi kesalahan di server",
+    "Service Unavailable": "Layanan sedang tidak tersedia",
+    "The provided password was incorrect.": "Kata sandi salah.",
+    "The provided two factor authentication code was invalid.": "Kode salah. Kode berganti setiap 30 detik. Coba kode yang baru.",
+    "The provided two factor recovery code was invalid.": "Kode cadangan salah.",
+    "This action is unauthorized.": "Akses ditolak",
+    "Too Many Requests": "Terlalu banyak permintaan",
+    "Unauthorized": "Anda belum masuk"
+}

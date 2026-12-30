@@ -17,10 +17,10 @@ test('each session is below its day at the location', function (string $timeZone
     $this->actingAs(User::factory()->createOne());
 
     visit('/schedule')->resize(360, 740)
-        ->assertSeeIn('section:nth-of-type(1)', 'Friday, January 1, 2027')
-        ->assertSeeIn('section:nth-of-type(1)', '23:59')
-        ->assertSeeIn('section:nth-of-type(2)', 'Saturday, January 2, 2027')
-        ->assertSeeIn('section:nth-of-type(2)', '00:00');
+        ->assertSeeIn('section:nth-of-type(1)', 'Jumat, 01 Januari 2027')
+        ->assertSeeIn('section:nth-of-type(1)', '23.59')
+        ->assertSeeIn('section:nth-of-type(2)', 'Sabtu, 02 Januari 2027')
+        ->assertSeeIn('section:nth-of-type(2)', '00.00');
 })->with([
     'Jakarta' => ['Asia/Jakarta', '2027-01-01 16:59:00', '2027-01-01 17:00:00'],
     'Jayapura' => ['Asia/Jayapura', '2027-01-01 14:59:00', '2027-01-01 15:00:00'],

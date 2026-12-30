@@ -4,6 +4,7 @@ import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { t } from '@/lib/texts';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -22,6 +23,9 @@ withDefaults(defineProps<Props>(), {
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
-        <Toaster position="top-center" />
+        <Toaster
+            position="top-center"
+            :container-aria-label="t('layout.messages')"
+        />
     </AppShell>
 </template>

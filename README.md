@@ -2,7 +2,7 @@
 
 A web application for a Pilates studio with one or more locations. Members book a specific reformer or mat on their phones. The studio sells packages and memberships, records payments, and calculates instructor pay.
 
-The application is in early development. There is no release yet. At this time, a user can make an account, sign in, and use two-factor sign-in. A member can book a spot in a session of the demo data and pay with one credit.
+The application is in early development. There is no release yet. At this time, a user can make an account, sign in, and use two-factor sign-in. A member can book a spot in a session of the demo data and pay with one credit. Each user selects Indonesian or English for the pages and the emails.
 
 It uses Laravel 13, Vue 3 with Inertia 3, PostgreSQL 18 and FrankenPHP.
 
@@ -18,7 +18,7 @@ docker compose run --rm app composer setup
 docker compose up
 ```
 
-Open <http://localhost:8000>. Emails are not sent: the application writes them to `storage/logs/laravel.log`.
+Open <http://localhost:8000>. The pages start in Indonesian: select **EN** for English. Emails are not sent: the application writes them to `storage/logs/laravel.log`.
 
 - If your user ID is not 1000, build with `USER_ID=$(id -u) docker compose build`.
 - If port 8000 is in use, start with `APP_PORT=8001 docker compose up`.
@@ -30,7 +30,7 @@ To book a spot, fill the database with demo data. This command deletes all data 
 docker compose run --rm app php artisan migrate:fresh --seed
 ```
 
-Then sign in with `test@example.com` and the password `password`, and open **Schedule**.
+Then sign in with `test@example.com` and the password `password`, and open **Jadwal** (Schedule).
 
 ## Production image
 

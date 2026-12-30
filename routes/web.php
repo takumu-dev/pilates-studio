@@ -15,3 +15,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 foreach (File::glob(__DIR__.'/modules/*.php') as $file) {
     require $file;
 }
+
+// Without this route, Laravel does not look who the user is, and the page for a wrong address is in the wrong language.
+Route::any('{address}', fn () => abort(404))->where('address', '.*')->fallback();

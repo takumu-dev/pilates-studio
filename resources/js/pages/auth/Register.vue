@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/texts';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -15,15 +16,15 @@ defineProps<{
 }>();
 
 defineOptions({
-    layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
-    },
+    layout: () => ({
+        title: t('auth.register.title'),
+        description: t('auth.register.description'),
+    }),
 });
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head :title="t('auth.register.title')" />
 
     <Form
         v-slot="{ errors, processing }"
@@ -33,7 +34,7 @@ defineOptions({
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">{{ t('auth.name') }}</Label>
                 <Input
                     id="name"
                     v-focus
@@ -41,13 +42,13 @@ defineOptions({
                     required
                     autocomplete="name"
                     name="name"
-                    placeholder="Full name"
+                    :placeholder="t('auth.name')"
                 />
                 <InputError :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ t('auth.email') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -60,26 +61,28 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="password">{{ t('auth.password_label') }}</Label>
                 <PasswordInput
                     id="password"
                     required
                     autocomplete="new-password"
                     name="password"
-                    placeholder="Password"
+                    :placeholder="t('auth.password_label')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
+                <Label for="password_confirmation">{{
+                    t('auth.password_again')
+                }}</Label>
                 <PasswordInput
                     id="password_confirmation"
                     required
                     autocomplete="new-password"
                     name="password_confirmation"
-                    placeholder="Confirm password"
+                    :placeholder="t('auth.password_again')"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -92,15 +95,15 @@ defineOptions({
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create account
+                {{ t('auth.register.title') }}
             </Button>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Already have an account?
-            <TextLink :href="login()" class="underline underline-offset-4"
-                >Log in</TextLink
-            >
+            {{ t('auth.register.have_account') }}
+            <TextLink :href="login()" class="underline underline-offset-4">{{
+                t('auth.log_in.title')
+            }}</TextLink>
         </div>
     </Form>
 </template>

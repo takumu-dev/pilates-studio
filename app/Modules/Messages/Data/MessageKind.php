@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Messages\Data;
+
+/**
+ * The value of each case is the key of its texts: subject, text, button and note.
+ */
+enum MessageKind: string
+{
+    case NewPassword = 'messages.new_password';
+    case EmailCheck = 'messages.email_check';
+}

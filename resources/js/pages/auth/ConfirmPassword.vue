@@ -5,19 +5,19 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/texts';
 import { store } from '@/routes/password/confirm';
 
 defineOptions({
-    layout: {
-        title: 'Confirm password',
-        description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
-    },
+    layout: () => ({
+        title: t('auth.confirm_password.title'),
+        description: t('auth.confirm_password.description'),
+    }),
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head :title="t('auth.confirm_password.title')" />
 
     <Form
         v-slot="{ errors, processing }"
@@ -26,7 +26,7 @@ defineOptions({
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label html-for="password">Password</Label>
+                <Label for="password">{{ t('auth.password_label') }}</Label>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -46,7 +46,7 @@ defineOptions({
                     data-test="confirm-password-button"
                 >
                     <Spinner v-if="processing" />
-                    Confirm password
+                    {{ t('auth.confirm_password.confirm') }}
                 </Button>
             </div>
         </div>

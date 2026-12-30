@@ -30,6 +30,7 @@ final class CreateNewUser implements CreatesNewUsers
         return User::query()->create([
             'name' => $input['name'],
             'email' => $input['email'],
+            'language' => app()->getLocale(),
             'password' => $input['password'],
         ]);
     }

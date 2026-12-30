@@ -39,6 +39,25 @@ export default defineConfig(
                 'error',
                 { allowNumber: true },
             ],
+            // Each text for the user is in the language files, and a page gets it with t().
+            'vue/no-bare-strings-in-template': [
+                'error',
+                {
+                    allowlist: ['–', ',', 'email@example.com'],
+                    attributes: {
+                        '/.+/': [
+                            'alt',
+                            'aria-description',
+                            'aria-label',
+                            'aria-roledescription',
+                            'description',
+                            'label',
+                            'placeholder',
+                            'title',
+                        ],
+                    },
+                },
+            ],
             // An optional prop without a default value is undefined, and its type says so.
             'vue/require-default-prop': 'off',
             // Names such as Dashboard and Welcome are pages, not elements.

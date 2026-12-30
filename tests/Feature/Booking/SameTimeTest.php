@@ -95,8 +95,8 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
     ));
 
     expect($messages)->toEqualCanonicalizing([
-        'You booked spot R7.' => 1,
-        'A different member just booked R7. You did not use a credit. Choose a different spot.' => 49,
+        'Booking berhasil. Tempat Anda: R7.' => 1,
+        'R7 baru saja dibooking orang lain. Kredit Anda tidak terpakai. Pilih tempat lain di denah.' => 49,
     ]);
 
     $bookings = 0;
@@ -128,8 +128,8 @@ test('10 bookings at the same time with one credit give 1 booking, and the balan
     }
 
     expect(sendTogether($requests))->toEqualCanonicalizing([
-        'You booked spot R1.' => 1,
-        'You have no group credit left.' => 9,
+        'Booking berhasil. Tempat Anda: R1.' => 1,
+        'Kredit grup Anda habis.' => 9,
     ]);
 
     $this->actingAs($member)->get(route('bookings.create', $session->id))

@@ -27,9 +27,7 @@ beforeEach(function () {
 });
 
 test('a refusal goes back to the page and shows its reason in the language of the user', function (string $language, string $text) {
-    app()->setLocale($language);
-
-    $this->from('/login')->post('/refuse')
+    $this->withCookie('language', $language)->from('/login')->post('/refuse')
         ->assertRedirect('/login')
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => $text]);
 })->with([

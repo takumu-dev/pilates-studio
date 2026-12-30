@@ -11,7 +11,7 @@ function format(
     }).format(new Date(time));
 }
 
-/** The day at the location, for example "Sabtu, 2 Januari 2027". */
+/** The day at the location, for example "Sabtu, 02 Januari 2027". */
 export function localDay(time: string, timeZone: string): string {
     return format(time, timeZone, { dateStyle: 'full' });
 }
