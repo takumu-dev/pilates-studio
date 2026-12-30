@@ -1,0 +1,32 @@
+services:
+    app:
+        build:
+            context: .
+            target: dev
+            args:
+                USER_ID: ${USER_ID:-1000}
+        volumes:
+            - .:/app
+        ports:
+            - "127.0.0.1:${APP_PORT:-8000}:8080"
+            - "127.0.0.1:${VITE_PORT:-5173}:5173"
+        depends_on:
+            db:
+                condition: service_healthy
+
+    db:
+        image: postgres:18
+        environment:
+            POSTGRES_DB: pilates
+            POSTGRES_USER: pilates
+            POSTGRES_PASSWORD: pilates
+        volumes:
+            - database:/var/lib/postgresql
+            - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=pilates"]
+            interval: 1s
+            retries: 60
+
+volumes:
+    database:
