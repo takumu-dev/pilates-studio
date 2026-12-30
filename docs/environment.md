@@ -2,7 +2,7 @@
 
 All settings of the application come from environment variables. The production image has no settings of a studio and no secrets. It needs only PostgreSQL 18, an email service and these variables.
 
-The three processes of one installation must have the same values.
+The three processes of one installation must have the same values. [Host the application](hosting.md) uses them step by step.
 
 ## Necessary
 

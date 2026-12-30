@@ -34,7 +34,7 @@ Then sign in with `test@example.com` and the password `password`, and open **Sch
 
 ## Production image
 
-One image runs the three processes of the application. It needs only PostgreSQL 18, an email service and [environment variables](docs/environment.md).
+One image runs the three processes of the application. It needs only PostgreSQL 18, an email service and [environment variables](docs/environment.md). [Host the application](docs/hosting.md) tells how to install, upgrade, back up and restore it.
 
 ```bash
 docker build --target production --tag pilates-studio .
