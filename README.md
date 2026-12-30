@@ -24,6 +24,27 @@ Open <http://localhost:8000>. Emails are not sent: the application writes them t
 - If port 8000 is in use, start with `APP_PORT=8001 docker compose up`.
 - To see changes of the pages immediately, run `docker compose exec app npm run dev` in a second terminal.
 
+## Production image
+
+One image runs the three processes of the application. It needs only PostgreSQL 18, an email service and [environment variables](docs/environment.md).
+
+```bash
+docker build --target production --tag pilates-studio .
+```
+
+| Start command | Process |
+| --- | --- |
+| `web` (default) | Makes or upgrades the tables, and then answers HTTP on port 8080. `/up` tells if it is healthy. |
+| `queue` | Waits for the tables, and then does the work that takes time, for example emails. |
+| `scheduler` | Waits for the tables, and then starts the tasks that have a fixed time. Run only one. |
+
+The image runs each other command as it is, for example `php artisan about`.
+
+- If the host starts more than one web process, run `php artisan migrate --force` first, before the upgrade. Two web processes must not upgrade the tables at the same time.
+- The host must start a process again when it stops, for example with `--restart unless-stopped`.
+
+The version is in `config/app.php`, and a signed-in user sees it in the user menu.
+
 ## Checks
 
 One command runs all checks: the format, the static analysis, the tests on PostgreSQL, the main flows in Chrome at phone size, and the search for packages with known security problems.
@@ -49,7 +70,7 @@ gh extension install basecamp/gh-signoff
 scripts/signoff.sh
 ```
 
-A release also needs `scripts/signoff.sh release`. It builds the production image, starts it with an empty database, and opens the first pages.
+A release also needs `scripts/signoff.sh release`. It builds the production image, looks for files that must not be in it, starts the three processes with an empty database, opens the first pages and runs a job.
 
 ## Contribute
 

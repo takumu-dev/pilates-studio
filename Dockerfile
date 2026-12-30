@@ -33,15 +33,25 @@ COPY . .
 RUN composer install --no-dev --no-interaction --no-progress --classmap-authoritative \
     && npm ci --no-audit --no-fund \
     && npm run build \
+    && php artisan view:clear \
     && rm -rf node_modules
 
 # The image that runs the application. The web server, the queue and the scheduler use this image
-# with a different start command.
+# with a different start command: web, queue or scheduler.
 FROM base AS production
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+# The web server has a file capability for the ports below 1024. A strict host permits no
+# capabilities, and then the file does not start.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && useradd --uid 1000 app \
-    && chown -R app /config/caddy /data/caddy
+    && chown -R app /config /data
 COPY --from=build --chown=app /app /app
 USER app
-ENV SERVER_NAME=:8080
+# A host collects the output of a container, and a file in the container is lost after a restart.
+ENV LOG_CHANNEL=stderr
 EXPOSE 8080
+# The health check of the base image asks the web server, so it always fails for the queue and the
+# scheduler. To check the web process, a host opens /up.
+HEALTHCHECK NONE
+ENTRYPOINT ["/app/docker/start.sh"]
+CMD ["web"]
