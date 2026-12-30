@@ -1,0 +1,5 @@
+# The checks run on this computer before each push. A failed check stops the push.
+pre-push:
+    commands:
+        check:
+            run: scripts/check.sh
