@@ -99,11 +99,12 @@ function changeLocation(event: Event) {
             preserveScroll: true,
             replace: true,
             onStart: () => (isChangingLocation.value = true),
-            onFinish: async () => {
+            onFinish: () => {
                 isChangingLocation.value = false;
                 // After an error, the page still sells at the old location.
-                await nextTick();
-                select.value = String(props.location.id);
+                void nextTick(() => {
+                    select.value = String(props.location.id);
+                });
             },
         },
     );
