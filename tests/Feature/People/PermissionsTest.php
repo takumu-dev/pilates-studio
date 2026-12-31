@@ -39,7 +39,6 @@ dataset('permissions', [
     'open the room map to book a spot' => ['GET', '/sessions/{session}/book', [Role::Member]],
     'book a spot for oneself' => ['POST', '/sessions/{session}/bookings', [Role::Member]],
     'see the sales' => ['GET', '/sales', [Role::Owner, Role::Manager, Role::FrontDesk]],
-    'choose a member for a sale' => ['GET', '/sales/new', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'open the page of a sale' => ['GET', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'sell a package' => ['POST', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'see a complete sale' => ['GET', '/sales/{invoice}', [Role::Owner, Role::Manager, Role::FrontDesk]],

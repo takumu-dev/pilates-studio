@@ -13,4 +13,6 @@ test('in a studio without a location, an owner first makes a location', function
     $this->get('/products/new')->assertRedirect('/locations');
     $this->get('/sales')->assertOk();
     $this->get("/sales/new/{$member->id}")->assertRedirect('/locations');
+    $this->get('/members')->assertOk();
+    expect($this->get("/members/{$member->id}")->inertiaProps())->toMatchArray(['credits' => [], 'invoices' => []]);
 });

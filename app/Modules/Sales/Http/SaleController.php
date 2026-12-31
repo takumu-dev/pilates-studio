@@ -10,7 +10,6 @@ use App\Modules\People\Data\MemberData;
 use App\Modules\People\Data\Permission;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\FindMember;
-use App\Modules\People\Queries\ListMembers;
 use App\Modules\People\Queries\ListNames;
 use App\Modules\Places\Data\LocationData;
 use App\Modules\Places\Queries\FindLocation;
@@ -51,16 +50,6 @@ final class SaleController extends Controller
             'older' => count($invoices) > count($page) ? array_last($page)?->id : null,
             'members' => $listNames->get(array_column($page, 'memberId')),
             'locations' => $this->listLocations->get(),
-        ]);
-    }
-
-    public function members(Request $request, ListMembers $listMembers): Response
-    {
-        $search = $request->string('search')->trim()->limit(100, '')->value();
-
-        return Inertia::render('sales/ChooseMember', [
-            'search' => $search,
-            'members' => $search === '' ? [] : $listMembers->get($search),
         ]);
     }
 

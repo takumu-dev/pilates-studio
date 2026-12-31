@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Modules\People\Http;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Modules\Credits\Queries\ListMemberCredits;
 use App\Modules\People\Actions\AddMember;
 use App\Modules\People\Actions\RemindMember;
 use App\Modules\People\Data\MemberData;
+use App\Modules\People\Data\Permission;
+use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\FindMember;
 use App\Modules\People\Queries\FindMemberAccount;
 use App\Modules\People\Queries\FindMemberByEmail;
 use App\Modules\People\Queries\ListMembers;
 use App\Modules\Places\Queries\ListLocations;
+use App\Modules\Sales\Data\InvoiceData;
+use App\Modules\Sales\Queries\ListMemberInvoices;
 use App\Support\Refusal;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
@@ -25,6 +32,7 @@ final class MemberController extends Controller
     public function __construct(
         private readonly FindMember $findMember,
         private readonly ListLocations $listLocations,
+        private readonly ListMemberCredits $listMemberCredits,
     ) {}
 
     public function index(Request $request, ListMembers $listMembers): Response
@@ -33,11 +41,13 @@ final class MemberController extends Controller
 
         $search = $request->string('search')->trim()->value();
         $members = $listMembers->get($search);
+        $page = array_slice($members, 0, ListMembers::LIMIT);
 
         return Inertia::render('people/Members', [
             'search' => $search,
-            'members' => array_slice($members, 0, ListMembers::LIMIT),
-            'hasMore' => count($members) > ListMembers::LIMIT,
+            'members' => $page,
+            'hasMore' => count($members) > count($page),
+            'credits' => $this->listMemberCredits->get(array_column($page, 'id')),
             'locations' => $this->listLocations->get(),
         ]);
     }
@@ -77,14 +87,26 @@ final class MemberController extends Controller
         );
         $this->tell($isInvited ? Lang::string('people.members.invited') : Lang::string('people.members.added'));
 
-        return to_route('members.show', $findMemberByEmail->get($email)?->id);
+        return to_route($request->boolean('sell') ? 'sales.create' : 'members.show', $findMemberByEmail->get($email)?->id);
     }
 
-    public function show(int $member, FindMemberAccount $findMemberAccount): Response
-    {
+    public function show(
+        int $member,
+        #[CurrentUser] User $user,
+        FindAccess $findAccess,
+        FindMemberAccount $findMemberAccount,
+        ListMemberInvoices $listMemberInvoices,
+    ): Response {
+        $access = $findAccess->get($user->id);
+
         return Inertia::render('people/Member', [
             'member' => $this->find($member),
             'account' => $findMemberAccount->get($member),
+            'credits' => $this->listMemberCredits->get([$member])[$member],
+            'invoices' => array_values(array_filter(
+                $listMemberInvoices->get($member),
+                fn (InvoiceData $invoice): bool => $access->may(Permission::Sell, $invoice->locationId),
+            )),
             'locations' => $this->listLocations->get(),
         ]);
     }

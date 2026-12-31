@@ -16,11 +16,12 @@ import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
 import { creditKindNames, locationName, saleTerm } from '@/modules/sales/names';
 import type { SaleOffer } from '@/modules/sales/types';
-import { create, members, store } from '@/routes/sales';
+import { index as findMember, show } from '@/routes/members';
+import { create, store } from '@/routes/sales';
 
 defineOptions({
-    layout: () => ({
-        back: { title: t('sales.sell'), href: members() },
+    layout: ({ member }: { member: Member }) => ({
+        back: { title: t('sales.sell'), href: show(member.id) },
     }),
 });
 
@@ -140,10 +141,10 @@ function sell() {
                     }}</span>
                     <Badge v-if="!member.isEmailConfirmed" variant="warning">
                         <Clock aria-hidden="true" />{{
-                            t('sales.member.email_not_confirmed')
+                            t('people.members.not_confirmed')
                         }}
                     </Badge>
-                    <TextLink :href="members()">{{
+                    <TextLink :href="findMember()">{{
                         t('sales.sale.change_member')
                     }}</TextLink>
                 </div>

@@ -94,6 +94,14 @@ test('the front desk adds a member, who sets the password and gives consent', fu
         ->where('auth.user.home_location_id', $this->kemang));
 });
 
+test('the front desk adds a member and goes to the sale of a package', function () {
+    addMember(['sell' => true])->assertRedirect('/sales/new/'.memberId())
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Member ditambahkan. Undangan dikirim.']);
+    $this->get('/sales/new/'.memberId())->assertOk();
+
+    addMember(['sell' => true])->assertRedirect('/members/new')->assertSessionHasErrors('email');
+});
+
 test('the emails and the pages of the new member are in the selected language', function () {
     addMember(['language' => 'en']);
 

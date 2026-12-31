@@ -30,11 +30,13 @@ test('the front desk sells a package on a phone, and the member prints the invoi
         ->click('nav.bottom-0 a[href$="/sales"]')
         ->click('Jual paket')
         ->fill('search', 'sari')
-        ->press('Cari')
-        ->assertSee('Email belum dikonfirmasi')
+        ->assertSee('1 member ditemukan')
+        ->assertSee('0 grup, 0 privat')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
         ->assertNoAccessibilityIssues()
-        ->click('main a[href*="/sales/new/"]')
+        ->click('main a[aria-label="Jual ke Sari Utami"]')
         ->assertSee('Jual ke Sari Utami')
+        ->assertSee('Email belum dikonfirmasi')
         ->assertSee('60 hari, hanya Kemang')
         ->assertSee('30 hari, semua lokasi')
         ->assertButtonDisabled('Pilih paket dulu')
@@ -46,7 +48,18 @@ test('the front desk sells a package on a phone, and the member prints the invoi
         ->assertSee('10 kredit aktif untuk Sari')
         ->assertSee("Invoice KMG-{$year}-0001 dikirim lewat email.")
         ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->assertNoAccessibilityIssues();
+    visit("/members/{$this->sari->id}")->resize(360, 740)
+        ->assertSee('Grup, hanya Kemang')
+        ->assertSee('10 dari 10 kredit, sampai')
+        ->assertSee("KMG-{$year}-0001")
+        ->assertSee('Hanya invoice dari lokasi Anda.')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
         ->assertNoAccessibilityIssues()
+        ->click('Jual')
+        ->assertSee('Jual ke Sari Utami')
+        ->click('header a[aria-label="Kembali"]')
+        ->assertPathIs("/members/{$this->sari->id}")
         ->assertNoJavaScriptErrors();
     auth()->logout();
 
@@ -90,6 +103,27 @@ test('an owner selects the location of the sale, and sees its tax before the sal
     visit('/history')->resize(1280, 800)
         ->assertSee('1 Sesi Privat, Rp750.000, Dago')
         ->assertSee('Rp750.000, Bayar di resepsionis')
+        ->assertNoAccessibilityIssues()
+        ->assertNoJavaScriptErrors();
+});
+
+test('the front desk adds a member and sells a package on a computer', function () {
+    $this->actingAs($this->rani);
+
+    visit('/members/new?name=Dewi+Anggraini')->resize(1280, 800)
+        ->assertSee('Anda langsung bisa menjual paket untuk Dewi.')
+        ->fill('email', 'dewi@example.com')
+        ->fill('phone', '0812 5550 0142')
+        // The key Enter does the same as the first button.
+        ->keys('phone', 'Enter')
+        ->assertSee('Jual ke Dewi Anggraini')
+        ->assertSee('Member ditambahkan. Undangan dikirim.')
+        ->click('10 Kelas')
+        ->click('@sell')
+        ->assertSee('10 kredit aktif untuk Dewi')
+        ->click('Jual lagi')
+        ->assertPathIs('/members')
+        ->assertSee('10 grup, 0 privat')
         ->assertNoAccessibilityIssues()
         ->assertNoJavaScriptErrors();
 });

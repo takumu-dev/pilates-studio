@@ -73,7 +73,8 @@ test('managers and front desk users see invoices and payments only for the own l
     $dago = invoiceAt($this->dago, $this->dewi);
     $this->actingAs(User::factory()->withRoles($role, $this->kemang)->withTwoFactor()->createOne());
 
-    expect(array_column($this->get('/sales')->inertiaProps('invoices'), 'id'))->toBe([$kemang]);
+    expect(array_column($this->get('/sales')->inertiaProps('invoices'), 'id'))->toBe([$kemang])
+        ->and(array_column($this->get("/members/{$this->dewi->id}")->inertiaProps('invoices'), 'id'))->toBe([$kemang]);
     expect($this->get("/invoices/{$kemang}")->inertiaProps('payments.0.recordedBy'))->toBe('Larasati Hadi');
     $this->get("/sales/{$kemang}")->assertOk();
     $this->get("/invoices/{$dago}")->assertNotFound();
@@ -87,6 +88,10 @@ test('an owner sees the invoices of all locations, with the names of the members
     $page = $this->actingAs($this->owner)->get('/sales');
     expect(array_column($page->inertiaProps('invoices'), 'id'))->toBe([$dago, $kemang])
         ->and($page->inertiaProps('members'))->toBe([$this->dewi->id => 'Dewi Anggraini']);
+
+    // The page of a member has only the invoices of this member.
+    invoiceAt($this->kemang, User::factory()->createOne());
+    expect(array_column($this->get("/members/{$this->dewi->id}")->inertiaProps('invoices'), 'id'))->toBe([$dago, $kemang]);
 });
 
 test('an instructor cannot open the invoice of a member', function () {

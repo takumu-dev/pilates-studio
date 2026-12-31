@@ -369,19 +369,3 @@ test('a sale is only for a member', function () {
     $this->actingAs($this->rani)->get("/sales/new/{$instructor->id}")->assertNotFound();
     sell(member: $instructor)->assertNotFound();
 });
-
-test('staff find each member of the business by name, email address or phone number', function (string $search, array $found) {
-    User::factory()->createOne(['name' => 'Dewi Anggraini', 'email' => 'dewi@example.com', 'phone' => '0812 5550 0142']);
-    User::factory()->withRoles(Role::Instructor, $this->kemang)->createOne(['name' => 'Dewi Instruktur', 'phone' => null]);
-
-    $page = $this->actingAs($this->rani)->get('/sales/new?'.http_build_query(['search' => $search]));
-
-    expect(array_column($page->inertiaProps('members'), 'name'))->toBe($found);
-})->with([
-    'part of a name' => ['dewi', ['Dewi Anggraini']],
-    'email address' => ['SARI@example', ['Sari Utami']],
-    'phone number' => ['5550 0142', ['Dewi Anggraini']],
-    'nothing' => ['', []],
-    'only spaces' => ['  ', []],
-    'a sign with a meaning in the database' => ['%', []],
-]);

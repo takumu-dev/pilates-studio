@@ -13,7 +13,7 @@ import DetailRows from '@/modules/sales/DetailRows.vue';
 import { locationName, validLocations } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
-import { members } from '@/routes/sales';
+import { index as findMember } from '@/routes/members';
 
 const props = defineProps<{
     invoice: Invoice;
@@ -80,7 +80,7 @@ const rows = computed(() => {
                 </Link>
             </Button>
             <Button variant="outline" as-child>
-                <Link :href="members()">
+                <Link :href="findMember()">
                     <Plus aria-hidden="true" />{{ t('sales.done.next') }}
                 </Link>
             </Button>

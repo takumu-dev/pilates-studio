@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { CircleAlert, Mail } from '@lucide/vue';
+import { CircleAlert, Mail, Ticket } from '@lucide/vue';
 import { computed } from 'vue';
 import FormField from '@/components/FormField.vue';
 import PageTitle from '@/components/PageTitle.vue';
@@ -53,6 +53,15 @@ const existing = computed(() =>
         ? props.memberWithEmail
         : null,
 );
+
+function save(event: SubmitEvent) {
+    // The browser gives the first button when the user presses Enter in a field.
+    const isSale = (event.submitter as HTMLButtonElement).name === 'sell';
+
+    form.transform((data) => ({ ...data, sell: isSale })).post(store.url(), {
+        preserveScroll: 'errors',
+    });
+}
 </script>
 
 <template>
@@ -60,7 +69,7 @@ const existing = computed(() =>
 
     <form
         class="grid items-start gap-5 lg:grid-cols-[minmax(0,620px)_360px] lg:gap-7"
-        @submit.prevent="form.post(store.url(), { preserveScroll: 'errors' })"
+        @submit.prevent="save($event as SubmitEvent)"
     >
         <div class="grid gap-4">
             <PageTitle>{{ t('people.members.add') }}</PageTitle>
@@ -153,11 +162,28 @@ const existing = computed(() =>
                     t('people.members.invitation', { name: firstName })
                 }}</span>
             </p>
+            <p class="flex gap-3 text-md">
+                <Ticket
+                    class="size-5 shrink-0 text-primary"
+                    aria-hidden="true"
+                />
+                <span class="min-w-0 wrap-anywhere">{{
+                    t('people.members.sell_next', { name: firstName })
+                }}</span>
+            </p>
             <Button
                 type="submit"
+                name="sell"
                 :disabled="form.processing || existing !== null"
             >
                 <Spinner v-if="form.processing" />
+                {{ t('people.members.save_and_sell') }}
+            </Button>
+            <Button
+                type="submit"
+                variant="outline"
+                :disabled="form.processing || existing !== null"
+            >
                 {{ t('people.members.save') }}
             </Button>
         </aside>

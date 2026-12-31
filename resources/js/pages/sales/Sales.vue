@@ -11,7 +11,8 @@ import InvoiceState from '@/modules/sales/InvoiceState.vue';
 import { locationName } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
-import { index, members as chooseMember } from '@/routes/sales';
+import { index as findMember } from '@/routes/members';
+import { index } from '@/routes/sales';
 
 defineProps<{
     invoices: Invoice[];
@@ -30,7 +31,7 @@ defineProps<{
         <header class="flex flex-wrap items-start justify-between gap-3">
             <PageTitle>{{ t('sales.title') }}</PageTitle>
             <Button as-child>
-                <Link :href="chooseMember()">
+                <Link :href="findMember()">
                     <Plus aria-hidden="true" />{{ t('sales.sell_package') }}
                 </Link>
             </Button>

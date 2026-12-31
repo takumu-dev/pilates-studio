@@ -15,7 +15,6 @@ Route::pattern('product', '[0-9]{1,18}');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::controller(SaleController::class)->prefix('sales')->name('sales.')->can(Permission::Sell)->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('new', 'members')->name('members');
         Route::get('new/{person}', 'create')->name('create');
         Route::post('new/{person}', 'store')->name('store');
         Route::get('{invoice}', 'show')->name('show');
