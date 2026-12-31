@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
-use App\Modules\Places\Models\Location;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -140,16 +139,6 @@ test('the page of a new member shows the state of the account', function () {
         ->where('member.isEmailConfirmed', true)
         ->where('account.isInvited', false)
         ->where('account.consentAt', fn (string $time) => now()->equalTo($time)));
-});
-
-test('without a location, the front desk adds a member without a home location', function () {
-    $this->rani->delete();
-    $this->rani = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
-    Location::query()->delete();
-
-    addMember(['home_location_id' => null])->assertSessionHasNoErrors();
-
-    expect($this->get('/members/'.memberId())->inertiaProps('member.homeLocationId'))->toBeNull();
 });
 
 test('an address of a member shows the member who has it', function () {

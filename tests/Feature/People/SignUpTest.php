@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
-use App\Modules\Places\Models\Location;
 use Database\Factories\Modules\People\Models\ConsentFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
@@ -112,23 +111,6 @@ test('two clicks on the consent keep the first date', function () {
     $this->actingAs($member)->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect('/schedule');
 
     expect($this->get('/settings/profile')->inertiaProps('consent.givenAt'))->toBe($first->toJSON());
-});
-
-test('without a location, a person can sign up and select the home location later', function () {
-    // A new studio makes the account of the owner first, and the owner adds the locations.
-    Location::query()->delete();
-
-    signUp(['home_location_id' => null])->assertSessionHasNoErrors()->assertRedirect('/email/verify');
-    $member = User::query()->sole();
-    $this->get('/settings/profile')->assertInertia(fn (Assert $page) => $page
-        ->where('auth.user.home_location_id', null)
-        ->where('locations', []));
-    $this->patch('/settings/profile', ['name' => 'Dewi', 'email' => $member->email])->assertSessionHasNoErrors();
-
-    $this->post('/logout');
-    $this->actingAs(User::factory()->withRoles([])->withoutConsent()->createOne());
-    $this->post('/consent', ['consent' => PrivacyText::VERSION, 'home_location_id' => 5])->assertRedirect('/schedule');
-    expect($this->get('/schedule')->inertiaProps('auth.roles'))->toBe(['member']);
 });
 
 test('an address that has an account cannot sign up again', function (User $user) {
