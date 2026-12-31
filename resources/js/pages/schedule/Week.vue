@@ -181,7 +181,7 @@ function state({
                         /></Link>
                     </Button>
                     <span
-                        class="flex-1 px-1 text-center text-md font-semibold"
+                        class="flex-1 text-center text-md font-semibold max-sm:-mx-1.5 max-sm:text-sm sm:px-1"
                         >{{ weekName }}</span
                     >
                     <Button variant="ghost" size="icon" as-child>
