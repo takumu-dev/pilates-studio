@@ -57,7 +57,7 @@ test('two requests with the same new address at the same time make one member', 
         $add = fn () => $this->actingAs($rani)->post('/members', [...$data, 'language' => 'id']);
 
         $this->withoutExceptionHandling([Refusal::class, ValidationException::class]);
-        $messages = implode(' ', array_keys(sendTogether([$signUp, $add, $add])));
+        $messages = implode(' ', array_keys(sendTogether([$signUp, $signUp, $add, $add])));
         $this->withExceptionHandling();
 
         expect($messages)->not->toContain('SQLSTATE');

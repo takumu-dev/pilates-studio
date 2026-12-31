@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\People\Actions\AddMember;
 use App\Modules\People\Data\Role;
 use App\Modules\People\Queries\FindMember;
+use App\Support\Language;
+use App\Support\Refusal;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -165,6 +168,13 @@ test('an address of a member shows the member who has it', function () {
         ->and($dewi->refresh()->name)->toBe('Dewi Anggraini');
 });
 
+test('the last check for the address is at the moment of the change', function () {
+    User::factory()->createOne(['email' => 'dewi@example.com']);
+
+    // A different request made this member after the page looked for the address.
+    resolve(AddMember::class)->handle('Dewi', 'dewi@example.com', '0812 5550 0142', $this->kemang, Language::Indonesian);
+})->throws(Refusal::class);
+
 test('an instructor with an account becomes a member and keeps the role, the name and the password', function () {
     $ayu = User::factory()->withRoles(Role::Instructor, $this->dago)->withoutConsent()
         ->createOne(['name' => 'Ayu Lestari', 'email' => 'ayu@example.com']);
@@ -206,6 +216,31 @@ test('an invited instructor who becomes a member uses the invitation to the team
         ->where('needsConsent', false));
     acceptAsMember($link, ['consent' => null])->assertRedirect('/schedule');
     $this->get('/schedule')->assertOk();
+
+    // The page of the invitation did not ask for the consent.
+    $session = SessionFactory::new()->createOne();
+    $this->get("/sessions/{$session->id}/book")->assertRedirect('/consent');
+});
+
+test('a person who left the team keeps the name and the password as a member', function () {
+    User::factory()->withRoles([])->withoutConsent()
+        ->createOne(['name' => 'Ayu Lestari', 'email' => 'ayu@example.com']);
+
+    addMember(['name' => 'Different Name', 'email' => 'ayu@example.com']);
+
+    expect(sentEmails())->toBe([])
+        ->and(found('ayu'))->toBe(['Ayu Lestari']);
+});
+
+test('on a shared computer, the link of an invitation opens for the new member', function () {
+    addMember();
+    $link = newestLink();
+
+    // A different member is signed in and must agree to the privacy text.
+    $this->actingAs(User::factory()->withoutConsent()->createOne());
+    $this->get($link)->assertInertia(fn (Assert $page) => $page
+        ->component('people/AcceptInvitation')
+        ->where('invitation.email', 'sari@example.com'));
 });
 
 test('a person who never accepted the invitation to the team can come back as a member', function () {
@@ -265,7 +300,7 @@ test('the front desk finds each member of the business', function (string $searc
     foreach ([
         ['Dewi Anggraini', 'dewi.anggraini@example.com', '0812 5550 0142', $this->kemang],
         ['Dewi Puspita', 'dewi.puspita@example.com', '+62 813-5550-0117', $this->dago],
-        ['Sri Dewi Lestari', 'sri_dewi@example.com', '0857 5550 0163', $this->kemang],
+        ['Sri Dewi Lestari', 'sri_dewi@example.com', '0857 5550 6213', $this->kemang],
         ['Maya 100%', 'maya@example.com', null, null],
     ] as [$name, $email, $phone, $home]) {
         User::factory()->createOne(['name' => $name, 'email' => $email, 'phone' => $phone, 'home_location_id' => $home]);
@@ -282,7 +317,9 @@ test('the front desk finds each member of the business', function (string $searc
     'the phone number without spaces' => ['081255500142', ['Dewi Anggraini']],
     'the phone number with the code of the country' => ['+62 812 5550 0142', ['Dewi Anggraini']],
     'the phone number without the code of the country' => ['0813 5550', ['Dewi Puspita']],
-    'the end of the phone number' => ['0163', ['Sri Dewi Lestari']],
+    'the phone number with the code and without the plus' => ['6281255500142', ['Dewi Anggraini']],
+    'the end of the phone number' => ['6213', ['Sri Dewi Lestari']],
+    'too few digits for a phone number' => ['55', []],
     'a person of the team' => ['rani', []],
     'a character with a meaning for the database' => ['%', ['Maya 100%']],
     'a different character with a meaning' => ['i_d', ['Sri Dewi Lestari']],

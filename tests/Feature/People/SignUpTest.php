@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\People\Actions\GiveConsent;
 use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\People\Models\ConsentFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -63,6 +65,15 @@ test('each field of the sign-up is necessary', function (string $field, mixed $w
     ['consent', false],
 ]);
 
+test('the help of the password says all that the rules ask for', function () {
+    expect($this->get('/register')->inertiaProps('passwordHelp'))->toBe('Minimal 8 karakter.');
+
+    // The rules of the real application.
+    Password::defaults(fn () => Password::min(12)->mixedCase()->numbers()->symbols());
+    expect($this->get('/register')->inertiaProps('passwordHelp'))
+        ->toBe('Minimal 12 karakter, dengan huruf besar, huruf kecil, angka, dan simbol.');
+});
+
 test('without the consent, no data is saved', function () {
     signUp(['consent' => false])->assertSessionHasErrors(['consent' => 'Persetujuan harus disetujui.']);
 
@@ -82,6 +93,19 @@ test('the application keeps the day and the version of the privacy text', functi
     $this->get('/privacy')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('people/Privacy')
         ->where('privacyVersion', PrivacyText::VERSION));
+});
+
+test('a second consent to the same text keeps the first date', function () {
+    $this->freezeSecond();
+    signUp();
+    $day = now();
+    $this->travel(3)->days();
+
+    // The person clicked two times, and the second request comes later.
+    resolve(GiveConsent::class)->handle(auth()->id());
+
+    expect($this->get('/settings/profile')->inertiaProps('consent.givenAt'))
+        ->toBe($day->toJSON());
 });
 
 test('an address that has an account cannot sign up again', function (User $user) {
@@ -133,10 +157,12 @@ test('a member without a consent goes to the page of the consent', function () {
     $this->get('/consent')->assertRedirect('/schedule');
 });
 
-test('a member without a consent can log out and change the language', function () {
+test('a member without a consent can log out, change the language and open the first page', function () {
     $this->actingAs(User::factory()->withoutConsent()->createOne());
 
     $this->from('/consent')->put('/language', ['language' => 'en'])->assertRedirect('/consent');
+    expect($this->get('/consent')->inertiaProps('locale'))->toBe('en');
+    $this->get('/')->assertOk();
     $this->post('/logout')->assertRedirect('/');
     $this->assertGuest();
 });

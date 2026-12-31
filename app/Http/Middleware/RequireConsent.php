@@ -21,7 +21,7 @@ final readonly class RequireConsent
 {
     /** The page itself, the privacy text, and what a user needs to reach them or to leave. */
     private const array OPEN_ROUTES = [
-        'consent.*', 'privacy', 'home', 'language.update', 'logout', 'verification.*', 'password.confirm*', 'invitations.*',
+        'consent.*', 'privacy', 'home', 'language.update', 'logout', 'invitations.*',
     ];
 
     public function __construct(
