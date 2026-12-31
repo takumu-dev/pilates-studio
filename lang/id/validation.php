@@ -187,5 +187,13 @@ return [
         'spots.*.label' => 'label',
         'spots.*.row' => 'baris',
         'spots.*.column' => 'posisi',
+        'class_type' => 'jenis kelas',
+        'instructor' => 'instruktur',
+        'room' => 'ruang',
+        'day' => 'tanggal',
+        'start' => 'waktu mulai',
+        'end' => 'waktu selesai',
+        'minutes' => 'lama',
+        'repeat_until' => 'tanggal terakhir',
     ],
 ];

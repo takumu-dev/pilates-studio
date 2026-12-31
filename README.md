@@ -2,7 +2,7 @@
 
 A web application for a Pilates studio with one or more locations. Members book a specific reformer or mat on their phones. The studio sells packages and memberships, records payments, and calculates instructor pay.
 
-The application is in early development. There is no release yet. At this time, a new member can sign up, give consent for the personal data, and confirm the email address. The front desk can find a member, or add a member who then gets an invitation. Each user can sign in and use two-factor sign-in. An owner or a manager invites the staff and the instructors, and each role sees only its own pages. The owner makes the locations, and the owner and the managers draw the room maps. A member can book a spot in a session of the demo data and pay with one credit. Each user selects Indonesian or English for the pages and the emails.
+The application is in early development. There is no release yet. At this time, a new member can sign up, give consent for the personal data, and confirm the email address. The front desk can find a member, or add a member who then gets an invitation. Each user can sign in and use two-factor sign-in. An owner or a manager invites the staff and the instructors, and each role sees only its own pages. The owner makes the locations, and the owner and the managers draw the room maps. The staff plan group classes on a weekly schedule and can repeat a class each week. The application refuses two classes at the same time for one instructor or in one room. A member sees one day at one location, books a spot in a class, and pays with one credit of the demo data. Each user selects Indonesian or English for the pages and the emails.
 
 It uses Laravel 13, Vue 3 with Inertia 3, PostgreSQL 18 and FrankenPHP.
 

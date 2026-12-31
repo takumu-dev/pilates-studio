@@ -64,7 +64,7 @@ test('a manager makes a room, and a member sees its room map in the booking flow
 test('a change of the room map keeps the spots that stay, and a booking keeps its spot', function () {
     $session = SessionFactory::new()->createOne(['room_id' => $this->room->id]);
     $member = memberWithCredits(1);
-    $this->actingAs($member)->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id]);
+    $this->actingAs($member)->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id, 'version' => 1]);
 
     // The label of R1 goes to a new spot.
     $this->actingAs($this->manager)->put("/locations/rooms/{$this->room->id}", roomForm([
@@ -95,7 +95,7 @@ test('two spots change their labels with each other', function () {
 test('a spot with a booking for a session that did not end cannot go away', function (array $spots) {
     $session = SessionFactory::new()->createOne(['room_id' => $this->room->id]);
     $this->actingAs(memberWithCredits(1))
-        ->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id]);
+        ->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id, 'version' => 1]);
     $path = "/locations/rooms/{$this->room->id}";
 
     $this->actingAs($this->manager)->from($path)->put($path, roomForm($spots, ['name' => 'Nama baru']))
@@ -131,7 +131,7 @@ test('a member cannot book a removed spot', function () {
     $this->put("/locations/rooms/{$this->room->id}", roomForm([]));
 
     $this->actingAs(memberWithCredits(1))
-        ->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id]);
+        ->post(route('bookings.store', $session->id), ['spot_id' => $this->spot->id, 'version' => 1]);
 
     $this->get(route('bookings.create', $session->id))->assertInertia(fn (Page $page) => $page
         ->where('ownSpotId', null)

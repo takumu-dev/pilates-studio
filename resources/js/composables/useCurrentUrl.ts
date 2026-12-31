@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3';
 import type { ComputedRef, DeepReadonly } from 'vue';
 import { computed, readonly } from 'vue';
 import { toUrl } from '@/lib/utils';
+import type { NavItem } from '@/types';
 
 export type UseCurrentUrlReturn = {
     currentUrl: DeepReadonly<ComputedRef<string>>;
@@ -15,6 +16,8 @@ export type UseCurrentUrlReturn = {
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         currentUrl?: string,
     ) => boolean;
+    /** The page is one of the pages of this item of a menu. */
+    isCurrentItem: (item: NavItem) => boolean;
     whenCurrentUrl: <T, F = null>(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         ifTrue: T,
@@ -65,6 +68,10 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         return isCurrentUrl(urlToCheck, currentUrl, true);
     }
 
+    function isCurrentItem({ href, areas }: NavItem) {
+        return (areas ?? [href]).some((area) => isCurrentOrParentUrl(area));
+    }
+
     function whenCurrentUrl<T, F = null>(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         ifTrue: T,
@@ -77,6 +84,7 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         currentUrl: readonly(currentUrlReactive),
         isCurrentUrl,
         isCurrentOrParentUrl,
+        isCurrentItem,
         whenCurrentUrl,
     };
 }

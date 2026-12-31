@@ -13,6 +13,7 @@ use App\Modules\Credits\Data\CreditKind;
 use App\Modules\Places\Actions\HoldRoomMap;
 use App\Modules\Places\Data\SpotData;
 use App\Modules\Places\Queries\FindRoom;
+use App\Modules\Schedule\Actions\HoldSession;
 use App\Modules\Schedule\Queries\FindSession;
 use App\Support\Refusal;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -24,21 +25,41 @@ final readonly class BookSpot
         private FindSession $findSession,
         private FindRoom $findRoom,
         private HoldRoomMap $holdRoomMap,
+        private HoldSession $holdSession,
         private ListTakenSpots $listTakenSpots,
         private UseCredit $useCredit,
     ) {}
 
     /**
+     * @param  int  $version  the version of the session that the member saw
+     *
      * @throws Refusal
      */
-    public function handle(int $sessionId, int $spotId, int $memberId): SpotData
+    public function handle(int $sessionId, int $version, int $spotId, int $memberId): SpotData
     {
+        // The room of a session never changes.
         $roomId = $this->findSession->get($sessionId)->roomId;
 
         try {
-            return DB::transaction(function () use ($sessionId, $roomId, $spotId, $memberId): SpotData {
+            return DB::transaction(function () use ($sessionId, $version, $roomId, $spotId, $memberId): SpotData {
                 // If not, a manager can remove the spot at the same time.
                 $this->holdRoomMap->handle($roomId);
+                // If not, staff can change or cancel the session at the same time.
+                $session = $this->holdSession->handle($sessionId);
+
+                if ($session->isCancelled) {
+                    throw new Refusal(BookSpotRefusal::SessionCancelled);
+                }
+
+                if ($session->startsAt->isPast()) {
+                    throw new Refusal(BookSpotRefusal::SessionStarted);
+                }
+
+                // If not, a member can pay for a time that was not on the page.
+                if ($session->version !== $version) {
+                    throw new Refusal(BookSpotRefusal::SessionChanged);
+                }
+
                 $spot = $this->findSpot($roomId, $spotId);
                 Booking::query()->create([
                     'session_id' => $sessionId,

@@ -67,6 +67,7 @@ return [
         'application' => 'Application',
         'roles' => 'Role',
         'location' => 'Location',
+        'class_type' => 'Class type',
         'no_role' => 'No role',
         'older' => 'Older changes',
     ],

@@ -10,13 +10,7 @@ defineProps<{
     vertical?: boolean;
 }>();
 
-const { isCurrentOrParentUrl } = useCurrentUrl();
-
-function isCurrent(item: NavItem): boolean {
-    return (item.areas ?? [item.href]).some((area) =>
-        isCurrentOrParentUrl(area),
-    );
-}
+const { isCurrentItem } = useCurrentUrl();
 </script>
 
 <!-- The main menu on a phone: always at the bottom of the screen. On a tablet, it is at the side. -->
@@ -33,7 +27,7 @@ function isCurrent(item: NavItem): boolean {
             v-for="item in items"
             :key="item.title"
             :href="item.href"
-            :aria-current="isCurrent(item) ? 'page' : undefined"
+            :aria-current="isCurrentItem(item) ? 'page' : undefined"
             class="group flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-[current]:text-primary"
         >
             <span
