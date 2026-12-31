@@ -8,6 +8,7 @@ final readonly class LocationDetails
 {
     /**
      * @param  string  $invoiceCode  the start of the invoice numbers of this location, for example "KMG"
+     * @param  int  $version  a change of the location needs it
      */
     public function __construct(
         public string $name,
@@ -16,10 +17,11 @@ final readonly class LocationDetails
         public string $taxName,
         public int $taxRatePercent,
         public string $invoiceCode,
+        public int $version = 1,
     ) {}
 
     /**
-     * @return array<string, string|int|TimeZone> for the history
+     * @return array<string, string|int|TimeZone> the values for the history, without the version
      */
     public function toArray(): array
     {

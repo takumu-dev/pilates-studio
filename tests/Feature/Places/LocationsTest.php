@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\People\Data\Role;
+use App\Modules\Places\Data\TimeZone;
+use App\Modules\Places\Queries\FindLocalDay;
+use App\Support\LocalDay;
 use Carbon\CarbonImmutable;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
@@ -29,6 +32,7 @@ function locationForm(array $changes = []): array
         'tax_name' => 'PBJT',
         'tax_rate_percent' => 10,
         'invoice_code' => 'SNR',
+        'version' => 1,
         ...$changes,
     ];
 }
@@ -38,16 +42,17 @@ test('an owner makes a location, and the history has all its values', function (
 
     $this->get('/locations')->assertInertia(fn (Page $page) => $page
         ->component('places/Locations')
-        ->has('places', 1)
-        ->where('places.0.details', [
+        ->has('locations', 1)
+        ->where('locations.0.details', [
             'name' => 'Sanur',
             'address' => 'Jalan Contoh 3, Denpasar',
             'timeZone' => 'Asia/Makassar',
             'taxName' => 'PBJT',
             'taxRatePercent' => 10,
             'invoiceCode' => 'SNR',
+            'version' => 1,
         ])
-        ->where('places.0.rooms', []));
+        ->where('locations.0.rooms', []));
     $this->get('/history')->assertInertia(fn (Page $page) => $page
         ->has('changes', 1)
         ->where('changes.0.kind', 'location')
@@ -69,13 +74,26 @@ test('the history shows a change of the tax name and the tax rate, and nothing t
     $this->put("/locations/{$location->id}", [...$form, 'tax_name' => 'PB1', 'tax_rate_percent' => 11])
         ->assertRedirect('/locations');
     // The same values again.
-    $this->put("/locations/{$location->id}", [...$form, 'tax_name' => 'PB1', 'tax_rate_percent' => 11])
+    $this->put("/locations/{$location->id}", [...$form, 'tax_name' => 'PB1', 'tax_rate_percent' => 11, 'version' => 2])
         ->assertRedirect('/locations');
 
     $this->get('/history')->assertInertia(fn (Page $page) => $page
         ->has('changes', 1)
         ->where('changes.0.oldValue', ['locationId' => $location->id, 'taxName' => 'PBJT', 'taxRatePercent' => 10])
         ->where('changes.0.newValue', ['locationId' => $location->id, 'taxName' => 'PB1', 'taxRatePercent' => 11]));
+});
+
+test('a form with old values cannot save over a newer tax rate', function () {
+    $location = LocationFactory::new()->createOne(['tax_rate_percent' => 10]);
+    $path = "/locations/{$location->id}";
+    $form = locationForm(['invoice_code' => $location->invoice_code, 'time_zone' => $location->time_zone->value]);
+    $this->put($path, [...$form, 'tax_rate_percent' => 11])->assertRedirect('/locations');
+
+    $this->from($path)->put($path, [...$form, 'address' => 'Alamat baru'])
+        ->assertRedirect($path)
+        ->assertInertiaFlash('toast.message', 'Orang lain baru saja mengubah lokasi ini. Buka lagi lokasinya, lalu ulangi perubahan Anda.');
+
+    $this->get($path)->assertInertia(fn (Page $page) => $page->where('details.taxRatePercent', 11));
 });
 
 test('a location must have correct values', function (string $field, mixed $wrong) {
@@ -102,11 +120,12 @@ test('an invoice code never goes to a different location, because an invoice num
     $this->from('/locations/new')->post('/locations', locationForm(['name' => 'Seminyak', 'invoice_code' => 'SNR']))
         ->assertRedirect('/locations/new')
         ->assertInertiaFlash('toast.message', 'Kode invoice SNR sudah pernah dipakai lokasi lain.');
-    $this->get('/locations')->assertInertia(fn (Page $page) => $page->has('places', 1));
+    $this->get('/locations')->assertInertia(fn (Page $page) => $page->has('locations', 1));
 
     // The same location can use its old code again.
-    $this->put("/locations/{$sanur->id}", locationForm(['invoice_code' => 'SNR']))->assertRedirect('/locations');
-    $this->get('/locations')->assertInertia(fn (Page $page) => $page->where('places.0.details.invoiceCode', 'SNR'));
+    $this->put("/locations/{$sanur->id}", locationForm(['invoice_code' => 'SNR', 'version' => 2]))
+        ->assertRedirect('/locations');
+    $this->get('/locations')->assertInertia(fn (Page $page) => $page->where('locations.0.details.invoiceCode', 'SNR'));
 });
 
 test('the time zone of a location cannot change while it has sessions that did not end', function () {
@@ -135,9 +154,9 @@ test('each location has its own local day, also in the last minute of the day', 
     $this->travelTo(CarbonImmutable::parse($time));
 
     $this->get('/locations')->assertInertia(fn (Page $page) => $page
-        ->where('places.0.today', $days[0])
-        ->where('places.1.today', $days[1])
-        ->where('places.2.today', $days[2]));
+        ->where('locations.0.today', $days[0])
+        ->where('locations.1.today', $days[1])
+        ->where('locations.2.today', $days[2]));
 })->with([
     'the last minute in WIT' => ['2026-12-31T23:59:59+09:00', ['2026-12-31', '2026-12-31', '2026-12-31']],
     'midnight in WIT' => ['2027-01-01T00:00:00+09:00', ['2026-12-31', '2026-12-31', '2027-01-01']],
@@ -160,9 +179,25 @@ test('a manager sees only the own locations, with the number of reformers and ma
 
     $this->actingAs(User::factory()->withRoles(Role::Manager, $kemang->id)->withTwoFactor()->createOne());
     $this->get('/locations')->assertInertia(fn (Page $page) => $page
-        ->has('places', 1)
-        ->where('places.0.details.name', 'Kemang')
-        ->where('places.0.rooms', [
+        ->has('locations', 1)
+        ->where('locations.0.details.name', 'Kemang')
+        ->where('locations.0.rooms', [
             ['id' => $room->id, 'name' => 'Ruang Reformer', 'reformers' => 2, 'mats' => 1],
         ]));
 });
+
+test('a local day counts days over the end of a month and a year', function () {
+    $location = LocationFactory::new()->createOne(['time_zone' => TimeZone::Eastern]);
+    $day = resolve(FindLocalDay::class)->get($location->id, CarbonImmutable::parse('2026-12-31T23:59:59+09:00'));
+
+    expect((string) $day)->toBe('2026-12-31')
+        ->and((string) $day->addDays(1))->toBe('2027-01-01')
+        ->and((string) $day->addDays(59))->toBe('2027-02-28')
+        ->and($day->isBefore($day->addDays(1)))->toBeTrue()
+        ->and($day->isBefore($day))->toBeFalse()
+        ->and($day->addDays(1)->isBefore($day))->toBeFalse();
+});
+
+test('a day that does not exist is not a local day', function (string $day) {
+    expect(fn () => LocalDay::fromString($day))->toThrow(InvalidArgumentException::class);
+})->with(['2027-02-30', '2027-13-01', 'tomorrow']);

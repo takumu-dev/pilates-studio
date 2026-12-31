@@ -6,10 +6,7 @@ namespace App\Modules\Places\Data;
 
 use App\Support\LocalDay;
 
-/**
- * A location with its rooms.
- */
-final readonly class Place
+final readonly class LocationWithRooms
 {
     /**
      * @param  LocalDay  $today  the day that it is now at the location

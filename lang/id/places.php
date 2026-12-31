@@ -60,6 +60,7 @@ return [
     'room_changed' => 'Denah disimpan.',
     'refusals' => [
         'code_taken' => 'Kode invoice :code sudah pernah dipakai lokasi lain.',
+        'location_changed' => 'Orang lain baru saja mengubah lokasi ini. Buka lagi lokasinya, lalu ulangi perubahan Anda.',
         'has_sessions' => 'Lokasi ini punya sesi yang belum selesai. Zona waktu baru akan mengubah jam sesi itu.',
         'not_own_location' => 'Anda hanya bisa mengubah ruang di lokasi Anda.',
         'room_changed' => 'Orang lain baru saja mengubah ruang ini. Buka lagi ruangnya, lalu ulangi perubahan Anda.',

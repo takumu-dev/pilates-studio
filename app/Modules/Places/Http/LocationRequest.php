@@ -31,6 +31,7 @@ final class LocationRequest extends FormRequest
             'time_zone' => ['required', Rule::enum(TimeZone::class)],
             'tax_name' => ['required', 'string', 'max:20'],
             'tax_rate_percent' => ['required', 'integer', 'between:0,100'],
+            'version' => [Rule::requiredIf($this->route('location') !== null), 'nullable', 'integer'],
             'invoice_code' => [
                 'required', 'string', 'alpha_num:ascii', 'between:2,5',
                 Rule::unique(Location::class)->ignore($this->route('location')),
@@ -47,6 +48,7 @@ final class LocationRequest extends FormRequest
             $this->string('tax_name')->value(),
             $this->integer('tax_rate_percent'),
             $this->string('invoice_code')->value(),
+            $this->integer('version', 1),
         );
     }
 }

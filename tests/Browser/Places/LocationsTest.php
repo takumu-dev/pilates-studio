@@ -105,3 +105,40 @@ test('the page keeps the room map when a spot has a booking', function () {
         // The other changes stay in the page.
         ->assertPresent('[aria-label="R2, Reformer, baris 1, posisi 2"]');
 });
+
+test('an owner changes the tax rate and sees the old and the new rate in the history', function () {
+    $location = LocationFactory::new()->createOne(['name' => 'Kemang', 'tax_name' => 'PBJT', 'tax_rate_percent' => 10]);
+    $this->actingAs(User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne());
+
+    visit("/locations/{$location->id}")->resize(360, 740)
+        ->fill('tax_rate_percent', '11')
+        ->press('Simpan lokasi')
+        ->assertPathIs('/locations')
+        ->assertSee('PBJT 11%');
+
+    visit('/history')->resize(360, 740)
+        ->assertSee('Kemang')
+        ->assertSee('Tarif pajak: 10%')
+        ->assertSee('Tarif pajak: 11%')
+        ->assertDontSee('Nama pajak')
+        ->assertScript(NO_SIDE_SCROLL)
+        ->assertNoAccessibilityIssues();
+});
+
+test('a smaller room map closes the position outside it, and a larger one shows its spot again', function () {
+    $kemang = LocationFactory::new()->createOne()->id;
+    $room = RoomFactory::new()->createOne(['location_id' => $kemang, 'rows' => 2, 'columns' => 1]);
+    SpotFactory::new()->createOne(['room_id' => $room->id, 'label' => 'R1', 'row' => 2, 'column' => 1]);
+    $this->actingAs(User::factory()->withRoles(Role::Manager, $kemang)->withTwoFactor()->createOne());
+
+    visit("/locations/rooms/{$room->id}")->resize(1280, 800)
+        ->click('[aria-label^="R1,"]')
+        ->assertSee('Baris 2, posisi 1')
+        ->click('[aria-label="Kurangi Baris"]')
+        ->assertDontSee('Baris 2, posisi 1')
+        ->click('[aria-label="Tambah Baris"]')
+        ->assertPresent('[aria-label^="R1,"]')
+        ->press('Simpan denah')
+        ->assertPathIs('/locations')
+        ->assertSee('1 reformer');
+});

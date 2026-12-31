@@ -16,9 +16,9 @@ use Illuminate\Validation\Validator;
 final class RoomRequest extends FormRequest
 {
     /** On a phone, more columns are too small for a finger. */
-    private const int MAX_COLUMNS = 8;
+    public const int MAX_COLUMNS = 8;
 
-    private const int MAX_ROWS = 12;
+    public const int MAX_ROWS = 12;
 
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -30,7 +30,7 @@ final class RoomRequest extends FormRequest
             'rows' => ['required', 'integer', 'between:1,'.self::MAX_ROWS],
             'columns' => ['required', 'integer', 'between:1,'.self::MAX_COLUMNS],
             'version' => [Rule::requiredIf($this->route('room') !== null), 'nullable', 'integer'],
-            'spots' => ['present', 'list'],
+            'spots' => ['present', 'list', 'max:'.(self::MAX_ROWS * self::MAX_COLUMNS)],
             'spots.*.kind' => ['required', Rule::enum(SpotKind::class)],
             'spots.*.label' => ['required', 'string', 'alpha_num', 'max:4', 'distinct:ignore_case'],
             'spots.*.row' => ['required', 'integer', 'min:1', 'lte:rows'],

@@ -27,10 +27,9 @@ const props = defineProps<{
     location: { id: number; name: string };
     /** Null for a new room. */
     room: Room | null;
+    maxRows: number;
+    maxColumns: number;
 }>();
-
-const MAX_ROWS = 12;
-const MAX_COLUMNS = 8;
 
 const form = useForm({
     name: props.room?.name ?? '',
@@ -58,7 +57,15 @@ const counts = computed(() => {
     return spotCounts(spots.value.length - mats, mats);
 });
 
-const position = ref<{ row: number; column: number }>();
+const lastPosition = ref<{ row: number; column: number }>();
+/** The chosen position. A smaller map can hide it. */
+const position = computed(() =>
+    lastPosition.value &&
+    lastPosition.value.row <= form.rows &&
+    lastPosition.value.column <= form.columns
+        ? lastPosition.value
+        : undefined,
+);
 const chosen = computed(
     () => position.value && spotAt(position.value.row, position.value.column),
 );
@@ -116,7 +123,7 @@ function freeLabel(kind: SpotKind): string {
 }
 
 function choose(row: number, column: number, { currentTarget }: Event) {
-    position.value = { row, column };
+    lastPosition.value = { row, column };
 
     if (!chosen.value) {
         put(lastKind.value);
@@ -216,7 +223,7 @@ function save() {
                     :less="t('places.less', { name: t('places.rows') })"
                     :more="t('places.more', { name: t('places.rows') })"
                     :min="1"
-                    :max="MAX_ROWS"
+                    :max="maxRows"
                 />
                 <NumberStepper
                     v-model="form.columns"
@@ -224,7 +231,7 @@ function save() {
                     :less="t('places.less', { name: t('places.columns') })"
                     :more="t('places.more', { name: t('places.columns') })"
                     :min="1"
-                    :max="MAX_COLUMNS"
+                    :max="maxColumns"
                 />
             </div>
             <section

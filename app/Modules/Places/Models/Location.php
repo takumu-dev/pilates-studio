@@ -24,9 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $tax_name
  * @property int $tax_rate_percent
  * @property string $invoice_code
+ * @property int $version
  * @property-read Collection<int, Room> $rooms
  */
-#[Fillable(['name', 'address', 'time_zone', 'tax_name', 'tax_rate_percent', 'invoice_code'])]
+#[Fillable(['name', 'address', 'time_zone', 'tax_name', 'tax_rate_percent', 'invoice_code', 'version'])]
 final class Location extends Model
 {
     /** @use HasFactory<LocationFactory> */
@@ -66,6 +67,7 @@ final class Location extends Model
             $this->tax_name,
             $this->tax_rate_percent,
             $this->invoice_code,
+            $this->version,
         );
     }
 

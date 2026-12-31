@@ -33,6 +33,11 @@ final readonly class ChangeLocation
         try {
             DB::transaction(function () use ($userId, $locationId, $details): void {
                 $location = Location::query()->lockForUpdate()->findOrFail($locationId);
+
+                if ($location->version !== $details->version) {
+                    throw new Refusal(ChangeLocationRefusal::LocationChanged);
+                }
+
                 $old = $location->toDetails()->toArray();
                 $new = array_filter(
                     $details->toArray(),
@@ -50,7 +55,7 @@ final readonly class ChangeLocation
                     throw new Refusal(ChangeLocationRefusal::HasSessions);
                 }
 
-                $location->fillDetails($details)->save();
+                $location->fillDetails($details)->fill(['version' => $details->version + 1])->save();
                 $this->recordChange->handle(
                     ChangeKind::Location,
                     $userId,

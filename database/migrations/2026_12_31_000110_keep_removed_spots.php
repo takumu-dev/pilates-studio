@@ -11,11 +11,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('rooms', function (Blueprint $table) {
-            // Each saved change adds one. A page with an old number shows an old room map.
-            $table->unsignedInteger('version')->default(1);
-        });
-
         Schema::table('spots', function (Blueprint $table) {
             // An old booking needs its spot, so a removed spot stays in the table.
             $table->timestamp('removed_at')->nullable();
@@ -46,10 +41,6 @@ return new class extends Migration
             $table->unique(['room_id', 'row', 'column']);
             $table->unique(['room_id', 'label']);
             $table->dropColumn('removed_at');
-        });
-
-        Schema::table('rooms', function (Blueprint $table) {
-            $table->dropColumn('version');
         });
     }
 };

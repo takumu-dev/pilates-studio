@@ -76,7 +76,6 @@ test('10 bookings at the same time with one credit give 1 booking, and the balan
 
 test('a member books a spot while a manager removes it: only one of them succeeds', function () {
     $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
-    $removed = 0;
 
     foreach (range(1, 10) as $number) {
         $room = RoomFactory::new()->create();
@@ -92,10 +91,8 @@ test('a member books a spot while a manager removes it: only one of them succeed
             ]),
         ]);
 
-        $isRemoved = array_key_exists('Denah disimpan.', $messages);
-        $removed += $isRemoved ? 1 : 0;
-        expect(array_key_exists('Booking berhasil. Tempat Anda: R1.', $messages))->toBe(! $isRemoved);
+        expect(array_keys($messages))->toEqualCanonicalizing(array_key_exists('Denah disimpan.', $messages)
+            ? ['Denah disimpan.', 'Tempat ini tidak ada di ruangan sesi ini.']
+            : ['Booking berhasil. Tempat Anda: R1.', 'R1 punya booking di sesi yang belum selesai, jadi tidak bisa dihapus atau diganti.']);
     }
-
-    expect($removed)->toBeBetween(0, 10);
 });

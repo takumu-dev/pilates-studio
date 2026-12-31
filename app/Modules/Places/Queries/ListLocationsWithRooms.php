@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Modules\Places\Queries;
 
-use App\Modules\Places\Data\Place;
+use App\Modules\Places\Data\LocationWithRooms;
 use App\Modules\Places\Data\RoomSummary;
 use App\Modules\Places\Data\SpotKind;
 use App\Modules\Places\Models\Location;
 use App\Modules\Places\Models\Room;
 use Carbon\CarbonImmutable;
 
-final readonly class ListPlaces
+final readonly class ListLocationsWithRooms
 {
     /**
-     * @return list<Place>
+     * @return list<LocationWithRooms>
      */
     public function get(): array
     {
         return array_values(Location::query()->with('rooms.spots')->orderBy('id')->get()
-            ->map(fn (Location $location): Place => new Place(
+            ->map(fn (Location $location): LocationWithRooms => new LocationWithRooms(
                 $location->id,
                 $location->toDetails(),
                 $location->localDay(CarbonImmutable::now()),

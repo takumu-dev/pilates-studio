@@ -34,6 +34,7 @@ const form = useForm({
     tax_name: props.details?.taxName ?? '',
     tax_rate_percent: String(props.details?.taxRatePercent ?? ''),
     invoice_code: props.details?.invoiceCode ?? '',
+    version: props.details?.version ?? null,
 });
 const timeZones = (
     Object.entries(timeZoneNames) as [TimeZone, () => string][]
@@ -45,9 +46,14 @@ const exampleTax = computed(() => {
 
     return (EXAMPLE_PRICE * rate) / (100 + rate);
 });
+const year = computed(() =>
+    new Intl.DateTimeFormat('en', {
+        year: 'numeric',
+        timeZone: form.time_zone,
+    }).format(new Date()),
+);
 const invoiceNumber = computed(
-    () =>
-        `${form.invoice_code.toUpperCase() || 'KMG'}-${new Date().getFullYear()}-0001`,
+    () => `${form.invoice_code.toUpperCase() || 'KMG'}-${year.value}-0001`,
 );
 
 /** For example "Rp 1.600.000". */

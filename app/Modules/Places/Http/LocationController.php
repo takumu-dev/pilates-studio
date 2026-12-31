@@ -9,9 +9,9 @@ use App\Models\User;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\Places\Actions\ChangeLocation;
 use App\Modules\Places\Actions\MakeLocation;
-use App\Modules\Places\Data\Place;
+use App\Modules\Places\Data\LocationWithRooms;
 use App\Modules\Places\Queries\FindLocation;
-use App\Modules\Places\Queries\ListPlaces;
+use App\Modules\Places\Queries\ListLocationsWithRooms;
 use App\Support\Refusal;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -21,14 +21,14 @@ use Inertia\Response;
 
 final class LocationController extends Controller
 {
-    public function index(#[CurrentUser] User $user, FindAccess $findAccess, ListPlaces $listPlaces): Response
+    public function index(#[CurrentUser] User $user, FindAccess $findAccess, ListLocationsWithRooms $listLocations): Response
     {
         $access = $findAccess->get($user->id);
 
         return Inertia::render('places/Locations', [
-            'places' => array_values(array_filter(
-                $listPlaces->get(),
-                fn (Place $place): bool => $access->worksAt($place->id),
+            'locations' => array_values(array_filter(
+                $listLocations->get(),
+                fn (LocationWithRooms $location): bool => $access->worksAt($location->id),
             )),
         ]);
     }

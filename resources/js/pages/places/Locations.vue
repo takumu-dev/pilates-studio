@@ -8,12 +8,12 @@ import { localDay } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import { useAccess } from '@/modules/people/useAccess';
 import { spotCounts, timeZoneNames } from '@/modules/places/names';
-import type { Place } from '@/modules/places/types';
+import type { LocationWithRooms } from '@/modules/places/types';
 import { create, edit } from '@/routes/locations';
 import { create as createRoom, edit as editRoom } from '@/routes/rooms';
 
 defineProps<{
-    places: Place[];
+    locations: LocationWithRooms[];
 }>();
 
 const { can } = useAccess();
@@ -22,7 +22,10 @@ const title = computed(() =>
     canChangeLocations.value ? t('places.title') : t('places.rooms'),
 );
 
-function facts({ details, today }: Place): [name: string, value: string][] {
+function facts({
+    details,
+    today,
+}: LocationWithRooms): [name: string, value: string][] {
     return [
         [t('places.time_zone'), timeZoneNames[details.timeZone]()],
         [t('places.today'), localDay(today, 'UTC')],
@@ -45,24 +48,24 @@ function facts({ details, today }: Place): [name: string, value: string][] {
             </Button>
         </header>
 
-        <p v-if="places.length === 0">{{ t('places.empty') }}</p>
+        <p v-if="locations.length === 0">{{ t('places.empty') }}</p>
         <div class="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
             <section
-                v-for="place in places"
-                :key="place.id"
-                :aria-labelledby="`location-${place.id}`"
+                v-for="location in locations"
+                :key="location.id"
+                :aria-labelledby="`location-${location.id}`"
                 class="grid min-w-0 gap-4 rounded-xl border bg-card p-4 lg:p-5"
             >
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 wrap-anywhere">
                         <h2
-                            :id="`location-${place.id}`"
+                            :id="`location-${location.id}`"
                             class="text-lg font-bold"
                         >
-                            {{ place.details.name }}
+                            {{ location.details.name }}
                         </h2>
                         <p class="text-md text-muted-foreground">
-                            {{ place.details.address }}
+                            {{ location.details.address }}
                         </p>
                     </div>
                     <Button
@@ -72,10 +75,10 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                         as-child
                     >
                         <Link
-                            :href="edit(place.id)"
+                            :href="edit(location.id)"
                             :aria-label="
                                 t('places.change_name', {
-                                    name: place.details.name,
+                                    name: location.details.name,
                                 })
                             "
                             >{{ t('places.change') }}</Link
@@ -84,7 +87,7 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                 </div>
                 <dl class="divide-y border-y text-md">
                     <div
-                        v-for="[name, value] in facts(place)"
+                        v-for="[name, value] in facts(location)"
                         :key="name"
                         class="flex justify-between gap-3 py-3"
                     >
@@ -106,10 +109,10 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                             as-child
                         >
                             <Link
-                                :href="createRoom(place.id)"
+                                :href="createRoom(location.id)"
                                 :aria-label="
                                     t('places.add_room_at', {
-                                        location: place.details.name,
+                                        location: location.details.name,
                                     })
                                 "
                             >
@@ -120,13 +123,13 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                         </Button>
                     </div>
                     <p
-                        v-if="place.rooms.length === 0"
+                        v-if="location.rooms.length === 0"
                         class="text-md text-muted-foreground"
                     >
                         {{ t('places.no_rooms') }}
                     </p>
                     <ul v-else class="divide-y">
-                        <li v-for="room in place.rooms" :key="room.id">
+                        <li v-for="room in location.rooms" :key="room.id">
                             <Link
                                 :href="editRoom(room.id)"
                                 class="flex min-h-14 items-center gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring"

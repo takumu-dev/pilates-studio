@@ -45,7 +45,7 @@ test('a manager makes a room, and a member sees its room map in the booking flow
         ...roomForm([spot('R1', 1, 1), spot('M1', 3, 2, 'mat')]),
         'name' => 'Ruang Baru', 'rows' => 3,
     ])->assertRedirect('/locations');
-    $roomId = $this->get('/locations')->inertiaProps('places.0.rooms.1.id');
+    $roomId = $this->get('/locations')->inertiaProps('locations.0.rooms.1.id');
     $session = SessionFactory::new()->createOne(['room_id' => $roomId]);
 
     $this->actingAs(memberWithCredits(1))->get(route('bookings.create', $session->id))
@@ -185,6 +185,6 @@ test('a manager cannot see or change the rooms of a different location', functio
 
     $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
     $this->actingAs($owner)->get('/locations')->assertInertia(fn (Page $page) => $page
-        ->has('places.1.rooms', 1)
-        ->where('places.1.rooms.0.name', 'Ruang Dago'));
+        ->has('locations.1.rooms', 1)
+        ->where('locations.1.rooms.0.name', 'Ruang Dago'));
 });

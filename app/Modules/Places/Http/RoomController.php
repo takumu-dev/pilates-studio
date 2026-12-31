@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\Places\Actions\ChangeRoom;
 use App\Modules\Places\Actions\MakeRoom;
+use App\Modules\Places\Data\RoomData;
 use App\Modules\Places\Queries\FindLocation;
 use App\Modules\Places\Queries\FindRoom;
 use App\Support\Refusal;
@@ -26,10 +27,7 @@ final class RoomController extends Controller
     {
         $this->checkLocation($user, $location);
 
-        return Inertia::render('places/RoomMap', [
-            'location' => ['id' => $location, 'name' => $findLocation->get($location)->name],
-            'room' => null,
-        ]);
+        return $this->roomMap(['id' => $location, 'name' => $findLocation->get($location)->name], null);
     }
 
     /**
@@ -47,7 +45,7 @@ final class RoomController extends Controller
         $data = $findRoom->get($room);
         $this->checkLocation($user, $data->location->id);
 
-        return Inertia::render('places/RoomMap', ['location' => $data->location, 'room' => $data]);
+        return $this->roomMap(['id' => $data->location->id, 'name' => $data->location->name], $data);
     }
 
     /**
@@ -58,6 +56,19 @@ final class RoomController extends Controller
         $changeRoom->handle($user->id, $room, $request->integer('version'), $request->details());
 
         return $this->toLocations(Lang::string('places.room_changed'));
+    }
+
+    /**
+     * @param  array{id: int, name: string}  $location
+     */
+    private function roomMap(array $location, ?RoomData $room): Response
+    {
+        return Inertia::render('places/RoomMap', [
+            'location' => $location,
+            'room' => $room,
+            'maxRows' => RoomRequest::MAX_ROWS,
+            'maxColumns' => RoomRequest::MAX_COLUMNS,
+        ]);
     }
 
     /**

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Places\Models\Location;
+use App\Modules\Places\Models\Spot;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
 use Illuminate\Database\QueryException;
@@ -20,6 +21,21 @@ test('the database refuses two spots with the same name or the same place in a r
     'the same name' => [['label' => 'R1', 'row' => 1, 'column' => 2]],
     'the same place' => [['label' => 'R2', 'row' => 1, 'column' => 1]],
 ]);
+
+test('the database refuses a spot of an unknown kind', function () {
+    $spot = SpotFactory::new()->createOne();
+
+    expect(fn () => DB::transaction(fn () => Spot::query()->toBase()->where('id', $spot->id)->update(['kind' => 'chair'])))
+        ->toThrow(QueryException::class, 'spots_kind_is_known');
+});
+
+test('the database keeps an invoice code with its first location', function () {
+    $first = LocationFactory::new()->createOne(['invoice_code' => 'KMG']);
+    Location::query()->toBase()->where('id', $first->id)->update(['invoice_code' => 'NEW']);
+
+    expect(fn () => DB::transaction(fn () => LocationFactory::new()->createOne(['invoice_code' => 'KMG'])))
+        ->toThrow(UniqueConstraintViolationException::class, 'used_invoice_codes');
+});
 
 test('the database refuses a location with wrong data', function (string $rule, array $wrong) {
     LocationFactory::new()->createOne(['invoice_code' => 'KMG']);

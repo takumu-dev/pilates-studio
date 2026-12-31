@@ -60,6 +60,7 @@ return [
     'room_changed' => 'The room map is saved.',
     'refusals' => [
         'code_taken' => 'A different location uses or used the invoice code :code.',
+        'location_changed' => 'A different person just changed this location. Open the location again, and then repeat your change.',
         'has_sessions' => 'This location has sessions that did not end yet. A new time zone would change their times.',
         'not_own_location' => 'You can change only the rooms of your locations.',
         'room_changed' => 'A different person just changed this room. Open the room again, and then repeat your change.',

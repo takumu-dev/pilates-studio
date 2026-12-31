@@ -13,6 +13,7 @@ export type LocationDetails = {
     taxName: string;
     taxRatePercent: number;
     invoiceCode: string;
+    version: number;
 };
 
 export type RoomSummary = {
@@ -22,8 +23,7 @@ export type RoomSummary = {
     mats: number;
 };
 
-/** A location with its rooms. */
-export type Place = {
+export type LocationWithRooms = {
     id: number;
     details: LocationDetails;
     /** The day that it is now at the location, for example "2027-03-01". */
