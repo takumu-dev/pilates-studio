@@ -32,10 +32,10 @@ final class SalesSeeder extends Seeder
 
         [$kemang, $dago] = array_column(resolve(ListLocations::class)->get(), 'id');
         $owner = $this->personId('larasati');
-        $openingPrice = Rupiah::fromInt(950_000);
+        $opening = new ProductDetails('Paket Pembukaan', CreditKind::Group, 5, 30, Rupiah::fromInt(950_000), [$kemang]);
 
         foreach ([
-            new ProductDetails('Paket Pembukaan', CreditKind::Group, 5, 30, $openingPrice, [$kemang]),
+            $opening,
             new ProductDetails('1 Kelas', CreditKind::Group, 1, 30, Rupiah::fromInt(250_000), [$kemang, $dago]),
             new ProductDetails('10 Kelas', CreditKind::Group, 10, 60, Rupiah::fromInt(2_250_000), [$kemang]),
             new ProductDetails('1 Sesi Privat', CreditKind::Private, 1, 30, Rupiah::fromInt(750_000), [$kemang, $dago]),
@@ -44,18 +44,18 @@ final class SalesSeeder extends Seeder
             $saveProduct->handle($owner, null, $product);
         }
 
-        $opening = array_find(
+        $openingId = array_find(
             resolve(ListProducts::class)->get(),
-            fn (ProductData $product): bool => $product->details->name === 'Paket Pembukaan',
+            fn (ProductData $product): bool => $product->details->name === $opening->name,
         )->id ?? 0;
 
         $members = User::factory()->count(5)->create()->map(fn (User $member): int => $member->id);
 
         foreach ([$this->personId('test'), ...$members] as $memberId) {
-            $sellProduct->handle($this->personId('rani'), $memberId, $opening, $kemang, $openingPrice, Str::uuid()->toString());
+            $sellProduct->handle($this->personId('rani'), $memberId, $openingId, $kemang, $opening->fingerprint(), Str::uuid()->toString());
         }
 
-        $setProductSale->handle($owner, $opening, isOnSale: false);
+        $setProductSale->handle($owner, $openingId, isOnSale: false);
 
         // These members have no package yet.
         User::factory()->unverified()->createOne([
