@@ -12,4 +12,6 @@ enum ChangeKind: string
 {
     /** The values are {"roles": ["front_desk"], "locationIds": [2]}. */
     case Roles = 'roles';
+    /** The values are {"locationId": 2, "taxName": "PBJT"}, with only the fields that changed. */
+    case Location = 'location';
 }

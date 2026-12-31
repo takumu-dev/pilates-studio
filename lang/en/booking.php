@@ -5,12 +5,8 @@ declare(strict_types=1);
 return [
     'booked' => 'You booked spot :spot.',
     'choose_spot' => 'Choose a spot',
-    'room_map' => 'Room map',
-    'front_of_room' => 'Front of the room',
     'free_count' => ':count free',
     'spot_description' => ':label, :kind, row :row, position :column, :state',
-    'reformer' => 'Reformer',
-    'mat' => 'Mat',
     'free' => 'free',
     'taken' => 'taken',
     'yours' => 'You',

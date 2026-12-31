@@ -24,7 +24,8 @@ export function useModuleMenu(): ComputedRef<MenuItem[][]> {
                 .filter(
                     (item) =>
                         (item.group ?? 'work') === group &&
-                        (!item.permission || can(item.permission)),
+                        (!item.permission || can(item.permission)) &&
+                        !(item.unless && can(item.unless)),
                 )
                 .map((item) => ({ ...item, title: t(item.title) })),
         ),

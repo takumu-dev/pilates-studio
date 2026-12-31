@@ -4,13 +4,43 @@ export type Location = {
     timeZone: string;
 };
 
-export type Spot = {
+export type TimeZone = 'Asia/Jakarta' | 'Asia/Makassar' | 'Asia/Jayapura';
+
+export type LocationDetails = {
+    name: string;
+    address: string;
+    timeZone: TimeZone;
+    taxName: string;
+    taxRatePercent: number;
+    invoiceCode: string;
+    version: number;
+};
+
+export type RoomSummary = {
     id: number;
-    kind: 'reformer' | 'mat';
+    name: string;
+    reformers: number;
+    mats: number;
+};
+
+export type LocationWithRooms = {
+    id: number;
+    details: LocationDetails;
+    /** The day that it is now at the location, for example "2027-03-01". */
+    today: string;
+    rooms: RoomSummary[];
+};
+
+export type SpotKind = 'reformer' | 'mat';
+
+export type SpotDetails = {
+    kind: SpotKind;
     label: string;
     row: number;
     column: number;
 };
+
+export type Spot = SpotDetails & { id: number };
 
 export type Room = {
     id: number;
@@ -18,5 +48,6 @@ export type Room = {
     location: Location;
     rows: number;
     columns: number;
+    version: number;
     spots: Spot[];
 };

@@ -5,12 +5,8 @@ declare(strict_types=1);
 return [
     'booked' => 'Booking berhasil. Tempat Anda: :spot.',
     'choose_spot' => 'Pilih tempat',
-    'room_map' => 'Denah ruangan',
-    'front_of_room' => 'Depan ruangan',
     'free_count' => ':count kosong',
     'spot_description' => ':label, :kind, baris :row, posisi :column, :state',
-    'reformer' => 'Reformer',
-    'mat' => 'Matras',
     'free' => 'kosong',
     'taken' => 'terisi',
     'yours' => 'Anda',

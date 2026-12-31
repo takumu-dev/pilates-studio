@@ -16,6 +16,8 @@ export type MenuItem = NavItem & {
     group?: MenuGroup;
     /** Only a user with this permission sees the item. */
     permission?: Permission;
+    /** A user with this permission does not see the item. */
+    unless?: Permission;
 };
 
 export type NavItem = {

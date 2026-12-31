@@ -66,6 +66,7 @@ return [
         'after' => 'After',
         'application' => 'Application',
         'roles' => 'Role',
+        'location' => 'Location',
         'no_role' => 'No role',
         'older' => 'Older changes',
     ],
