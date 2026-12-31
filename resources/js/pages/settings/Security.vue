@@ -3,17 +3,15 @@ import { Form, Head } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import FormField from '@/components/FormField.vue';
 import Heading from '@/components/Heading.vue';
-import type { Props as ManageTwoFactorProps } from '@/components/ManageTwoFactor.vue';
 import ManageTwoFactor from '@/components/ManageTwoFactor.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/texts';
 
-type Props = {
+defineProps<{
     passwordRules: string;
-} & ManageTwoFactorProps;
-
-defineProps<Props>();
+    twoFactorEnabled: boolean;
+}>();
 </script>
 
 <template>
@@ -87,9 +85,5 @@ defineProps<Props>();
         </Form>
     </section>
 
-    <ManageTwoFactor
-        :can-manage-two-factor="canManageTwoFactor"
-        :requires-confirmation="requiresConfirmation"
-        :two-factor-enabled="twoFactorEnabled"
-    />
+    <ManageTwoFactor :is-enabled="twoFactorEnabled" />
 </template>

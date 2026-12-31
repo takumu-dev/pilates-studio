@@ -32,6 +32,8 @@ resources/js/actions
 resources/js/routes
 resources/js/wayfinder
 
+# The development tools record the data of each page here.
+storage/inertia-devtools/**
 database/*.sqlite*
 **/.DS_Store
 **/.env

@@ -167,5 +167,10 @@ return [
         'password' => 'kata sandi',
         'current_password' => 'kata sandi sekarang',
         'language' => 'bahasa',
+        'phone' => 'nomor telepon',
+        'roles' => 'peran',
+        'roles.*' => 'peran',
+        'locations' => 'lokasi',
+        'locations.*' => 'lokasi',
     ],
 ];

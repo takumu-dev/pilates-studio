@@ -63,7 +63,7 @@ docker run --rm <image> php artisan key:generate --show
 | `LOG_STACK` | `single` | The log channels that `LOG_CHANNEL=stack` uses. |
 | `DB_CONNECTION` | `pgsql` | The kind of database. The application works only with PostgreSQL. |
 | `CACHE_STORE` | `database` | Where the cache is. There is no Redis. |
-| `SESSION_DRIVER` | `database` | Where the sign-in state is. |
+| `SESSION_DRIVER` | `database` | Where the sign-in state is. With a different value, the setup of the two-factor sign-in does not end the sign-ins on other devices. |
 | `QUEUE_CONNECTION` | `database` | Where the queue is. |
 | `FILESYSTEM_DISK` | `local` | Where files are. The application stores no files at this time. |
 

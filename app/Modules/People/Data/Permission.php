@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\People\Data;
+
+/**
+ * What a user can do. To manage the managers is also to manage the owners and all locations of a
+ * person. Each new page or action adds its case here, and a row in PermissionsTest.
+ *
+ * A route asks with ->can(Permission::SeeHistory). An action that belongs to one location asks
+ * FindAccess with this location.
+ */
+enum Permission: string
+{
+    case ManageTeam = 'manage_team';
+    case ManageManagers = 'manage_managers';
+    case SeeHistory = 'see_history';
+    case BookForSelf = 'book_for_self';
+
+    /**
+     * @return list<Role>
+     */
+    public function roles(): array
+    {
+        return match ($this) {
+            self::ManageTeam => [Role::Owner, Role::Manager],
+            self::ManageManagers => [Role::Owner],
+            self::SeeHistory => [Role::Owner],
+            self::BookForSelf => [Role::Member],
+        };
+    }
+}

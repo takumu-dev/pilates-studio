@@ -16,6 +16,16 @@ export function localDay(time: string, timeZone: string): string {
     return format(time, timeZone, { dateStyle: 'full' });
 }
 
+/** The day at the location, for example "2 Jan 2027". */
+export function localDate(time: string, timeZone: string): string {
+    return format(time, timeZone, { dateStyle: 'medium' });
+}
+
+/** A day in the last weeks at the location, for example "2 Jan". */
+export function localShortDay(time: string, timeZone: string): string {
+    return format(time, timeZone, { day: 'numeric', month: 'short' });
+}
+
 /** The time at the location, for example "08.00". */
 export function localTime(time: string, timeZone: string): string {
     return format(time, timeZone, {

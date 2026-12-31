@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Modules\People\Data\Permission;
+use App\Modules\People\Data\Role;
+use App\Modules\People\Queries\FindAccess;
+use App\Modules\Places\Data\LocationData;
+use App\Modules\Places\Queries\ListLocations;
 use App\Support\Texts;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,6 +18,11 @@ use Inertia\OnceProp;
 
 final class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly FindAccess $findAccess,
+        private readonly ListLocations $listLocations,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -52,7 +63,32 @@ final class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'auth' => [
                 'user' => $request->user(),
+                ...$this->access($request->user()),
             ],
+        ];
+    }
+
+    /**
+     * What the pages show and hide. The server also refuses what a page hides.
+     *
+     * @return array{roles: list<Role>, permissions: list<Permission>, locations: list<LocationData>}
+     */
+    private function access(?User $user): array
+    {
+        if ($user === null) {
+            return ['roles' => [], 'permissions' => [], 'locations' => []];
+        }
+
+        $access = $this->findAccess->get($user->id);
+
+        return [
+            'roles' => $access->roles,
+            'permissions' => array_values(array_filter(Permission::cases(), $access->may(...))),
+            // The own locations. An owner has all locations, and the page says this.
+            'locations' => $access->locationIds === [] ? [] : array_values(array_filter(
+                $this->listLocations->get(),
+                fn (LocationData $location): bool => in_array($location->id, $access->locationIds, true),
+            )),
         ];
     }
 

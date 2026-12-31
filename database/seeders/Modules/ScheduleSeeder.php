@@ -15,12 +15,12 @@ final class ScheduleSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->callOnce(PlacesSeeder::class);
+        $this->callOnce([PlacesSeeder::class, PeopleSeeder::class]);
 
         $location = resolve(ListLocations::class)->get()[0];
         $roomId = resolve(ListRoomIds::class)->get($location->id)[0];
-        $ayu = User::factory()->createOne(['name' => 'Ayu Lestari', 'email' => 'ayu@example.com']);
-        $bagas = User::factory()->createOne(['name' => 'Bagas Pratama', 'email' => 'bagas@example.com']);
+        $ayu = User::query()->where('email', 'ayu@example.com')->sole();
+        $bagas = User::query()->where('email', 'bagas@example.com')->sole();
         $basic = ClassTypeFactory::new()->createOne(['name' => 'Reformer Basic']);
         $flow = ClassTypeFactory::new()->createOne(['name' => 'Reformer Flow']);
 

@@ -1,0 +1,40 @@
+import type { Location } from '@/modules/places/types';
+
+export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
+export type Role = TeamRole | 'member';
+
+/** What a user can do. The server has the same list, and refuses what a page hides. */
+export type Permission =
+    'manage_team' | 'manage_managers' | 'see_history' | 'book_for_self';
+
+export type Access = {
+    roles: Role[];
+    permissions: Permission[];
+    /** The own locations. It is empty for an owner, who has all locations. */
+    locations: Location[];
+};
+
+export type TeamPerson = {
+    id: number;
+    name: string;
+    email: string;
+    roles: TeamRole[];
+    locationIds: number[];
+    hasTwoFactor: boolean;
+    needsTwoFactor: boolean;
+    invitedAt: string | null;
+    canChange: boolean;
+    canChangeRoles: boolean;
+};
+
+export type RolesValue = { roles: TeamRole[]; locationIds: number[] };
+
+export type Change = {
+    id: number;
+    kind: 'roles';
+    changedAt: string;
+    changedBy: string | null;
+    person: string | null;
+    oldValue: RolesValue;
+    newValue: RolesValue;
+};

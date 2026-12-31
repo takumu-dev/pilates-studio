@@ -83,6 +83,20 @@ const user = computed(() => page.props.auth.user);
                     autocomplete="username"
                 />
             </FormField>
+            <FormField
+                id="phone"
+                v-slot="field"
+                :label="t('people.add.phone')"
+                :error="errors.phone"
+            >
+                <Input
+                    v-bind="field"
+                    type="tel"
+                    name="phone"
+                    :default-value="user.phone ?? ''"
+                    autocomplete="tel"
+                />
+            </FormField>
             <Button
                 class="justify-self-start"
                 :disabled="processing"

@@ -69,4 +69,21 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | History
+    |--------------------------------------------------------------------------
+    |
+    | The browser keeps the data of each page for its back button. The data is
+    | encrypted, and a user who signs out deletes the key. Then the next user
+    | of the same computer cannot go back to it. This needs HTTPS.
+    |
+    */
+
+    'history' => [
+
+        'encrypt' => true,
+
+    ],
+
 ];

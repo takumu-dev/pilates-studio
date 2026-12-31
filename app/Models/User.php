@@ -8,6 +8,7 @@ use App\Modules\Messages\Actions\SendMessage;
 use App\Modules\Messages\Data\LinkMessage;
 use App\Modules\Messages\Data\MessageKind;
 use App\Support\Language;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,9 @@ use SensitiveParameter;
  * @property string $email
  * @property Language $language
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $phone
+ * @property string|null $password null until an invited person sets the first one
+ * @property CarbonImmutable|null $invited_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -34,7 +37,7 @@ use SensitiveParameter;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'language', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'language', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements MustVerifyEmail
 {
@@ -53,6 +56,19 @@ final class User extends Authenticatable implements MustVerifyEmail
             $this->email,
             config()->integer('auth.passwords.users.expire'),
         ));
+    }
+
+    /**
+     * Confirms only the address that the link was for. The user can change it at the same time.
+     */
+    #[\Override]
+    public function markEmailAsVerified(): bool
+    {
+        $isConfirmed = self::query()->whereKey($this->id)->where('email', $this->email)
+            ->update(['email_verified_at' => now()]) === 1;
+        $this->refresh();
+
+        return $isConfirmed;
     }
 
     #[\Override]
@@ -77,6 +93,7 @@ final class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'invited_at' => 'datetime',
             'language' => Language::class,
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { t } from '@/lib/texts';
 import { toUrl } from '@/lib/utils';
+import { useAccess } from '@/modules/people/useAccess';
 import { logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -15,6 +16,7 @@ import type { NavItem } from '@/types';
 
 const page = usePage();
 const { isCurrentUrl } = useCurrentUrl();
+const { roleNames, locationNames } = useAccess();
 
 const tabs = computed<NavItem[]>(() => [
     { title: t('settings.profile.title'), href: editProfile() },
@@ -32,6 +34,9 @@ const tabs = computed<NavItem[]>(() => [
             <div class="min-w-0 wrap-anywhere">
                 <PageTitle>{{ page.props.auth.user.name }}</PageTitle>
                 <p class="text-muted-foreground">
+                    <template v-if="roleNames"
+                        >{{ roleNames }}, {{ locationNames }}<br
+                    /></template>
                     {{ page.props.auth.user.email }}
                 </p>
             </div>

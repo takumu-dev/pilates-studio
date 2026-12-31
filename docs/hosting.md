@@ -154,7 +154,15 @@ You need:
 
 7. Open your address in a browser, and make an account. The email with the link must arrive. Then the address, HTTPS, the database and the email service are correct.
 
-8. [Set up the backups](#back-up) before the studio uses the application.
+8. Make this account the first owner, with your address. The account must have a confirmed address.
+
+    ```bash
+    docker compose exec web php artisan studio:make-owner you@example.com
+    ```
+
+    Then open the application again. It shows you how to set up the two-factor sign-in, which each owner and each manager must use. After this, add the other people on the page **Tim** (Team).
+
+9. [Set up the backups](#back-up) before the studio uses the application.
 
 ### Back up
 
@@ -375,6 +383,12 @@ The service must have:
 6. Open your address, and make an account. The email with the link must arrive.
 
     If the link says that it is not valid, `TRUSTED_PROXIES` is wrong.
+
+7. Make this account the first owner. Run this command in the container of `web`, with your address, as the service describes. Then continue as in step 8 of [Install](#install).
+
+    ```bash
+    php artisan studio:make-owner you@example.com
+    ```
 
 ### Back up
 

@@ -36,6 +36,22 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
+test('a user can save and clear the telephone number', function () {
+    $user = User::factory()->create();
+    $save = fn (string $phone) => $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'phone' => $phone]);
+    $phone = fn (): ?string => $this->get(route('profile.edit'))->inertiaProps('auth.user.phone');
+
+    $save('0812 5550 0175')->assertSessionHasNoErrors();
+    expect($phone())->toBe('0812 5550 0175');
+
+    $save('call me')->assertSessionHasErrors('phone');
+    expect($phone())->toBe('0812 5550 0175');
+
+    $save('')->assertSessionHasNoErrors();
+    expect($phone())->toBeNull();
+});
+
 test('email is stored in lowercase so the user can still log in', function () {
     $user = User::factory()->create();
 

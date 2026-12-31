@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\NoAccessController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SetLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,9 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLanguage::class,
             HandleInertiaRequests::class,
+            RequireTwoFactor::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // A new password ends the sign-ins on all other devices.
+        $middleware->authenticateSessions();
         // A user who is signed in and opens the page for the sign-in.
         $middleware->redirectUsersTo(fn (): string => config()->string('fortify.home'));
         // The page for an old form or for too many tries is also in the language of the user.
@@ -33,4 +38,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->render(new NoAccessController()->__invoke(...));
     })->create();

@@ -78,6 +78,11 @@ export default defineConfig(
         },
     },
     {
+        // The server makes the image of the QR code. It has no text from a user.
+        files: ['resources/js/pages/people/TwoFactorSetup.vue'],
+        rules: { 'vue/no-v-html': 'off' },
+    },
+    {
         // Only an interface can extend the types of a package.
         files: ['**/*.d.ts'],
         rules: { '@typescript-eslint/consistent-type-definitions': 'off' },
