@@ -10,6 +10,7 @@ use App\Modules\Booking\Models\Booking;
 use App\Modules\Booking\Queries\ListTakenSpots;
 use App\Modules\Credits\Actions\UseCredit;
 use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Places\Actions\HoldRoomMap;
 use App\Modules\Places\Data\SpotData;
 use App\Modules\Places\Queries\FindRoom;
 use App\Modules\Schedule\Queries\FindSession;
@@ -22,6 +23,7 @@ final readonly class BookSpot
     public function __construct(
         private FindSession $findSession,
         private FindRoom $findRoom,
+        private HoldRoomMap $holdRoomMap,
         private ListTakenSpots $listTakenSpots,
         private UseCredit $useCredit,
     ) {}
@@ -31,12 +33,13 @@ final readonly class BookSpot
      */
     public function handle(int $sessionId, int $spotId, int $memberId): SpotData
     {
-        $spots = $this->findRoom->get($this->findSession->get($sessionId)->roomId)->spots;
-        $spot = array_find($spots, fn (SpotData $spot): bool => $spot->id === $spotId)
-            ?? throw new Refusal(BookSpotRefusal::SpotNotInRoom);
+        $roomId = $this->findSession->get($sessionId)->roomId;
 
         try {
-            DB::transaction(function () use ($sessionId, $spotId, $memberId): void {
+            return DB::transaction(function () use ($sessionId, $roomId, $spotId, $memberId): SpotData {
+                // If not, a manager can remove the spot at the same time.
+                $this->holdRoomMap->handle($roomId);
+                $spot = $this->findSpot($roomId, $spotId);
                 Booking::query()->create([
                     'session_id' => $sessionId,
                     'spot_id' => $spotId,
@@ -44,13 +47,22 @@ final readonly class BookSpot
                     'state' => BookingState::Booked,
                 ]);
                 $this->useCredit->handle($memberId, CreditKind::Group);
+
+                return $spot;
             });
         } catch (UniqueConstraintViolationException) {
             throw in_array($memberId, $this->listTakenSpots->get($sessionId), true)
                 ? new Refusal(BookSpotRefusal::AlreadyBooked)
-                : new Refusal(BookSpotRefusal::SpotTaken, ['spot' => $spot->label]);
+                : new Refusal(BookSpotRefusal::SpotTaken, ['spot' => $this->findSpot($roomId, $spotId)->label]);
         }
+    }
 
-        return $spot;
+    /**
+     * @throws Refusal
+     */
+    private function findSpot(int $roomId, int $spotId): SpotData
+    {
+        return array_find($this->findRoom->get($roomId)->spots, fn (SpotData $spot): bool => $spot->id === $spotId)
+            ?? throw new Refusal(BookSpotRefusal::SpotNotInRoom);
     }
 }

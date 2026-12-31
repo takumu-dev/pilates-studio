@@ -72,8 +72,8 @@ test('each role has its own menu on a computer', function (Role $role, string $m
 
     visit('/schedule')->resize(1280, 800)->assertScript(visibleMenu(), $menu);
 })->with([
-    [Role::Owner, 'Jadwal, Tim, Riwayat'],
-    [Role::Manager, 'Jadwal, Tim'],
+    [Role::Owner, 'Jadwal, Lokasi dan ruang, Tim, Riwayat'],
+    [Role::Manager, 'Jadwal, Ruang, Tim'],
     [Role::FrontDesk, 'Jadwal'],
 ]);
 
@@ -83,7 +83,7 @@ test('on a phone and a tablet, the staff has the daily work and the page with th
     visit('/menu')->resize($width, 740)
         ->assertScript(visibleMenu(), 'Jadwal, Menu')
         ->assertScript("document.documentElement.scrollWidth <= {$width}")
-        ->assertScript('[...document.querySelectorAll("main li a")].map((item) => item.textContent.trim()).join()', 'Tim,Riwayat,Akun saya')
+        ->assertScript('[...document.querySelectorAll("main li a")].map((item) => item.textContent.trim()).join()', 'Lokasi dan ruang,Tim,Riwayat,Akun saya')
         ->assertNoAccessibilityIssues();
 })->with([360, 820]);
 

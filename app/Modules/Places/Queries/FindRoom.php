@@ -21,6 +21,7 @@ final readonly class FindRoom
             $room->location->toData(),
             $room->rows,
             $room->columns,
+            $room->version,
             array_values($room->spots->map(fn (Spot $spot): SpotData => new SpotData(
                 $spot->id,
                 $spot->kind,

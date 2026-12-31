@@ -16,6 +16,8 @@ enum Permission: string
     case ManageTeam = 'manage_team';
     case ManageManagers = 'manage_managers';
     case SeeHistory = 'see_history';
+    case ManageLocations = 'manage_locations';
+    case ManageRooms = 'manage_rooms';
     case BookForSelf = 'book_for_self';
 
     /**
@@ -27,6 +29,8 @@ enum Permission: string
             self::ManageTeam => [Role::Owner, Role::Manager],
             self::ManageManagers => [Role::Owner],
             self::SeeHistory => [Role::Owner],
+            self::ManageLocations => [Role::Owner],
+            self::ManageRooms => [Role::Owner, Role::Manager],
             self::BookForSelf => [Role::Member],
         };
     }

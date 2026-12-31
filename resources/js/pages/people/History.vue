@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { localDate, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import { locationNames, roleNames } from '@/modules/people/roles';
-import type { Change, RolesValue } from '@/modules/people/types';
+import type { Change, LocationValue, RolesValue } from '@/modules/people/types';
+import { timeZoneNames } from '@/modules/places/names';
 import type { Location } from '@/modules/places/types';
 import { history } from '@/routes';
 
@@ -22,13 +23,53 @@ const timeZone = computed(() => props.locations[0]?.timeZone ?? 'UTC');
 /** The name of each kind of change. */
 const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
+    location: () => t('people.history.location'),
 };
 
 /** For example "Manajer, Dago". */
-function describe({ roles, locationIds }: RolesValue): string {
+function describeRoles({ roles, locationIds }: RolesValue): string {
     return roles.length === 0
         ? t('people.history.no_role')
         : `${roleNames(roles)}, ${locationNames(roles, locationIds, props.locations)}`;
+}
+
+/** For example "Nama pajak: PBJT, Tarif pajak: 10%". */
+function describeLocation(value: LocationValue): string {
+    const fields = [
+        [t('places.location_name'), value.name],
+        [t('places.address'), value.address],
+        [
+            t('places.time_zone'),
+            value.timeZone && timeZoneNames[value.timeZone](),
+        ],
+        [t('places.tax_name'), value.taxName],
+        [
+            t('places.tax_rate'),
+            value.taxRatePercent === undefined
+                ? undefined
+                : `${value.taxRatePercent}%`,
+        ],
+        [t('places.invoice_code'), value.invoiceCode],
+    ].filter(([, text]) => text !== undefined);
+
+    // A new location has no old values.
+    return fields.length === 0
+        ? '–'
+        : fields.map(([name, text]) => `${name}: ${text}`).join(', ');
+}
+
+/** The person or the location that the change is about. */
+function subject(change: Change): string | null | undefined {
+    return change.kind === 'location'
+        ? props.locations.find(({ id }) => id === change.newValue.locationId)
+              ?.name
+        : change.person;
+}
+
+function describe(change: Change, time: 'oldValue' | 'newValue'): string {
+    return change.kind === 'location'
+        ? describeLocation(change[time])
+        : describeRoles(change[time]);
 }
 </script>
 
@@ -99,20 +140,20 @@ function describe({ roles, locationIds }: RolesValue): string {
                             kinds[change.kind]()
                         }}</span>
                         <span class="block text-sm text-muted-foreground">{{
-                            change.person
+                            subject(change)
                         }}</span>
                     </span>
                     <span role="cell">
                         <span class="mr-1 text-muted-foreground lg:hidden">{{
                             `${t('people.history.before')}:`
                         }}</span>
-                        {{ describe(change.oldValue) }}
+                        {{ describe(change, 'oldValue') }}
                     </span>
                     <span role="cell">
                         <span class="mr-1 text-muted-foreground lg:hidden">{{
                             `${t('people.history.after')}:`
                         }}</span>
-                        {{ describe(change.newValue) }}
+                        {{ describe(change, 'newValue') }}
                     </span>
                 </div>
             </div>

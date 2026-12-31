@@ -66,6 +66,7 @@ return [
         'after' => 'Sesudah',
         'application' => 'Aplikasi',
         'roles' => 'Peran',
+        'location' => 'Lokasi',
         'no_role' => 'Tidak ada peran',
         'older' => 'Perubahan yang lebih lama',
     ],
