@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Mail, Ticket, TicketPlus, TriangleAlert } from '@lucide/vue';
+import {
+    CalendarPlus,
+    Mail,
+    Ticket,
+    TicketPlus,
+    TriangleAlert,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import PageTitle from '@/components/PageTitle.vue';
 import PersonAvatar from '@/components/PersonAvatar.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { firstName } from '@/lib/firstName';
 import { languages } from '@/lib/languages';
 import { localDate } from '@/lib/localTime';
 import { t } from '@/lib/texts';
+import NextBookings from '@/modules/booking/NextBookings.vue';
+import type { Booking } from '@/modules/booking/types';
 import CreditList from '@/modules/credits/CreditList.vue';
 import type { MemberCredits } from '@/modules/credits/types';
 import type { Member, MemberAccount } from '@/modules/people/types';
@@ -17,6 +26,7 @@ import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
 import InvoiceList from '@/modules/sales/InvoiceList.vue';
 import type { Invoice } from '@/modules/sales/types';
+import { schedule } from '@/routes';
 import { index, invite } from '@/routes/members';
 import { create as sell } from '@/routes/sales';
 
@@ -30,6 +40,8 @@ const props = defineProps<{
     member: Member;
     account: MemberAccount;
     credits: MemberCredits[];
+    /** Only the next ones. */
+    bookings: Booking[];
     /** Only the invoices of the own locations. */
     invoices: Invoice[];
     locations: Location[];
@@ -39,7 +51,7 @@ const { ownLocationIds } = useAccess();
 const home = computed(() =>
     props.locations.find(({ id }) => id === props.member.homeLocationId),
 );
-const firstName = computed(() => props.member.name.split(' ')[0] ?? '');
+const name = computed(() => firstName(props.member.name));
 
 function day(time: string | null): string {
     const location = home.value ?? props.locations[0];
@@ -91,11 +103,20 @@ const data = computed(() => [
                     </p>
                 </div>
             </div>
-            <Button class="max-md:w-full" as-child>
-                <Link :href="sell(member.id)">
-                    <TicketPlus aria-hidden="true" />{{ t('sales.sell') }}
-                </Link>
-            </Button>
+            <div class="grid grid-cols-2 gap-3 max-md:w-full">
+                <Button as-child>
+                    <Link :href="sell(member.id)">
+                        <TicketPlus aria-hidden="true" />{{ t('sales.sell') }}
+                    </Link>
+                </Button>
+                <Button variant="outline" as-child>
+                    <Link :href="schedule({ query: { member: member.id } })">
+                        <CalendarPlus aria-hidden="true" />{{
+                            t('booking.for_member.start')
+                        }}
+                    </Link>
+                </Button>
+            </div>
         </header>
 
         <div v-if="!member.isEmailConfirmed" class="grid max-w-[760px] gap-3">
@@ -104,9 +125,9 @@ const data = computed(() => [
                 <AlertTitle>{{ t('people.members.not_confirmed') }}</AlertTitle>
                 <AlertDescription class="wrap-anywhere">{{
                     account.isInvited
-                        ? t('people.members.invited_text', { name: firstName })
+                        ? t('people.members.invited_text', { name })
                         : t('people.members.not_confirmed_text', {
-                              name: firstName,
+                              name,
                           })
                 }}</AlertDescription>
             </Alert>
@@ -130,24 +151,30 @@ const data = computed(() => [
         <div
             class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
         >
-            <section class="grid gap-3">
-                <h2 class="text-lg font-bold">{{ t('credits.title') }}</h2>
-                <CreditList
-                    v-if="credits.length > 0"
-                    :credits="credits"
-                    :locations="locations"
-                />
-                <div
-                    v-else
-                    class="grid justify-items-center gap-1 rounded-xl border bg-card px-4 py-8 text-center"
-                >
-                    <Ticket class="size-6 text-primary" aria-hidden="true" />
-                    <h3 class="font-semibold">{{ t('credits.none') }}</h3>
-                    <p class="text-md wrap-anywhere text-muted-foreground">
-                        {{ t('credits.none_help', { name: firstName }) }}
-                    </p>
-                </div>
-            </section>
+            <div class="grid gap-6">
+                <section class="grid gap-3">
+                    <h2 class="text-lg font-bold">{{ t('credits.title') }}</h2>
+                    <CreditList
+                        v-if="credits.length > 0"
+                        :credits="credits"
+                        :locations="locations"
+                    />
+                    <div
+                        v-else
+                        class="grid justify-items-center gap-1 rounded-xl border bg-card px-4 py-8 text-center"
+                    >
+                        <Ticket
+                            class="size-6 text-primary"
+                            aria-hidden="true"
+                        />
+                        <h3 class="font-semibold">{{ t('credits.none') }}</h3>
+                        <p class="text-md wrap-anywhere text-muted-foreground">
+                            {{ t('credits.none_help', { name }) }}
+                        </p>
+                    </div>
+                </section>
+                <NextBookings :bookings="bookings" :member-name="name" />
+            </div>
             <div class="grid gap-6">
                 <section class="grid gap-3">
                     <h2 class="text-lg font-bold">

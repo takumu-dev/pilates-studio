@@ -12,5 +12,6 @@ return [
     'version' => 'Version :version',
     'messages' => 'Messages',
     'close' => 'Close',
+    'offline' => 'The connection was lost. Check your internet, then try again.',
     'loading' => 'Please wait',
 ];

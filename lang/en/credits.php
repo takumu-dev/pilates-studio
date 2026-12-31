@@ -12,6 +12,6 @@ return [
     'active' => 'Active',
     'used_up' => 'Used up',
     'refusals' => [
-        'no_credit' => 'You have no group credit left.',
+        'no_credit' => 'There is no group credit that is valid for this session.',
     ],
 ];

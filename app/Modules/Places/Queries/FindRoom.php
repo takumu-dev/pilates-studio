@@ -22,13 +22,7 @@ final readonly class FindRoom
             $room->rows,
             $room->columns,
             $room->version,
-            array_values($room->spots->map(fn (Spot $spot): SpotData => new SpotData(
-                $spot->id,
-                $spot->kind,
-                $spot->label,
-                $spot->row,
-                $spot->column,
-            ))->all()),
+            array_values($room->spots->map(fn (Spot $spot): SpotData => $spot->toData())->all()),
         );
     }
 }

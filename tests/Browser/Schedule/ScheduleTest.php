@@ -39,10 +39,10 @@ test('a session is on its day at the location', function (string $timeZone, stri
     $this->actingAs(User::factory()->createOne());
 
     visit("/schedule?location={$room->location_id}&day=2027-01-01")->resize(360, 740)
-        ->assertSee('Jumat, 01 Januari 2027')
+        ->assertSee('Jumat, 1 Januari 2027')
         ->assertSee('23.10')
         ->assertDontSee('00.50')
-        ->click('[aria-label="Sabtu, 02 Januari 2027"]')
+        ->click('[aria-label="Sabtu, 2 Januari 2027"]')
         ->assertSee('–00.50')
         ->assertDontSee('23.10');
 })->with([
@@ -66,7 +66,7 @@ test('a member filters one day by class type and instructor, and the filters sta
         ->select('main label:nth-of-type(2) select', 'Ayu Lestari')
         ->assertScript($rows, 1)
         ->assertSee('10.00')
-        ->click('[aria-label="Minggu, 03 Januari 2027"]')
+        ->click('[aria-label="Minggu, 3 Januari 2027"]')
         ->assertSee('Tidak ada kelas yang cocok')
         ->assertNoAccessibilityIssues()
         ->press('Hapus filter')
@@ -116,7 +116,7 @@ test('the front desk repeats a class, sees all overlaps, corrects it and saves i
         ->fill('#start', '18:50')
         ->press('Cek dan simpan lagi')
         ->assertSee('13 sesi disimpan.')
-        ->assertSee('Selasa, 05 Januari 2027')
+        ->assertSee('Selasa, 5 Januari 2027')
         ->assertSee('18.50')
         ->assertNoJavaScriptErrors();
 });
@@ -126,7 +126,7 @@ test('the front desk changes and cancels a session on a phone', function () {
     $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $this->kemang)->createOne());
 
     visit("/sessions/{$session}")->resize(360, 740)
-        ->assertSee('Sabtu, 02 Januari 2027, 08.00–08.50 WIB')
+        ->assertSee('Sabtu, 2 Januari 2027, 08.00–08.50 WIB')
         ->press('Ubah jam atau instruktur')
         ->select('#instructor', 'Bagas Pratama')
         ->fill('#start', '10:15')

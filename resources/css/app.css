@@ -56,6 +56,10 @@
     /* Details: 15 px. */
     --text-md: 0.9375rem;
     --text-md--line-height: calc(1.375 / 0.9375);
+
+    /* A part that stays at the bottom, above the page. */
+    --shadow-sheet: 0 -8px 24px
+        color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 /*

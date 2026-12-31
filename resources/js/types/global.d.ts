@@ -17,6 +17,8 @@ declare module '@inertiajs/core' {
             toast?: FlashToast;
             /** The reason why a class or a change is not saved. */
             overlaps?: Overlap[];
+            /** The label of a spot that a different member booked first. */
+            takenSpot?: string;
         };
     }
 }

@@ -9,7 +9,7 @@ export default [
         href: schedule(),
         icon: CalendarDays,
         order: 100,
-        areas: ['/schedule', '/sessions'],
+        areas: ['/schedule', '/sessions', '/member-bookings'],
     },
     {
         title: 'schedule.class_types.title',

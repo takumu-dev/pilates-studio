@@ -22,4 +22,12 @@ enum BookingState: string
     {
         return [self::Booked, self::Attended, self::NoShow];
     }
+
+    /**
+     * @return string the key of the message after a cancel
+     */
+    public function cancelText(): string
+    {
+        return $this === self::CancelledLate ? 'booking.cancelled.credit_lost' : 'booking.cancelled.credit_returned';
+    }
 }

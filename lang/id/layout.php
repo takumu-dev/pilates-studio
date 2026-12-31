@@ -12,5 +12,6 @@ return [
     'version' => 'Versi :version',
     'messages' => 'Pesan',
     'close' => 'Tutup',
+    'offline' => 'Koneksi terputus. Periksa internet Anda, lalu coba lagi.',
     'loading' => 'Mohon tunggu',
 ];

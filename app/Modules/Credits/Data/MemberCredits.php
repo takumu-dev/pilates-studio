@@ -24,6 +24,7 @@ final readonly class MemberCredits
         public array $locationIds,
         public int $added,
         public int $left,
+        public LocalDay $firstValidOn,
         public LocalDay $lastValidOn,
     ) {}
 }

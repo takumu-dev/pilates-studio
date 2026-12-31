@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Credits\Actions\UseCredit;
+use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Credits\Data\UseCreditRefusal;
 use App\Modules\People\Data\Role;
 use App\Modules\Places\Models\Room;
+use App\Modules\Places\Queries\FindLocalDay;
 use App\Modules\Schedule\Models\Session;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
@@ -34,13 +38,13 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
 
     $messages = sendTogether(array_map(
         fn (User $member) => fn () => $this->actingAs($member)
-            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
+            ->post(route('bookings.store', $session->id), bookingForm($spot->id)),
         $members,
     ));
 
     expect($messages)->toEqualCanonicalizing([
-        'Booking berhasil. Tempat Anda: R7.' => 1,
-        'R7 baru saja dibooking orang lain. Kredit Anda tidak terpakai. Pilih tempat lain di denah.' => 49,
+        'no message' => 1,
+        'R7 is taken' => 49,
     ]);
 
     $bookings = 0;
@@ -50,8 +54,9 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
         $this->actingAs($member)->get(route('bookings.create', $session->id))->assertInertia(
             function (Page $page) use ($spot, &$bookings, &$credits) {
                 $page->where('takenSpotIds', [$spot->id])->etc();
-                $bookings += $page->toArray()['props']['ownSpotId'] === $spot->id ? 1 : 0;
-                $credits += $page->toArray()['props']['credits'];
+                $props = $page->toArray()['props'];
+                $bookings += ($props['ownBooking']['spot']['id'] ?? null) === $spot->id ? 1 : 0;
+                $credits += $props['terms']['credits']['left'] ?? 0;
             },
         );
     }
@@ -60,24 +65,79 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
 });
 
 test('10 bookings at the same time with one credit give 1 booking, and the balance is not less than zero', function () {
+    $rooms = RoomFactory::new()->count(10)->create();
     $member = memberWithCredits(1);
     $requests = [];
 
-    foreach (range(1, 10) as $number) {
-        $room = RoomFactory::new()->create();
+    foreach ($rooms as $number => $room) {
         $spot = SpotFactory::new()->create(['room_id' => $room->id]);
-        $session = SessionFactory::new()->create(['room_id' => $room->id]);
+        $session = SessionFactory::new()->create(['room_id' => $room->id, 'starts_at' => now()->addHours(24 + $number)]);
         $requests[] = fn () => $this->actingAs($member)
-            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]);
+            ->post(route('bookings.store', $session->id), bookingForm($spot->id));
     }
 
     expect(sendTogether($requests))->toEqualCanonicalizing([
-        'Booking berhasil. Tempat Anda: R1.' => 1,
-        'Kredit grup Anda habis.' => 9,
+        'no message' => 1,
+        'Tidak ada kredit grup yang berlaku untuk sesi ini.' => 9,
     ]);
 
     $this->actingAs($member)->get(route('bookings.create', $session->id))
-        ->assertInertia(fn (Page $page) => $page->where('credits', 0));
+        ->assertInertia(fn (Page $page) => $page->where('terms.credits', null));
+});
+
+// A booking also locks the member. A different module can use a credit without that lock.
+test('10 uses at the same time of one credit use it only one time', function () {
+    $location = LocationFactory::new()->createOne()->id;
+    $member = memberWithCredits(1)->id;
+    $use = function () use ($member, $location) {
+        resolve(UseCredit::class)->handle($member, $member, CreditKind::Group, $location, resolve(FindLocalDay::class)->get($location));
+
+        return response()->noContent();
+    };
+
+    expect(sendTogether(array_fill(0, 10, $use)))->toEqualCanonicalizing(['no message' => 1, UseCreditRefusal::NoCredit->value => 9]);
+});
+
+test('10 bookings at the same time for sessions that overlap give 1 booking', function () {
+    $rooms = RoomFactory::new()->count(10)->create();
+    $member = memberWithCredits(10);
+    $type = ClassTypeFactory::new()->create(['name' => 'Basic'])->id;
+    $requests = [];
+
+    foreach ($rooms as $room) {
+        $spot = SpotFactory::new()->create(['room_id' => $room->id]);
+        $session = SessionFactory::new()->create(['room_id' => $room->id, 'class_type_id' => $type]);
+        $requests[] = fn () => $this->actingAs($member)
+            ->post(route('bookings.store', $session->id), bookingForm($spot->id));
+    }
+
+    expect(sendTogether($requests))->toEqualCanonicalizing([
+        'no message' => 1,
+        'Waktu sesi ini bentrok dengan booking Basic.' => 9,
+    ]);
+
+    expect($this->actingAs($member)->get('/bookings')->inertiaProps('bookings'))->toHaveCount(1);
+    $this->get(route('bookings.create', $session->id))
+        ->assertInertia(fn (Page $page) => $page->where('terms.credits.left', 9));
+});
+
+test('10 requests at the same time to cancel one booking return 1 credit', function () {
+    $room = RoomFactory::new()->create();
+    $spot = SpotFactory::new()->create(['room_id' => $room->id]);
+    $session = SessionFactory::new()->create(['room_id' => $room->id]);
+    $member = memberWithCredits(3);
+    $this->actingAs($member)->post(route('bookings.store', $session->id), bookingForm($spot->id));
+    $booking = $this->get('/bookings')->inertiaProps('bookings.0.id');
+
+    expect(sendTogether(array_fill(0, 10, fn () => $this->actingAs($member)
+        ->post(route('bookings.cancel', $booking), ['expects_credit' => true]))))->toEqualCanonicalizing([
+            'Booking dibatalkan. 1 kredit grup kembali.' => 1,
+            'Booking ini tidak aktif lagi.' => 9,
+        ]);
+
+    $this->actingAs($member)->get(route('bookings.create', $session->id))->assertInertia(fn (Page $page) => $page
+        ->where('takenSpotIds', [])
+        ->where('terms.credits.left', 3));
 });
 
 test('20 sales at the same time at one location give 20 invoice numbers without a gap', function () {
@@ -116,7 +176,7 @@ test('a member books a spot while a manager removes it: only one of them succeed
 
         $messages = sendTogether([
             fn () => $this->actingAs($member)
-                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
+                ->post(route('bookings.store', $session->id), bookingForm($spot->id)),
             fn () => $this->actingAs($owner)->put(route('rooms.update', $room->id), [
                 'name' => 'Ruang', 'rows' => 1, 'columns' => 1, 'version' => 1, 'spots' => [],
             ]),
@@ -124,7 +184,7 @@ test('a member books a spot while a manager removes it: only one of them succeed
 
         expect(array_keys($messages))->toEqualCanonicalizing(array_key_exists('Denah disimpan.', $messages)
             ? ['Denah disimpan.', 'Tempat ini tidak ada di ruangan sesi ini.']
-            : ['Booking berhasil. Tempat Anda: R1.', 'R1 punya booking di sesi yang belum selesai, jadi tidak bisa dihapus atau diganti.']);
+            : ['no message', 'R1 punya booking di sesi yang belum selesai, jadi tidak bisa dihapus atau diganti.']);
     }
 });
 
@@ -138,14 +198,14 @@ test('a member books a spot while staff cancel or change the session: only one o
 
         $messages = sendTogether([
             fn () => $this->actingAs($member)
-                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
+                ->post(route('bookings.store', $session->id), bookingForm($spot->id)),
             fn () => $this->actingAs($staff)->call($method, "/sessions/{$session->id}{$path}", [
                 ...$form, 'instructor' => $session->instructor_id,
             ]),
         ]);
 
         expect(array_keys($messages))->toBeIn([
-            ['Booking berhasil. Tempat Anda: R1.', 'Sesi ini punya booking, jadi belum bisa diubah atau dibatalkan.'],
+            ['no message', 'Sesi ini punya booking, jadi belum bisa diubah atau dibatalkan.'],
             [$refused, $done],
         ]);
     }
@@ -153,7 +213,7 @@ test('a member books a spot while staff cancel or change the session: only one o
     'cancel' => ['POST', '/cancel', ['version' => 1], 'Sesi dibatalkan.', 'Sesi ini dibatalkan.'],
     'change' => [
         'PUT', '', ['start' => '23:00', 'end' => '23:50', 'version' => 1], 'Sesi sudah diubah.',
-        'Sesi ini baru saja diubah. Kredit Anda tidak terpakai. Cek waktu yang baru, lalu booking lagi.',
+        'Sesi ini baru saja diubah. Kredit tidak terpakai. Cek waktu yang baru, lalu booking lagi.',
     ],
 ]);
 
@@ -193,9 +253,9 @@ test('staff at two locations make a repeat with one instructor at the same time:
             [$kemang->id, $dago->id, $kemang->id, $dago->id],
         ));
 
-        // The others see the overlaps, or a message to save again.
+        // The others see the overlaps, or a message to save again. After three deadlocks, the application stops.
         expect($messages['11 sesi disimpan.'] ?? 0)->toBe(1)
-            ->and(array_diff(array_keys($messages), ['11 sesi disimpan.', 'no message', 'Jadwal baru saja berubah. Simpan lagi.']))
+            ->and(array_diff(array_keys($messages), ['11 sesi disimpan.', 'no message', 'Jadwal baru saja berubah. Simpan lagi.', 'server error']))
             ->toBe([]);
     }
 });

@@ -36,4 +36,13 @@ final class PurchaseFactory extends Factory
             'price_rupiah' => Rupiah::fromInt(2_250_000),
         ];
     }
+
+    public function validAt(int ...$locationIds): static
+    {
+        return $this->afterCreating(function (Purchase $purchase) use ($locationIds): void {
+            foreach ($locationIds as $locationId) {
+                $purchase->locations()->create(['location_id' => $locationId]);
+            }
+        });
+    }
 }

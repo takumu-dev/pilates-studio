@@ -15,6 +15,7 @@ final readonly class ListRoomIds
     {
         return array_values(Room::query()
             ->where('location_id', $locationId)
+            ->orderBy('id')
             ->get()
             ->map(fn (Room $room): int => $room->id)
             ->all());

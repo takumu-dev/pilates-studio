@@ -6,9 +6,11 @@ namespace App\Modules\Schedule\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Booking\Queries\FindBookingSettings;
 use App\Modules\Booking\Queries\ListBookedSessionIds;
 use App\Modules\People\Data\Permission;
 use App\Modules\People\Queries\FindAccess;
+use App\Modules\People\Queries\FindMember;
 use App\Modules\People\Queries\ListInstructors;
 use App\Modules\Places\Data\LocationWithRooms;
 use App\Modules\Places\Queries\ListLocationsWithRooms;
@@ -21,13 +23,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The staff see a week of an own location. All other users see one day of a location.
+ * The staff see a week of an own location. All other users see one day of a location, and so does a
+ * staff user who books for a member.
  */
 final class ScheduleController extends Controller
 {
-    /** A member can book until 30 days after today. */
-    private const int DAYS = 31;
-
     public function __construct(
         private readonly ListInstructors $listInstructors,
         private readonly ListSessions $listSessions,
@@ -40,9 +40,13 @@ final class ScheduleController extends Controller
         ListLocationsWithRooms $listLocations,
         ListClassTypes $listClassTypes,
         ListBookedSessionIds $listBookedSessionIds,
+        FindBookingSettings $findSettings,
+        FindMember $findMember,
     ): Response {
         $access = $findAccess->get($user->id);
         $locations = $listLocations->get();
+        // The staff user books for this member.
+        $member = $access->may(Permission::BookForMembers) ? $findMember->get($request->integer('member')) : null;
 
         if ($access->may(Permission::ManageSessions)) {
             $locations = array_values(array_filter(
@@ -50,11 +54,13 @@ final class ScheduleController extends Controller
                 fn (LocationWithRooms $location): bool => $access->worksAt($location->id),
             ));
 
-            return $this->week($request, $locations);
+            if ($member === null) {
+                return $this->week($request, $locations);
+            }
         }
 
         $location = $request->location($locations, $access->locationIds[0] ?? $user->home_location_id);
-        $days = $location === null ? [] : $this->days($location->today, self::DAYS);
+        $days = $location === null ? [] : $this->days($location->today, $findSettings->get()->daysAhead + 1);
         $chosen = (string) $request->day();
         $day = array_find($days, fn (LocalDay $day): bool => (string) $day === $chosen) ?? $location?->today;
         $sessions = $location === null || $day === null ? [] : $this->listSessions->get($location->id, $day);
@@ -65,7 +71,8 @@ final class ScheduleController extends Controller
             'day' => $day,
             'classTypes' => $listClassTypes->get(),
             'sessions' => $sessions,
-            'bookedSessionIds' => $listBookedSessionIds->get($user->id, array_map(
+            'member' => $member === null ? null : ['id' => $member->id, 'name' => $member->name],
+            'bookedSessionIds' => $listBookedSessionIds->get($member->id ?? $user->id, array_map(
                 fn (ScheduledSession $scheduled): int => $scheduled->session->id,
                 $sessions,
             )),

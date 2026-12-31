@@ -25,6 +25,8 @@ enum Permission: string
     case Sell = 'sell';
     case ManageProducts = 'manage_products';
     case BookForSelf = 'book_for_self';
+    /** To book and to cancel for a member. */
+    case BookForMembers = 'book_for_members';
     case SeeOwnInvoices = 'see_own_invoices';
 
     /**
@@ -44,6 +46,7 @@ enum Permission: string
             self::Sell => [Role::Owner, Role::Manager, Role::FrontDesk],
             self::ManageProducts => [Role::Owner],
             self::BookForSelf => [Role::Member],
+            self::BookForMembers => [Role::Owner, Role::Manager, Role::FrontDesk],
             self::SeeOwnInvoices => [Role::Member],
         };
     }

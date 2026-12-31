@@ -12,6 +12,6 @@ return [
     'active' => 'Aktif',
     'used_up' => 'Habis',
     'refusals' => [
-        'no_credit' => 'Kredit grup Anda habis.',
+        'no_credit' => 'Tidak ada kredit grup yang berlaku untuk sesi ini.',
     ],
 ];
