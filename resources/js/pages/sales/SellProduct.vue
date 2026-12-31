@@ -202,7 +202,7 @@ function sell() {
 
         <!-- On a phone, the total and the button are always at the bottom of the screen. -->
         <aside
-            class="grid gap-4 border bg-card p-4 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:-mb-6 max-lg:rounded-t-xl max-lg:shadow-lg md:max-lg:-mx-6 lg:rounded-xl lg:p-5"
+            class="grid gap-4 border bg-card p-4 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:-mb-6 max-lg:rounded-t-xl max-lg:border-x-0 max-lg:shadow-lg md:max-lg:-mx-6 lg:rounded-xl lg:p-5"
         >
             <template v-if="chosen">
                 <div class="max-lg:hidden">

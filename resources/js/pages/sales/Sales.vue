@@ -61,7 +61,7 @@ const locationName = (invoice: Invoice) =>
                     <span role="columnheader">{{
                         t('sales.invoices.day')
                     }}</span>
-                    <span role="columnheader" class="lg:text-right">{{
+                    <span role="columnheader" class="lg:pr-2 lg:text-right">{{
                         t('sales.total')
                     }}</span>
                     <span role="columnheader">{{
@@ -98,7 +98,7 @@ const locationName = (invoice: Invoice) =>
                         }}</span>
                     </span>
                     <span role="cell">{{ dayText(invoice.issuedOn) }}</span>
-                    <span role="cell" class="lg:text-right">{{
+                    <span role="cell" class="lg:pr-2 lg:text-right">{{
                         rupiah(invoice.total)
                     }}</span>
                     <span role="cell" class="max-lg:pt-1">

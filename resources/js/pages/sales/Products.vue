@@ -57,7 +57,7 @@ defineProps<{
                     <span role="columnheader">{{
                         t('sales.products.locations')
                     }}</span>
-                    <span role="columnheader" class="lg:text-right">{{
+                    <span role="columnheader" class="lg:pr-2 lg:text-right">{{
                         t('sales.products.price')
                     }}</span>
                     <span role="columnheader">{{
@@ -84,7 +84,7 @@ defineProps<{
                     <span role="cell">{{
                         validLocations(details.locationIds, locations)
                     }}</span>
-                    <span role="cell" class="lg:text-right">{{
+                    <span role="cell" class="lg:pr-2 lg:text-right">{{
                         rupiah(details.price)
                     }}</span>
                     <span role="cell" class="max-lg:pt-1">
