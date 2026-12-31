@@ -97,5 +97,7 @@ test('the list of the members has the credits of each member', function () {
     $credits = $this->actingAs($this->rani)->get('/members')->inertiaProps('credits');
 
     expect(array_column($credits[$this->dewi->id], 'left'))->toBe([5, 5, 10])
-        ->and($credits[$sari->id])->toBe([]);
+        ->and($credits[$sari->id])->toBe([])
+        // Only the members of the page have credits in the answer.
+        ->and(array_keys($this->get('/members?search=sari')->inertiaProps('credits')))->toBe([$sari->id]);
 });

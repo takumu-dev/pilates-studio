@@ -126,6 +126,12 @@ test('the front desk adds a member and sells a package on a computer', function 
         ->assertSee('10 grup, 0 privat')
         ->assertNoAccessibilityIssues()
         ->assertNoJavaScriptErrors();
+
+    // The credits come with the result of a new search.
+    visit('/members?search=sari')->resize(1280, 800)
+        ->assertSee('0 grup, 0 privat')
+        ->fill('search', 'dewi')
+        ->assertSee('10 grup, 0 privat');
 });
 
 test('the page does not sell while the location of the sale changes', function () {

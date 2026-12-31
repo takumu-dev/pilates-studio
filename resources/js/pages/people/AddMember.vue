@@ -56,7 +56,7 @@ const existing = computed(() =>
 
 function save(event: SubmitEvent) {
     // The browser gives the first button when the user presses Enter in a field.
-    const isSale = (event.submitter as HTMLButtonElement).name === 'sell';
+    const isSale = event.submitter?.getAttribute('name') === 'sell';
 
     form.transform((data) => ({ ...data, sell: isSale })).post(store.url(), {
         preserveScroll: 'errors',
