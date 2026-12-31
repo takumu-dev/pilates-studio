@@ -22,6 +22,8 @@ export type SaleOffer = {
     tax: number;
     firstValidOn: string;
     lastValidOn: string;
+    /** The sale sends this back, and stops when the product is different by then. */
+    terms: string;
 };
 
 export type Invoice = {

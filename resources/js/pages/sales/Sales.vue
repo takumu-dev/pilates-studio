@@ -8,11 +8,12 @@ import { rupiah } from '@/lib/rupiah';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
 import InvoiceState from '@/modules/sales/InvoiceState.vue';
+import { locationName } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
 import { index, members as chooseMember } from '@/routes/sales';
 
-const props = defineProps<{
+defineProps<{
     invoices: Invoice[];
     /** The number of the last invoice, when there are older ones. */
     older: number | null;
@@ -20,9 +21,6 @@ const props = defineProps<{
     members: Record<number, string>;
     locations: Location[];
 }>();
-
-const locationName = (invoice: Invoice) =>
-    props.locations.find(({ id }) => id === invoice.locationId)?.name;
 </script>
 
 <template>
@@ -94,7 +92,7 @@ const locationName = (invoice: Invoice) =>
                     <span role="cell">
                         {{ invoice.product.name }}
                         <span class="block text-sm text-muted-foreground">{{
-                            locationName(invoice)
+                            locationName(invoice.locationId, locations)
                         }}</span>
                     </span>
                     <span role="cell">{{ dayText(invoice.issuedOn) }}</span>

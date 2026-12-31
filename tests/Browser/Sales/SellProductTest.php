@@ -94,6 +94,18 @@ test('an owner selects the location of the sale, and sees its tax before the sal
         ->assertNoJavaScriptErrors();
 });
 
+test('the page does not sell while the location of the sale changes', function () {
+    $this->actingAs($this->owner);
+
+    $page = visit("/sales/new/{$this->sari->id}")->resize(1280, 800)
+        ->click('1 Sesi Privat')
+        ->assertButtonEnabled('@sell');
+    // The answer of the server does not arrive.
+    $page->script('window.fetch = () => new Promise(() => {}); XMLHttpRequest.prototype.send = () => {};');
+    $page->select('location', (string) $this->dago)
+        ->assertButtonDisabled('@sell');
+});
+
 test('an owner adds a package, changes it and stops its sale on a phone', function () {
     $this->actingAs($this->owner);
 

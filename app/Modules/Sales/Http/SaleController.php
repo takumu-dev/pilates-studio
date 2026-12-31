@@ -20,7 +20,6 @@ use App\Modules\Sales\Queries\FindInvoice;
 use App\Modules\Sales\Queries\ListInvoices;
 use App\Modules\Sales\Queries\ListSaleOffers;
 use App\Support\Refusal;
-use App\Support\Rupiah;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,7 +98,7 @@ final class SaleController extends Controller
             $this->member($person)->id,
             $request->integer('product'),
             $request->integer('location'),
-            Rupiah::fromInt($request->integer('price')),
+            $request->string('terms')->value(),
             $request->string('sale_key')->value(),
         );
 

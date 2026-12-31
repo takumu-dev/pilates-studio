@@ -18,7 +18,7 @@ beforeEach(function () {
     $package = ProductFactory::new()->validAt($kemang)->createOne();
     $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $kemang)->createOne())
         ->post('/sales/new/'.User::factory()->createOne()->id, [
-            'product' => $package->id, 'location' => $kemang, 'price' => 2_250_000, 'sale_key' => Str::uuid()->toString(),
+            'product' => $package->id, 'location' => $kemang, 'terms' => $package->toDetails()->fingerprint(), 'sale_key' => Str::uuid()->toString(),
         ]);
 });
 

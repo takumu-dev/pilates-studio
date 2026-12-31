@@ -38,7 +38,7 @@ return [
     'sale' => [
         'title' => 'Sell to :name',
         'change_member' => 'Change the member',
-        'group_packages' => 'Packages for group classes',
+        'group_packages' => 'Packages for group sessions',
         'private_packages' => 'Packages for private sessions',
         'no_products' => 'There is no package on sale.',
         'term_all' => ':days days, all locations',
@@ -82,7 +82,7 @@ return [
         'on_sale' => 'On sale',
         'not_on_sale' => 'Stopped',
         'credit_kind' => 'Kind of credit',
-        'group' => 'Group class',
+        'group' => 'Group session',
         'private' => 'Private session',
         'credits' => 'Number of credits',
         'valid_days' => 'Valid (days)',
@@ -106,7 +106,7 @@ return [
     'refusals' => [
         'not_own_location' => 'You can sell only at your locations.',
         'not_on_sale' => ':product is not on sale now. Nothing is recorded.',
-        'product_changed' => 'The price of :product just changed. Nothing is recorded. Look at the price again.',
+        'product_changed' => ':product just changed. Nothing is recorded. Look at the package and the price again.',
         'already_paid' => 'The invoice :number is already paid. There is no second payment.',
         'already_sold' => 'This sale is already recorded with the invoice :number. There is no second sale.',
     ],

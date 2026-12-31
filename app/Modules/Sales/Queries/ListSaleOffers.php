@@ -34,6 +34,7 @@ final readonly class ListSaleOffers
                 $product->details->price->includedTax($ratePercent),
                 $today,
                 $product->details->lastValidOn($today),
+                $product->details->fingerprint(),
             ),
             array_values(array_filter($this->listProducts->get(), fn (ProductData $product): bool => $product->isOnSale)),
         );

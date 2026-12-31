@@ -19,7 +19,6 @@ use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Models\Product;
 use App\Modules\Sales\Models\Purchase;
 use App\Support\Refusal;
-use App\Support\Rupiah;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -38,21 +37,23 @@ final readonly class SellProduct
     ) {}
 
     /**
-     * @param  Rupiah  $seenPrice  the price on the page, which the member paid
+     * @param  string  $seenTerms  the fingerprint of the product on the page, for which the member paid
      * @param  string  $saleKey  the same for each try to send one form
      * @return int the number of the invoice in the database
      *
      * @throws Refusal
      */
-    public function handle(int $userId, int $memberId, int $productId, int $locationId, Rupiah $seenPrice, string $saleKey): int
+    public function handle(int $userId, int $memberId, int $productId, int $locationId, string $seenTerms, string $saleKey): int
     {
         if (! $this->findAccess->get($userId)->may(Permission::Sell, $locationId)) {
             throw new Refusal(SellProductRefusal::NotOwnLocation);
         }
 
+        $this->refuseSecondSale($saleKey);
+
         try {
-            return DB::transaction(function () use ($userId, $memberId, $productId, $locationId, $seenPrice, $saleKey): int {
-                $purchase = $this->makePurchase($memberId, $productId, $locationId, $seenPrice, $saleKey);
+            return DB::transaction(function () use ($userId, $memberId, $productId, $locationId, $seenTerms, $saleKey): int {
+                $purchase = $this->makePurchase($memberId, $productId, $locationId, $seenTerms, $saleKey);
                 $invoice = $this->issueInvoice->handle($purchase);
 
                 $this->sendMessage->handle($memberId, new InvoiceMessage(MessageKind::Invoice, $invoice->id, $invoice->number, $invoice->total_rupiah));
@@ -67,26 +68,42 @@ final readonly class SellProduct
                 return $invoice->id;
             });
         } catch (UniqueConstraintViolationException $error) {
-            // The network can lose the answer, and the user then sends the same form again.
-            $number = Invoice::query()->whereHas('purchase', fn ($query) => $query->where('sale_key', $saleKey))->value('number');
+            // The same form arrived two times at the same time.
+            $this->refuseSecondSale($saleKey);
 
-            throw is_string($number) ? new Refusal(SellProductRefusal::AlreadySold, ['number' => $number]) : $error;
+            throw $error;
+        }
+    }
+
+    /**
+     * The network can lose the answer, and the user then sends the same form again. This check is before
+     * all checks of the product: the user must see that the sale is recorded, also when the product
+     * changed after it.
+     *
+     * @throws Refusal
+     */
+    private function refuseSecondSale(string $saleKey): void
+    {
+        $number = Invoice::query()->whereHas('purchase', fn ($query) => $query->where('sale_key', $saleKey))->value('number');
+
+        if (is_string($number)) {
+            throw new Refusal(SellProductRefusal::AlreadySold, ['number' => $number]);
         }
     }
 
     /**
      * @throws Refusal
      */
-    private function makePurchase(int $memberId, int $productId, int $locationId, Rupiah $seenPrice, string $saleKey): Purchase
+    private function makePurchase(int $memberId, int $productId, int $locationId, string $seenTerms, string $saleKey): Purchase
     {
-        // The owner cannot change or stop the product until the sale is complete.
-        $product = Product::query()->sharedLock()->findOrFail($productId);
+        $product = Product::query()->findOrFail($productId);
+        $terms = $product->toDetails();
 
         if (! $product->is_on_sale) {
             throw new Refusal(SellProductRefusal::NotOnSale, ['product' => $product->name]);
         }
 
-        if (! $product->price_rupiah->equals($seenPrice)) {
+        if ($terms->fingerprint() !== $seenTerms) {
             throw new Refusal(SellProductRefusal::ProductChanged, ['product' => $product->name]);
         }
 
@@ -94,16 +111,16 @@ final readonly class SellProduct
             'member_id' => $memberId,
             'product_id' => $product->id,
             'location_id' => $locationId,
-            'product_name' => $product->name,
-            'credit_kind' => $product->credit_kind,
-            'credits' => $product->credits,
-            'valid_days' => $product->valid_days,
-            'price_rupiah' => $product->price_rupiah,
+            'product_name' => $terms->name,
+            'credit_kind' => $terms->creditKind,
+            'credits' => $terms->credits,
+            'valid_days' => $terms->validDays,
+            'price_rupiah' => $terms->price,
             'sale_key' => $saleKey,
         ]);
         $purchase->locations()->createMany(array_map(
             fn (int $id): array => ['location_id' => $id],
-            $product->toDetails()->locationIds,
+            $terms->locationIds,
         ));
 
         return $purchase;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Clock } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import FormField from '@/components/FormField.vue';
 import PageTitle from '@/components/PageTitle.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -14,7 +14,7 @@ import { t } from '@/lib/texts';
 import type { Member } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
-import { creditKindNames, saleTerm } from '@/modules/sales/names';
+import { creditKindNames, locationName, saleTerm } from '@/modules/sales/names';
 import type { SaleOffer } from '@/modules/sales/types';
 import { create, members, store } from '@/routes/sales';
 
@@ -73,9 +73,7 @@ const rows = computed(() => {
         { name: t('sales.valid'), value: dayRange(firstValidOn, lastValidOn) },
         {
             name: t('sales.sale_location'),
-            value:
-                props.locations.find(({ id }) => id === props.location.id)
-                    ?.name ?? '',
+            value: locationName(props.location.id, props.locations),
         },
         {
             name: t('sales.included_tax', {
@@ -87,14 +85,27 @@ const rows = computed(() => {
     ];
 });
 
+/** No sale until the page shows the terms of the selected location. */
+const isChangingLocation = ref(false);
+
 /** The tax and the first valid day belong to the location, so the server calculates them again. */
 function changeLocation(event: Event) {
+    const select = event.target as HTMLSelectElement;
     router.get(
-        create(props.member.id, {
-            query: { location: (event.target as HTMLSelectElement).value },
-        }),
+        create(props.member.id, { query: { location: select.value } }),
         {},
-        { preserveState: true, preserveScroll: true, replace: true },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onStart: () => (isChangingLocation.value = true),
+            onFinish: async () => {
+                isChangingLocation.value = false;
+                // After an error, the page still sells at the old location.
+                await nextTick();
+                select.value = String(props.location.id);
+            },
+        },
     );
 }
 
@@ -104,7 +115,7 @@ function sell() {
     form.transform(() => ({
         product: chosen.value?.product.id,
         location: props.location.id,
-        price: chosen.value?.product.details.price,
+        terms: chosen.value?.terms,
         sale_key: props.saleKey,
     })).submit(store(props.member.id), { preserveScroll: true });
 }
@@ -221,9 +232,9 @@ function sell() {
             <Button
                 type="submit"
                 data-test="sell"
-                :disabled="!chosen || form.processing"
+                :disabled="!chosen || form.processing || isChangingLocation"
             >
-                <Spinner v-if="form.processing" />
+                <Spinner v-if="form.processing || isChangingLocation" />
                 {{ chosen ? t('sales.sale.confirm') : t('sales.sale.choose') }}
             </Button>
             <p v-if="chosen" class="text-sm text-muted-foreground">

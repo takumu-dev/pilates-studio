@@ -17,16 +17,13 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class AddCredits
 {
-    /**
-     * @param  int|null  $userId  null when the application adds the credits
-     */
     public function handle(
         int $purchaseId,
         CreditKind $kind,
         int $credits,
         LocalDay $firstValidOn,
         LocalDay $lastValidOn,
-        ?int $userId,
+        int $userId,
     ): void {
         DB::transaction(function () use ($purchaseId, $kind, $credits, $firstValidOn, $lastValidOn, $userId): void {
             $batch = CreditBatch::query()->create([

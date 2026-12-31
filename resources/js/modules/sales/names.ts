@@ -22,6 +22,11 @@ function names(ids: number[], locations: Location[]): string {
         .join(', ');
 }
 
+/** An empty text when the location does not exist. */
+export function locationName(id: number, locations: Location[]): string {
+    return names([id], locations);
+}
+
 /** For example "Kemang, Dago" or "Semua lokasi". */
 export function validLocations(ids: number[], locations: Location[]): string {
     return ids.length === locations.length

@@ -106,7 +106,7 @@ return [
     'refusals' => [
         'not_own_location' => 'Anda hanya bisa menjual di lokasi Anda.',
         'not_on_sale' => ':product sudah tidak dijual. Belum ada yang dicatat.',
-        'product_changed' => 'Harga :product baru saja berubah. Belum ada yang dicatat. Cek harganya lagi.',
+        'product_changed' => ':product baru saja berubah. Belum ada yang dicatat. Cek paket dan harganya lagi.',
         'already_paid' => 'Invoice :number sudah dibayar. Tidak ada pembayaran kedua.',
         'already_sold' => 'Penjualan ini sudah tercatat dengan invoice :number. Tidak ada penjualan kedua.',
     ],

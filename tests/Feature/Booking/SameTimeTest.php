@@ -84,7 +84,7 @@ test('20 sales at the same time at one location give 20 invoice numbers without 
     $staff = User::factory()->withRoles(Role::FrontDesk, $kemang)->createOne();
     $members = User::factory()->count(20)->create()->all();
     $sell = fn (User $member, string $key) => fn () => $this->actingAs($staff)->post("/sales/new/{$member->id}", [
-        'product' => $package->id, 'location' => $kemang, 'price' => 2_250_000, 'sale_key' => $key,
+        'product' => $package->id, 'location' => $kemang, 'terms' => $package->toDetails()->fingerprint(), 'sale_key' => $key,
     ]);
 
     sendTogether(array_map(fn (User $member) => $sell($member, Str::uuid()->toString()), $members));

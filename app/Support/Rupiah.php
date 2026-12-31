@@ -34,11 +34,6 @@ final readonly class Rupiah implements JsonSerializable, Stringable
         return new self(intdiv(2 * $this->amount * $ratePercent + $divisor, 2 * $divisor));
     }
 
-    public function equals(self $other): bool
-    {
-        return $this->amount === $other->amount;
-    }
-
     /**
      * For example "Rp2.250.000", in each language.
      */

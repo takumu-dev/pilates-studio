@@ -10,7 +10,7 @@ import { t } from '@/lib/texts';
 import type { Member } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
-import { validLocations } from '@/modules/sales/names';
+import { locationName, validLocations } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
 import { members } from '@/routes/sales';
@@ -49,11 +49,6 @@ const rows = computed(() => {
         },
     ];
 });
-const locationName = computed(
-    () =>
-        props.locations.find(({ id }) => id === props.invoice.locationId)
-            ?.name ?? '',
-);
 </script>
 
 <template>
@@ -71,7 +66,7 @@ const locationName = computed(
                 {{
                     t('sales.done.received', {
                         total: rupiah(invoice.total),
-                        location: locationName,
+                        location: locationName(invoice.locationId, locations),
                     })
                 }}<br />
                 {{ t('sales.done.sent', { number: invoice.number }) }}

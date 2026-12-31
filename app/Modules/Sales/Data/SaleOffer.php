@@ -12,10 +12,14 @@ use App\Support\Rupiah;
  */
 final readonly class SaleOffer
 {
+    /**
+     * @param  string  $terms  the fingerprint of the product
+     */
     public function __construct(
         public ProductData $product,
         public Rupiah $tax,
         public LocalDay $firstValidOn,
         public LocalDay $lastValidOn,
+        public string $terms,
     ) {}
 }

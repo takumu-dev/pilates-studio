@@ -30,7 +30,7 @@ beforeEach(function () {
 function invoiceAt(int $locationId, User $member): int
 {
     $response = test()->actingAs(test()->owner)->post("/sales/new/{$member->id}", [
-        'product' => test()->package->id, 'location' => $locationId, 'price' => 2_250_000, 'sale_key' => Str::uuid()->toString(),
+        'product' => test()->package->id, 'location' => $locationId, 'terms' => test()->package->toDetails()->fingerprint(), 'sale_key' => Str::uuid()->toString(),
     ]);
 
     return (int) Str::afterLast($response->headers->get('Location'), '/');
@@ -120,6 +120,7 @@ test('an invoice that is paid does not take a second payment', function () {
         ->and($this->actingAs($this->dewi)->get(route('bookings.create', SessionFactory::new()->createOne()->id))->inertiaProps('credits'))->toBe(10);
 });
 
+// No page records a payment of an open invoice at this time, so this test calls the public action.
 test('staff record payments only for the own locations', function () {
     $invoice = InvoiceFactory::new()->createOne(['location_id' => $this->dago])->id;
 

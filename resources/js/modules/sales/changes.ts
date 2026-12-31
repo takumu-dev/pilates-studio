@@ -3,6 +3,7 @@ import { rupiah } from '@/lib/rupiah';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
 import {
+    locationName,
     paymentMethodNames,
     productContents,
     validLocations,
@@ -38,13 +39,11 @@ export function describeSalesChange(
     }
 
     if ('product' in value) {
-        const location = locations.find(({ id }) => id === value.locationId);
-
         return [
             value.invoice,
             value.product,
             rupiah(value.total),
-            location?.name,
+            locationName(value.locationId, locations),
         ].join(', ');
     }
 

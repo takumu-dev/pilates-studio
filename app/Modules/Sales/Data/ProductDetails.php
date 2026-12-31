@@ -42,6 +42,15 @@ final readonly class ProductDetails
     }
 
     /**
+     * A short text that is different for different terms. The page of a sale sends it back, so that a
+     * member never pays for terms that nobody saw.
+     */
+    public function fingerprint(): string
+    {
+        return hash('xxh128', json_encode($this->toArray(), JSON_THROW_ON_ERROR));
+    }
+
+    /**
      * The first valid day is one of the days: 30 days from 1 March end on 30 March.
      */
     public function lastValidOn(LocalDay $firstValidOn): LocalDay

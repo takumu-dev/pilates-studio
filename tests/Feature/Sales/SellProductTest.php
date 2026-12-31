@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Credits\Models\CreditBatch;
 use App\Modules\People\Data\Role;
 use App\Modules\Places\Models\Location;
+use App\Modules\Sales\Models\Product;
 use App\Support\Rupiah;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
@@ -28,7 +30,7 @@ beforeEach(function () {
 });
 
 /**
- * Sends the form of a sale, as Rani at Kemang.
+ * Sends the form of a sale, as Rani at Kemang. The user saw the terms that the product has now.
  *
  * @param  array<string, mixed>  $changes
  */
@@ -36,11 +38,12 @@ function sell(array $changes = [], ?User $user = null, ?User $member = null): Te
 {
     $test = test();
     $member ??= $test->sari;
+    $product = Product::query()->find($changes['product'] ?? $test->package->id);
 
     return $test->actingAs($user ?? $test->rani)->from("/sales/new/{$member->id}")->post("/sales/new/{$member->id}", [
         'product' => $test->package->id,
         'location' => $test->kemang,
-        'price' => 2_250_000,
+        'terms' => $product?->toDetails()->fingerprint(),
         'sale_key' => Str::uuid()->toString(),
         ...$changes,
     ]);
@@ -137,6 +140,9 @@ test('a validity of 30 days that starts on 1 March ends on 30 March', function (
     $package = ProductFactory::new()->validAt($this->kemang)->createOne(['valid_days' => $days]);
 
     expect(soldInvoice(sell(['product' => $package->id])))->toMatchArray(['lastValidOn' => $last]);
+    // No page shows the days of the credits at this time, so this test reads them from the database.
+    expect(CreditBatch::query()->sole()->only(['first_valid_on', 'last_valid_on']))
+        ->toBe(['first_valid_on' => substr($paid, 0, 10), 'last_valid_on' => $last]);
 })->with([
     '30 days' => [30, '2027-03-01 05:00:00', '2027-03-30'],
     'one day' => [1, '2027-03-01 05:00:00', '2027-03-01'],
@@ -161,7 +167,7 @@ test('the tax is total × rate ÷ (100 + rate), and half a rupiah is rounded up'
     $location = LocationFactory::new()->createOne(['tax_name' => 'PPN', 'tax_rate_percent' => $rate])->id;
     $package = ProductFactory::new()->validAt($location)->createOne(['price_rupiah' => Rupiah::fromInt($price)]);
 
-    expect(soldInvoice(sell(['product' => $package->id, 'location' => $location, 'price' => $price], $this->owner)))
+    expect(soldInvoice(sell(['product' => $package->id, 'location' => $location], $this->owner)))
         ->toMatchArray(['total' => $price, 'taxName' => 'PPN', 'taxRatePercent' => $rate, 'tax' => $tax]);
 })->with([
     'below half: 204,545.45' => [2_250_000, 10, 204_545],
@@ -210,13 +216,27 @@ test('nobody can buy a product after the stop, and old purchases continue', func
     expect(soldInvoice(sell())['number'])->toBe('KMG-2026-0002');
 });
 
-test('the sale stops when the price changed after the staff user opened the page', function () {
-    sell(['price' => 2_000_000])->assertRedirect("/sales/new/{$this->sari->id}")->assertInertiaFlash('toast', [
-        'type' => 'error', 'message' => 'Harga 10 Kelas baru saja berubah. Belum ada yang dicatat. Cek harganya lagi.',
-    ]);
+test('the sale stops when the product changed after the staff user opened the page', function (array $change) {
+    $seen = $this->actingAs($this->rani)->get("/sales/new/{$this->sari->id}")->inertiaProps('offers.0.terms');
+    $this->actingAs($this->owner)->put("/products/{$this->package->id}", [
+        'name' => '10 Kelas', 'credit_kind' => 'group', 'credits' => 10, 'valid_days' => 60, 'price' => 2_250_000,
+        'locations' => [$this->kemang], ...$change,
+    ])->assertRedirect('/products');
 
+    sell(['terms' => $seen])->assertRedirect("/sales/new/{$this->sari->id}")->assertInertiaFlash('toast', [
+        'type' => 'error', 'message' => '10 Kelas baru saja berubah. Belum ada yang dicatat. Cek paket dan harganya lagi.',
+    ]);
     expect(groupCredits($this->sari))->toBe(0);
-});
+
+    $new = $this->actingAs($this->rani)->get("/sales/new/{$this->sari->id}")->inertiaProps('offers.0.terms');
+    sell(['terms' => $new])->assertRedirectContains('/sales/');
+})->with([
+    'a different price' => [['price' => 2_000_000]],
+    'fewer credits for the same price' => [['credits' => 8]],
+    'fewer days for the same price' => [['valid_days' => 30]],
+    'a different kind of credit' => [['credit_kind' => 'private']],
+    'a different location' => fn (): array => ['locations' => [$this->dago]],
+]);
 
 test('the same form cannot make a second sale', function () {
     $key = Str::uuid()->toString();
@@ -229,6 +249,19 @@ test('the same form cannot make a second sale', function () {
     expect(groupCredits($this->sari))->toBe(10)
         // The refused sale used no number.
         ->and(soldInvoice(sell())['number'])->toBe('KMG-2026-0002');
+});
+
+test('a form that is sent again says that the sale is recorded, also when the product changed or stopped', function () {
+    $form = ['sale_key' => Str::uuid()->toString(), 'terms' => $this->package->toDetails()->fingerprint()];
+    sell($form);
+    $recorded = ['type' => 'error', 'message' => 'Penjualan ini sudah tercatat dengan invoice KMG-2026-0001. Tidak ada penjualan kedua.'];
+
+    $this->package->update(['price_rupiah' => Rupiah::fromInt(2_500_000)]);
+    sell($form)->assertInertiaFlash('toast', $recorded);
+
+    $this->actingAs($this->owner)->delete("/products/{$this->package->id}/sale");
+    sell($form)->assertInertiaFlash('toast', $recorded);
+    expect(groupCredits($this->sari))->toBe(10);
 });
 
 test('staff sell only at the own locations', function () {
@@ -247,7 +280,7 @@ test('staff sell only at the own locations', function () {
 test('the invoice numbers of a location have no gap and start again each year', function () {
     $this->travelTo('2026-12-31 16:59:59');
     expect(soldInvoice(sell())['number'])->toBe('KMG-2026-0001');
-    sell(['price' => 1]);
+    sell(['terms' => 'old']);
     expect(soldInvoice(sell())['number'])->toBe('KMG-2026-0002')
         ->and(soldInvoice(sell(['location' => $this->dago], $this->owner))['number'])->toBe('DGO-2026-0001');
 
@@ -284,7 +317,7 @@ test('the member gets the invoice and the message about the payment by email', f
 });
 
 test('a refused sale sends no email and is not in the history', function () {
-    sell(['price' => 1]);
+    sell(['terms' => 'old']);
 
     expect(sentEmails())->toBe([])
         ->and($this->actingAs($this->owner)->get('/history')->inertiaProps('changes'))->toBe([]);
@@ -315,8 +348,7 @@ test('a wrong form makes no sale', function (array $changes, string $field) {
     'no product' => [['product' => null], 'product'],
     'an unknown product' => [['product' => 999_999], 'product'],
     'no location' => [['location' => null], 'location'],
-    'no price' => [['price' => null], 'price'],
-    'a price below zero' => [['price' => -1], 'price'],
+    'no terms' => [['terms' => null], 'terms'],
     'no key' => [['sale_key' => 'x'], 'sale_key'],
 ]);
 

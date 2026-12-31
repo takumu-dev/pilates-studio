@@ -19,11 +19,9 @@ final readonly class PayInvoice
     public function __construct(private AddCredits $addCredits) {}
 
     /**
-     * @param  int|null  $userId  null when the application records the payment
-     *
      * @throws Refusal
      */
-    public function handle(int $invoiceId, LocalDay $paidOn, ?int $userId): void
+    public function handle(int $invoiceId, LocalDay $paidOn, int $userId): void
     {
         DB::transaction(function () use ($invoiceId, $paidOn, $userId): void {
             // The condition is in the same command, so that only one of two payments at the same time can continue.
