@@ -110,6 +110,7 @@ final readonly class BookSpot
 - When a rule does not permit a request, the action throws a `Refusal`. It does not return a result such as `false`, because a caller can forget to look at it.
 - The reason is a case of an enum in `Data/` that implements `RefusalReason`. Its value is the key of the text, for example `booking.refusals.spot_taken`. Each reason has a text in both languages. **[checked]**
 - Each method that can refuse says so with `@throws Refusal`. PHPStan also finds a refusal inside `DB::transaction()`. **[checked]**
+- When the reason is a list and not one sentence, for example all overlaps of a repeat, the refusal has it in `details`. The page then shows the list in place of the message.
 - A controller does not catch a `Refusal`. The class shows itself: the user goes back to the same page, sees the reason as a message, and the page has new data. The refusal is not in the error log.
 - A task of the scheduler or the queue catches the `Refusal` and continues with the next item.
 - A mistake in a form, for example an empty field, is not a refusal. A form request finds it, and the page shows it at the field.
@@ -167,7 +168,7 @@ $this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, 
 - `float()` and `double()` columns are not permitted, because they round their values. **[checked]**
 - A time is in UTC, in the database and in PHP. The column has the type `timestamp`, and its name ends with `_at`.
 - A day is a day at a location, in the type `App\Support\LocalDay`. The column has the type `date`, and its name ends with `_on`. A day has no time zone.
-- Only `Places` knows the time zones. It answers two questions: which day is it now at this location, and on which day is this time at this location. Other code does not use `today()`, `startOfDay()`, `setTimezone()` and similar calls, because they give the day in UTC. **[checked]**
+- Only `Places` knows the time zones. It answers three questions: which day is it now at this location, on which day is this time at this location, and which time in UTC is this clock time on this day. Other code does not use `today()`, `startOfDay()`, `setTimezone()` and similar calls, because they give the day in UTC. **[checked]**
 - `Rupiah` and `LocalDay` do not change after they are made. They accept no value that is not valid, and their methods give a new value.
 
 ## Names and texts

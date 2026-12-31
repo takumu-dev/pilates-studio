@@ -33,6 +33,7 @@ final class BookingController extends Controller
 
         return Inertia::render('booking/ChooseSpot', [
             'session' => $sessionData,
+            'hasStarted' => $sessionData->startsAt->isPast(),
             'room' => $findRoom->get($sessionData->roomId),
             'takenSpotIds' => array_keys($takenSpots),
             'ownSpotId' => array_find_key($takenSpots, fn (int $memberId): bool => $memberId === $member->id),
@@ -49,7 +50,7 @@ final class BookingController extends Controller
         #[CurrentUser] User $member,
         BookSpot $bookSpot,
     ): RedirectResponse {
-        $spot = $bookSpot->handle($session, $request->integer('spot_id'), $member->id);
+        $spot = $bookSpot->handle($session, $request->integer('version'), $request->integer('spot_id'), $member->id);
 
         Inertia::flash('toast', [
             'type' => 'success',

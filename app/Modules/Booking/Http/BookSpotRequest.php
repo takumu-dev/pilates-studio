@@ -13,6 +13,6 @@ final class BookSpotRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['spot_id' => ['required', 'integer']];
+        return ['spot_id' => ['required', 'integer'], 'version' => ['required', 'integer']];
     }
 }

@@ -10,6 +10,7 @@ import type { Change, LocationValue, RolesValue } from '@/modules/people/types';
 import { timeZoneNames } from '@/modules/places/names';
 import type { Location } from '@/modules/places/types';
 import { describeSalesChange } from '@/modules/sales/changes';
+import type { ClassTypeDetails } from '@/modules/schedule/types';
 import { history } from '@/routes';
 
 const props = defineProps<{
@@ -25,6 +26,7 @@ const timeZone = computed(() => props.locations[0]?.timeZone ?? 'UTC');
 const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
     location: () => t('people.history.location'),
+    class_type: () => t('people.history.class_type'),
     product: () => t('people.history.product'),
     product_sale: () => t('people.history.product_sale'),
     sale: () => t('people.history.sale'),
@@ -63,26 +65,43 @@ function describeLocation(value: LocationValue): string {
         : fields.map(([name, text]) => `${name}: ${text}`).join(', ');
 }
 
-/** The person, the location or the product that the change is about. */
-function subject(change: Change): string | null | undefined {
-    if (change.kind === 'product' || change.kind === 'product_sale') {
-        return change.newValue.name;
-    }
+/** For example "Reformer Basic, 50 menit". */
+function describeClassType({
+    name,
+    minutes,
+}: Partial<ClassTypeDetails>): string {
+    return name === undefined || minutes === undefined
+        ? '–'
+        : `${name}, ${t('schedule.minutes_count', { count: minutes })}`;
+}
 
-    return change.kind === 'location'
-        ? props.locations.find(({ id }) => id === change.newValue.locationId)
-              ?.name
-        : change.person;
+/** The person, the location, the class type or the product that the change is about. */
+function subject(change: Change): string | null | undefined {
+    switch (change.kind) {
+        case 'location':
+            return props.locations.find(
+                ({ id }) => id === change.newValue.locationId,
+            )?.name;
+        case 'class_type':
+        case 'product':
+        case 'product_sale':
+            return change.newValue.name;
+        default:
+            return change.person;
+    }
 }
 
 function describe(change: Change, time: 'oldValue' | 'newValue'): string {
-    if (change.kind === 'roles') {
-        return describeRoles(change[time]);
+    switch (change.kind) {
+        case 'location':
+            return describeLocation(change[time]);
+        case 'class_type':
+            return describeClassType(change[time]);
+        case 'roles':
+            return describeRoles(change[time]);
+        default:
+            return describeSalesChange(change, time, props.locations);
     }
-
-    return change.kind === 'location'
-        ? describeLocation(change[time])
-        : describeSalesChange(change, time, props.locations);
 }
 </script>
 

@@ -67,6 +67,7 @@ return [
         'application' => 'Application',
         'roles' => 'Role',
         'location' => 'Location',
+        'class_type' => 'Class type',
         'product' => 'Product',
         'product_sale' => 'Sale of a product',
         'sale' => 'Sale',

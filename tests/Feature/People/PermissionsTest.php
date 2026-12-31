@@ -8,6 +8,7 @@ use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Sales\Models\InvoiceFactory;
 use Database\Factories\Modules\Sales\Models\ProductFactory;
+use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -38,6 +39,14 @@ dataset('permissions', [
     'change a room map' => ['PUT', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
     'open the room map to book a spot' => ['GET', '/sessions/{session}/book', [Role::Member]],
     'book a spot for oneself' => ['POST', '/sessions/{session}/bookings', [Role::Member]],
+    'open the form for a new class' => ['GET', '/sessions/new', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'make a class' => ['POST', '/sessions', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'open a session' => ['GET', '/sessions/{session}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'change a session' => ['PUT', '/sessions/{session}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'cancel a session' => ['POST', '/sessions/{session}/cancel', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see the class types' => ['GET', '/class-types', [Role::Owner]],
+    'add a class type' => ['POST', '/class-types', [Role::Owner]],
+    'change a class type' => ['PUT', '/class-types/{type}', [Role::Owner]],
     'see the sales' => ['GET', '/sales', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'open the page of a sale' => ['GET', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'sell a package' => ['POST', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
@@ -61,7 +70,10 @@ test('only the roles with the permission can do this', function (string $method,
         $status = $this->actingAs($user)->call($method, strtr($path, [
             '{person}' => User::factory()->invited()->withRoles(Role::Instructor, $kemang)->createOne()->id,
             '{member}' => User::factory()->invited()->createOne()->id,
-            '{session}' => SessionFactory::new()->createOne()->id,
+            '{session}' => SessionFactory::new()->createOne([
+                'room_id' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
+            ])->id,
+            '{type}' => ClassTypeFactory::new()->createOne()->id,
             '{location}' => $kemang,
             '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
             '{product}' => ProductFactory::new()->validAt($kemang)->createOne()->id,

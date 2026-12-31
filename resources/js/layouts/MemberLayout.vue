@@ -18,7 +18,7 @@ defineProps<{
 }>();
 
 const page = usePage();
-const { isCurrentOrParentUrl } = useCurrentUrl();
+const { isCurrentItem } = useCurrentUrl();
 
 const groups = useModuleMenu();
 const menu = computed<NavItem[]>(() => groups.value.flat());
@@ -49,9 +49,7 @@ const tabs = computed<NavItem[]>(() => [
                         v-for="item in menu"
                         :key="item.title"
                         :href="item.href"
-                        :aria-current="
-                            isCurrentOrParentUrl(item.href) ? 'page' : undefined
-                        "
+                        :aria-current="isCurrentItem(item) ? 'page' : undefined"
                         class="flex h-11 items-center gap-2 rounded-full px-4 font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:text-primary"
                     >
                         <component

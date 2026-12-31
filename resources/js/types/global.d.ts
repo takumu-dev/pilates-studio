@@ -1,5 +1,7 @@
 import type { Directive } from 'vue';
+import type { Overlap } from '@/modules/schedule/types';
 import type { Auth } from '@/types/auth';
+import type { FlashToast } from '@/types/ui';
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
@@ -10,6 +12,11 @@ declare module '@inertiajs/core' {
             texts: Record<string, string>;
             auth: Auth;
             [key: string]: unknown;
+        };
+        flashDataType: {
+            toast?: FlashToast;
+            /** The reason why a class or a change is not saved. */
+            overlaps?: Overlap[];
         };
     }
 }

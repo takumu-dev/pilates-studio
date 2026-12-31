@@ -67,6 +67,7 @@ return [
         'application' => 'Aplikasi',
         'roles' => 'Peran',
         'location' => 'Lokasi',
+        'class_type' => 'Jenis kelas',
         'product' => 'Produk',
         'product_sale' => 'Penjualan produk',
         'sale' => 'Penjualan',

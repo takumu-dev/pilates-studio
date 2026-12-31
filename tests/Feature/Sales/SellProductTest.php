@@ -121,7 +121,7 @@ test('the credits of a sold package pay for a booking', function () {
     $spot = SpotFactory::new()->createOne(['room_id' => $room->id]);
     $session = SessionFactory::new()->createOne(['room_id' => $room->id]);
 
-    $this->actingAs($this->sari)->post(route('bookings.store', $session->id), ['spot_id' => $spot->id])
+    $this->actingAs($this->sari)->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1])
         ->assertInertiaFlash('toast.type', 'success');
     expect(groupCredits($this->sari))->toBe(9);
 });

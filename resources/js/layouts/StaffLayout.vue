@@ -20,7 +20,7 @@ defineProps<{
 }>();
 
 const page = usePage();
-const { isCurrentOrParentUrl } = useCurrentUrl();
+const { isCurrentItem } = useCurrentUrl();
 const { roleNames, locationNames } = useAccess();
 
 const groups = useModuleMenu();
@@ -75,9 +75,7 @@ const tabs = computed<NavItem[]>(() => {
                             <Link
                                 :href="item.href"
                                 :aria-current="
-                                    isCurrentOrParentUrl(item.href)
-                                        ? 'page'
-                                        : undefined
+                                    isCurrentItem(item) ? 'page' : undefined
                                 "
                                 class="flex h-11 items-center gap-3 rounded-full px-3 text-md font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:text-primary"
                             >
