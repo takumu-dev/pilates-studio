@@ -9,6 +9,7 @@ import { locationNames, roleNames } from '@/modules/people/roles';
 import type { Change, LocationValue, RolesValue } from '@/modules/people/types';
 import { timeZoneNames } from '@/modules/places/names';
 import type { Location } from '@/modules/places/types';
+import { describeSalesChange } from '@/modules/sales/changes';
 import type { ClassTypeDetails } from '@/modules/schedule/types';
 import { history } from '@/routes';
 
@@ -26,6 +27,10 @@ const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
     location: () => t('people.history.location'),
     class_type: () => t('people.history.class_type'),
+    product: () => t('people.history.product'),
+    product_sale: () => t('people.history.product_sale'),
+    sale: () => t('people.history.sale'),
+    payment: () => t('people.history.payment'),
 };
 
 /** For example "Manajer, Dago". */
@@ -70,7 +75,7 @@ function describeClassType({
         : `${name}, ${t('schedule.minutes_count', { count: minutes })}`;
 }
 
-/** The person, the location or the class type that the change is about. */
+/** The person, the location, the class type or the product that the change is about. */
 function subject(change: Change): string | null | undefined {
     switch (change.kind) {
         case 'location':
@@ -78,6 +83,8 @@ function subject(change: Change): string | null | undefined {
                 ({ id }) => id === change.newValue.locationId,
             )?.name;
         case 'class_type':
+        case 'product':
+        case 'product_sale':
             return change.newValue.name;
         default:
             return change.person;
@@ -90,8 +97,10 @@ function describe(change: Change, time: 'oldValue' | 'newValue'): string {
             return describeLocation(change[time]);
         case 'class_type':
             return describeClassType(change[time]);
-        default:
+        case 'roles':
             return describeRoles(change[time]);
+        default:
+            return describeSalesChange(change, time, props.locations);
     }
 }
 </script>

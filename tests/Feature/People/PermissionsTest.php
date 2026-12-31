@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
+use Database\Factories\Modules\Sales\Models\InvoiceFactory;
+use Database\Factories\Modules\Sales\Models\ProductFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -45,6 +47,18 @@ dataset('permissions', [
     'see the class types' => ['GET', '/class-types', [Role::Owner]],
     'add a class type' => ['POST', '/class-types', [Role::Owner]],
     'change a class type' => ['PUT', '/class-types/{type}', [Role::Owner]],
+    'see the sales' => ['GET', '/sales', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'open the page of a sale' => ['GET', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'sell a package' => ['POST', '/sales/new/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see a complete sale' => ['GET', '/sales/{invoice}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see the products' => ['GET', '/products', [Role::Owner]],
+    'open the form for a new product' => ['GET', '/products/new', [Role::Owner]],
+    'add a product' => ['POST', '/products', [Role::Owner]],
+    'open the form for a change of a product' => ['GET', '/products/{product}', [Role::Owner]],
+    'change a product' => ['PUT', '/products/{product}', [Role::Owner]],
+    'stop the sale of a product' => ['DELETE', '/products/{product}/sale', [Role::Owner]],
+    'start the sale of a product again' => ['PUT', '/products/{product}/sale', [Role::Owner]],
+    'see the own invoices' => ['GET', '/invoices', [Role::Member]],
     'see the schedule' => ['GET', '/schedule', Role::cases()],
 ]);
 
@@ -62,6 +76,8 @@ test('only the roles with the permission can do this', function (string $method,
             '{type}' => ClassTypeFactory::new()->createOne()->id,
             '{location}' => $kemang,
             '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
+            '{product}' => ProductFactory::new()->validAt($kemang)->createOne()->id,
+            '{invoice}' => InvoiceFactory::new()->createOne(['location_id' => $kemang])->id,
         ]))->getStatusCode();
 
         // An empty form goes back with its errors, and this is not a refusal of the permission.
@@ -71,7 +87,7 @@ test('only the roles with the permission can do this', function (string $method,
 })->with('permissions');
 
 test('a visitor goes to the sign-in page', function (string $method, string $path) {
-    $this->call($method, strtr($path, ['{person}' => 1, '{member}' => 1, '{session}' => 1, '{type}' => 1, '{location}' => 1, '{room}' => 1]))->assertRedirect('/login');
+    $this->call($method, preg_replace('/\{\w+\}/', '1', $path))->assertRedirect('/login');
 })->with('permissions');
 
 test('a person with two roles can do what each role can do', function () {

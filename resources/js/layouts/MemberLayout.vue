@@ -35,7 +35,9 @@ const tabs = computed<NavItem[]>(() => [
 
 <template>
     <div class="flex min-h-svh flex-col">
-        <header class="sticky top-0 z-10 bg-background lg:border-b">
+        <header
+            class="sticky top-0 z-10 bg-background lg:border-b print:hidden"
+        >
             <div
                 class="mx-auto hidden h-18 max-w-[1120px] items-center gap-8 px-6 lg:flex"
             >
@@ -98,7 +100,7 @@ const tabs = computed<NavItem[]>(() => [
             <Link
                 v-if="back"
                 :href="back.href"
-                class="mb-1 -ml-1 hidden h-11 items-center gap-1 self-start font-semibold text-primary hover:underline lg:inline-flex"
+                class="mb-1 -ml-1 hidden h-11 items-center gap-1 self-start font-semibold text-primary hover:underline lg:inline-flex print:hidden"
             >
                 <ChevronLeft class="size-5" aria-hidden="true" />
                 {{ t('layout.back') }}
@@ -106,7 +108,7 @@ const tabs = computed<NavItem[]>(() => [
             <slot />
         </main>
 
-        <TabBar v-if="!back" :items="tabs" class="lg:hidden" />
+        <TabBar v-if="!back" :items="tabs" class="lg:hidden print:hidden" />
         <Toaster
             position="top-center"
             :container-aria-label="t('layout.messages')"

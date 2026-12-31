@@ -46,9 +46,9 @@ const tabs = computed<NavItem[]>(() => {
 
 <template>
     <div
-        class="min-h-svh md:grid md:grid-cols-[100px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]"
+        class="min-h-svh md:grid md:grid-cols-[100px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)] print:block"
     >
-        <aside class="hidden border-r bg-card md:block">
+        <aside class="hidden border-r bg-card md:block print:hidden">
             <TabBar :items="tabs" vertical class="lg:hidden" />
             <div
                 class="sticky top-0 hidden h-svh flex-col overflow-y-auto px-4 pt-4 pb-3 lg:flex"
@@ -100,7 +100,7 @@ const tabs = computed<NavItem[]>(() => {
         </aside>
 
         <div class="flex min-h-svh min-w-0 flex-col">
-            <header class="border-b bg-background">
+            <header class="border-b bg-background print:hidden">
                 <div
                     class="hidden h-18 items-center justify-end gap-4 px-6 md:flex lg:px-8"
                 >
@@ -153,7 +153,7 @@ const tabs = computed<NavItem[]>(() => {
                 <Link
                     v-if="back"
                     :href="back.href"
-                    class="-mt-2 -ml-1 hidden h-11 items-center gap-1 self-start font-semibold text-primary hover:underline md:inline-flex"
+                    class="-mt-2 -ml-1 hidden h-11 items-center gap-1 self-start font-semibold text-primary hover:underline md:inline-flex print:hidden"
                 >
                     <ChevronLeft class="size-5" aria-hidden="true" />
                     {{ t('layout.back') }}
@@ -161,7 +161,7 @@ const tabs = computed<NavItem[]>(() => {
                 <slot />
             </main>
 
-            <TabBar v-if="!back" :items="tabs" class="md:hidden" />
+            <TabBar v-if="!back" :items="tabs" class="md:hidden print:hidden" />
         </div>
         <Toaster
             position="top-center"

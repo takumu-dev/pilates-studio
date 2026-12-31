@@ -38,6 +38,7 @@ final readonly class UseCredit
                 'credit_batch_id' => $batchId,
                 'type' => CreditEntryType::Used,
                 'amount' => -1,
+                'made_by_id' => $memberId,
             ]);
         });
     }

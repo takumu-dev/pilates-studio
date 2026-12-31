@@ -6,12 +6,15 @@ use App\Models\User;
 use App\Modules\People\Data\Role;
 use App\Modules\Places\Models\Room;
 use App\Modules\Schedule\Models\Session;
+use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
+use Database\Factories\Modules\Sales\Models\ProductFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Page;
 
 // The tests with many connections are in this file, so that they do not run at the same time:
@@ -75,6 +78,31 @@ test('10 bookings at the same time with one credit give 1 booking, and the balan
 
     $this->actingAs($member)->get(route('bookings.create', $session->id))
         ->assertInertia(fn (Page $page) => $page->where('credits', 0));
+});
+
+test('20 sales at the same time at one location give 20 invoice numbers without a gap', function () {
+    $this->travelTo('2027-01-01 05:00:00');
+    $kemang = LocationFactory::new()->createOne(['invoice_code' => 'KMG'])->id;
+    $package = ProductFactory::new()->validAt($kemang)->createOne();
+    $staff = User::factory()->withRoles(Role::FrontDesk, $kemang)->createOne();
+    $members = User::factory()->count(20)->create()->all();
+    $sell = fn (User $member, string $key) => fn () => $this->actingAs($staff)->post("/sales/new/{$member->id}", [
+        'product' => $package->id, 'location' => $kemang, 'terms' => $package->toDetails()->fingerprint(), 'sale_key' => $key,
+    ]);
+
+    sendTogether(array_map(fn (User $member) => $sell($member, Str::uuid()->toString()), $members));
+
+    $numbers = array_column($this->actingAs($staff)->get('/sales')->inertiaProps('invoices'), 'number');
+    expect(collect($numbers)->sort()->values()->all())
+        ->toBe(array_map(fn (int $number): string => sprintf('KMG-2027-%04d', $number), range(1, 20)));
+
+    // One form that arrives 5 times at the same time is one sale.
+    $messages = sendTogether(array_fill(0, 5, $sell($members[0], Str::uuid()->toString())));
+    expect($messages)->toEqualCanonicalizing([
+        'no message' => 1,
+        'Penjualan ini sudah tercatat dengan invoice KMG-2027-0021. Tidak ada penjualan kedua.' => 4,
+    ]);
+    expect($this->actingAs($staff)->get('/sales')->inertiaProps('invoices'))->toHaveCount(21);
 });
 
 test('a member books a spot while a manager removes it: only one of them succeeds', function () {

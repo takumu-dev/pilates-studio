@@ -21,7 +21,11 @@ enum Permission: string
     case ManageRooms = 'manage_rooms';
     case ManageSessions = 'manage_sessions';
     case ManageSettings = 'manage_settings';
+    /** To sell a product and to record a payment. */
+    case Sell = 'sell';
+    case ManageProducts = 'manage_products';
     case BookForSelf = 'book_for_self';
+    case SeeOwnInvoices = 'see_own_invoices';
 
     /**
      * @return list<Role>
@@ -37,7 +41,10 @@ enum Permission: string
             self::ManageRooms => [Role::Owner, Role::Manager],
             self::ManageSessions => [Role::Owner, Role::Manager, Role::FrontDesk],
             self::ManageSettings => [Role::Owner],
+            self::Sell => [Role::Owner, Role::Manager, Role::FrontDesk],
+            self::ManageProducts => [Role::Owner],
             self::BookForSelf => [Role::Member],
+            self::SeeOwnInvoices => [Role::Member],
         };
     }
 }

@@ -7,14 +7,19 @@ import PersonAvatar from '@/components/PersonAvatar.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/texts';
+import CreditCount from '@/modules/credits/CreditCount.vue';
+import type { MemberCredits } from '@/modules/credits/types';
 import type { Member } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
 import { create, index, show } from '@/routes/members';
+import { create as sell } from '@/routes/sales';
 
 const props = defineProps<{
     search: string;
     members: Member[];
     hasMore: boolean;
+    /** The credits for each number of a member. */
+    credits: Record<number, MemberCredits[]>;
     locations: Location[];
 }>();
 
@@ -23,7 +28,7 @@ let timer: number | undefined;
 
 function find() {
     router.get(index.url(), text.value.trim() ? { search: text.value } : {}, {
-        only: ['search', 'members', 'hasMore'],
+        only: ['search', 'members', 'hasMore', 'credits'],
         preserveState: true,
         preserveScroll: true,
         replace: true,
@@ -111,7 +116,11 @@ function contact(member: Member): string {
             v-if="members.length > 0"
             class="divide-y overflow-hidden rounded-xl border bg-card"
         >
-            <li v-for="member in members" :key="member.id">
+            <li
+                v-for="member in members"
+                :key="member.id"
+                class="grid items-center md:grid-cols-[minmax(0,1fr)_auto]"
+            >
                 <Link
                     :href="show(member.id)"
                     class="flex items-center gap-3 px-4 py-3 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
@@ -129,6 +138,23 @@ function contact(member: Member): string {
                         }}</span>
                     </span>
                 </Link>
+                <div
+                    class="flex items-center justify-between gap-5 px-4 max-md:pb-3"
+                >
+                    <CreditCount
+                        :credits="credits[member.id] ?? []"
+                        class="md:w-36"
+                    />
+                    <Button variant="outline" size="sm" as-child>
+                        <Link
+                            :href="sell(member.id)"
+                            :aria-label="
+                                t('sales.sale.title', { name: member.name })
+                            "
+                            >{{ t('sales.sell') }}</Link
+                        >
+                    </Button>
+                </div>
             </li>
         </ul>
         <section

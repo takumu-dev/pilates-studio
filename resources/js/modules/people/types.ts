@@ -1,4 +1,5 @@
 import type { Location, LocationDetails } from '@/modules/places/types';
+import type { SalesChange } from '@/modules/sales/types';
 import type { ClassTypeDetails } from '@/modules/schedule/types';
 
 export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
@@ -14,7 +15,10 @@ export type Permission =
     | 'manage_rooms'
     | 'manage_sessions'
     | 'manage_settings'
-    | 'book_for_self';
+    | 'sell'
+    | 'manage_products'
+    | 'book_for_self'
+    | 'see_own_invoices';
 
 export type Access = {
     roles: Role[];
@@ -71,4 +75,5 @@ export type Change = {
           oldValue: Partial<ClassTypeDetails>;
           newValue: ClassTypeDetails;
       }
+    | SalesChange
 );

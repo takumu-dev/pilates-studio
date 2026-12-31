@@ -21,7 +21,7 @@ final class BookingSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->callOnce([CreditsSeeder::class, ScheduleSeeder::class]);
+        $this->callOnce([SalesSeeder::class, ScheduleSeeder::class]);
 
         $location = resolve(ListLocations::class)->get()[0];
         $tomorrow = resolve(FindLocalDay::class)->get($location->id)->addDays(1);
