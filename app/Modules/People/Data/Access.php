@@ -45,6 +45,15 @@ final readonly class Access
         return array_values(array_filter($this->roles, fn (Role $role): bool => $role->isInTeam()));
     }
 
+    /**
+     * A person who does not work in the studio, for example after the last day of work, can only use
+     * the pages of a member.
+     */
+    public function usesMemberPages(): bool
+    {
+        return $this->has(Role::Member) || $this->teamRoles() === [];
+    }
+
     public function needsTwoFactor(): bool
     {
         return array_any($this->roles, fn (Role $role): bool => $role->needsTwoFactor());

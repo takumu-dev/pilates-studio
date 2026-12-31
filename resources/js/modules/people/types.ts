@@ -7,6 +7,7 @@ export type Role = TeamRole | 'member';
 export type Permission =
     | 'manage_team'
     | 'manage_managers'
+    | 'manage_members'
     | 'see_history'
     | 'manage_locations'
     | 'manage_rooms'
@@ -30,6 +31,23 @@ export type TeamPerson = {
     invitedAt: string | null;
     canChange: boolean;
     canChangeRoles: boolean;
+};
+
+export type Member = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    homeLocationId: number | null;
+    isEmailConfirmed: boolean;
+};
+
+export type MemberAccount = {
+    language: 'id' | 'en';
+    /** The member did not set the first password yet. */
+    isInvited: boolean;
+    consentAt: string | null;
+    memberSince: string | null;
 };
 
 export type RolesValue = { roles: TeamRole[]; locationIds: number[] };

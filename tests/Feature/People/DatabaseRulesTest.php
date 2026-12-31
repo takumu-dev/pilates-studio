@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\People\Models\ChangeFactory;
+use Database\Factories\Modules\People\Models\ConsentFactory;
 use Database\Factories\Modules\People\Models\OwnLocationFactory;
 use Database\Factories\Modules\People\Models\RoleAssignmentFactory;
 use Illuminate\Database\QueryException;
@@ -47,4 +48,21 @@ test('the database refuses the same role or the same location a second time', fu
         ->toThrow(UniqueConstraintViolationException::class);
     expect(fn () => DB::transaction(fn () => OwnLocationFactory::new()->create(['person_id' => $user->id, 'location_id' => $own->location_id])))
         ->toThrow(UniqueConstraintViolationException::class);
+});
+
+test('the database keeps one consent for each version, and only for a person who exists', function () {
+    // The factory also makes a consent for the new user.
+    $user = User::factory()->create();
+
+    expect(fn () => DB::transaction(fn () => ConsentFactory::new()->create(['person_id' => $user->id])))
+        ->toThrow(UniqueConstraintViolationException::class);
+    expect(fn () => DB::transaction(fn () => ConsentFactory::new()->create(['person_id' => 999_999])))
+        ->toThrow(QueryException::class, 'consents_person_id_foreign');
+});
+
+test('the database refuses a home location that does not exist', function () {
+    $user = User::factory()->create();
+
+    expect(fn () => DB::transaction(fn () => DB::table('users')->where('id', $user->id)->update(['home_location_id' => 999_999])))
+        ->toThrow(QueryException::class, 'users_home_location_id_foreign');
 });

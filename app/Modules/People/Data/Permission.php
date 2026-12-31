@@ -15,6 +15,7 @@ enum Permission: string
 {
     case ManageTeam = 'manage_team';
     case ManageManagers = 'manage_managers';
+    case ManageMembers = 'manage_members';
     case SeeHistory = 'see_history';
     case ManageLocations = 'manage_locations';
     case ManageRooms = 'manage_rooms';
@@ -28,6 +29,7 @@ enum Permission: string
         return match ($this) {
             self::ManageTeam => [Role::Owner, Role::Manager],
             self::ManageManagers => [Role::Owner],
+            self::ManageMembers => [Role::Owner, Role::Manager, Role::FrontDesk],
             self::SeeHistory => [Role::Owner],
             self::ManageLocations => [Role::Owner],
             self::ManageRooms => [Role::Owner, Role::Manager],

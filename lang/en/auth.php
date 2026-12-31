@@ -7,6 +7,8 @@ return [
     'email' => 'Email address',
     'password_label' => 'Password',
     'password_again' => 'Repeat the password',
+    'password_help' => 'Use :min characters or more.',
+    'password_help_strong' => 'Use :min characters or more, with a capital letter, a small letter, a digit and a symbol.',
     'show_password' => 'Show password',
     'hide_password' => 'Hide password',
     'log_in' => [
@@ -18,11 +20,15 @@ return [
     'register' => [
         'title' => 'Create account',
         'have_account' => 'Already have an account?',
+        'step' => 'Step :step of 2',
+        'email_help' => 'We send booking confirmations and invoices to this address.',
+        'next' => 'Continue',
     ],
     'forgot_password' => [
         'title' => 'Forgot password',
         'description' => 'Enter your email. We send a link to set a new password.',
         'send' => 'Send link',
+        'sent' => 'Check your email',
         'back' => 'Back to log in',
     ],
     'reset_password' => [
@@ -37,7 +43,9 @@ return [
     ],
     'verify_email' => [
         'title' => 'Check your email',
-        'description' => 'We sent a link to your email address. Open the link to activate your account.',
+        'description' => 'We sent a link to :email. Open the link to activate your account.',
+        'until_then' => 'You can see the schedule now. You can book and buy after you confirm your email address.',
+        'see_schedule' => 'See the schedule',
         'sent' => 'We sent a new link to your email address.',
         'send_again' => 'Send the email again',
     ],

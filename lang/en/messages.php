@@ -22,4 +22,10 @@ return [
         'button' => 'Accept the invitation',
         'note' => 'If you do not know this studio, ignore this email.',
     ],
+    'member_invitation' => [
+        'subject' => 'Your account at our studio',
+        'text' => 'The studio made an account for you. With this button you set your password. Then you can see the schedule and book sessions. The link works for :days days.',
+        'button' => 'Set a password',
+        'note' => 'If you do not know this studio, ignore this email.',
+    ],
 ];

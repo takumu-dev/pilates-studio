@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import { languages } from '@/lib/languages';
 import { t } from '@/lib/texts';
 import { update } from '@/routes/language';
-
-// The name of a language is always in this language, so that each visitor can find it.
-const languages = [
-    { value: 'id', label: 'ID', name: 'Bahasa Indonesia' },
-    { value: 'en', label: 'EN', name: 'English' },
-];
 
 const page = usePage();
 </script>

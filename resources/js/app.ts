@@ -8,7 +8,9 @@ import { initializeFlashToast } from '@/lib/flashToast';
 const signInPages = [
     'Welcome',
     'people/AcceptInvitation',
+    'people/Consent',
     'people/InvitationExpired',
+    'people/Privacy',
     'people/RecoveryCodes',
     'people/TwoFactorSetup',
 ];

@@ -14,6 +14,13 @@ return [
         'description' => 'Ubah nama dan email Anda',
         'email_not_confirmed' => 'Anda belum mengonfirmasi email Anda.',
     ],
+    'privacy' => [
+        'title' => 'Data pribadi',
+        'consent' => 'Persetujuan',
+        'version' => ':day, versi :version',
+        'read' => 'Baca',
+        'help' => 'Untuk salinan atau penghapusan data, hubungi studio.',
+    ],
     'language' => [
         'title' => 'Bahasa',
         'description' => 'Bahasa halaman dan email',
