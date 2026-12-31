@@ -119,6 +119,13 @@ test('an instructor first sees the own location', function () {
     $this->get('/schedule')->assertInertia(fn (Page $page) => $page->where('locationId', $dago)->has('locations', 2));
 });
 
+test('a member first sees the home location', function () {
+    $dago = LocationFactory::new()->createOne()->id;
+    $this->actingAs(User::factory()->createOne(['home_location_id' => $dago]));
+
+    $this->get('/schedule')->assertInertia(fn (Page $page) => $page->where('locationId', $dago)->has('locations', 2));
+});
+
 test('staff see the full week of the day, from Monday to Sunday', function () {
     $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $this->kemang)->createOne());
     sessionAt($this->room, '2026-12-27 16:09:59');

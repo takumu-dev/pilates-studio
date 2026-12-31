@@ -53,7 +53,7 @@ final class ScheduleController extends Controller
             return $this->week($request, $locations);
         }
 
-        $location = $request->location($locations, $access->locationIds[0] ?? null);
+        $location = $request->location($locations, $access->locationIds[0] ?? $user->home_location_id);
         $days = $location === null ? [] : $this->days($location->today, self::DAYS);
         $chosen = (string) $request->day();
         $day = array_find($days, fn (LocalDay $day): bool => (string) $day === $chosen) ?? $location?->today;
