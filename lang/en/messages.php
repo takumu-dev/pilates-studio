@@ -22,4 +22,16 @@ return [
         'button' => 'Accept the invitation',
         'note' => 'If you do not know this studio, ignore this email.',
     ],
+    'invoice' => [
+        'subject' => 'Invoice :number',
+        'text' => 'This is the invoice :number of the studio, with a total of :total. The price includes tax.',
+        'button' => 'Open the invoice',
+        'note' => 'You can print the invoice from this page.',
+    ],
+    'payment_received' => [
+        'subject' => 'Payment received for the invoice :number',
+        'text' => 'The studio received your payment of :total. Your credits are active.',
+        'button' => 'See the payment',
+        'note' => 'If you did not buy anything, contact the studio.',
+    ],
 ];

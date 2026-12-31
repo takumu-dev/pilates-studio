@@ -18,8 +18,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $credit_batch_id
  * @property CreditEntryType $type
  * @property int $amount
+ * @property int|null $made_by_id null when the application made the entry
  */
-#[Fillable(['credit_batch_id', 'type', 'amount'])]
+#[Fillable(['credit_batch_id', 'type', 'amount', 'made_by_id'])]
 final class CreditEntry extends Model
 {
     /** @use HasFactory<CreditEntryFactory> */

@@ -22,4 +22,16 @@ return [
         'button' => 'Terima undangan',
         'note' => 'Jika Anda tidak mengenal studio ini, abaikan email ini.',
     ],
+    'invoice' => [
+        'subject' => 'Invoice :number',
+        'text' => 'Ini invoice :number dari studio, dengan total :total. Harga sudah termasuk pajak.',
+        'button' => 'Buka invoice',
+        'note' => 'Anda bisa mencetak invoice dari halaman itu.',
+    ],
+    'payment_received' => [
+        'subject' => 'Pembayaran diterima untuk invoice :number',
+        'text' => 'Studio menerima pembayaran Anda sebesar :total. Kredit Anda sudah aktif.',
+        'button' => 'Lihat pembayaran',
+        'note' => 'Jika Anda tidak membeli apa pun, hubungi studio.',
+    ],
 ];

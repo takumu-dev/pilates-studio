@@ -118,7 +118,7 @@ final readonly class BookSpot
 
 - An action that writes more than one row, or that checks before it writes, does all its work in one `DB::transaction()`. A refusal then undoes everything.
 - Rules that two requests can break at the same time are also in the database, as a unique index, an exclusion constraint or a check. The action catches the error of the database outside the transaction and throws a `Refusal`. After such an error, PostgreSQL accepts no more commands in the same transaction.
-- All locks use the same order: **room, session, owner roles, member, purchase**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
+- All locks use the same order: **room, session, owner roles, member, product, purchase, invoice, invoice counter**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
 - Each module locks only its own rows. An action of a different module asks for the lock through a public action.
 - After the last lock, read the state again. The data from before the lock can be old.
 - A job starts only after the transaction is complete. **[checked]** An email is different: see the next section.
@@ -162,6 +162,7 @@ $this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, 
 ## Money, time and days
 
 - Money is a whole number of rupiah, in the type `App\Support\Rupiah`. There are no decimals. The column has the type `bigInteger`, and its name ends with `_rupiah`.
+- The page shows an amount with `rupiah()` from `@/lib/rupiah`, and a day with `dayText()` or `dayRange()` from `@/lib/localTime`.
 - A calculation with a percentage uses whole numbers and rounds one time, at the end.
 - `float()` and `double()` columns are not permitted, because they round their values. **[checked]**
 - A time is in UTC, in the database and in PHP. The column has the type `timestamp`, and its name ends with `_at`.

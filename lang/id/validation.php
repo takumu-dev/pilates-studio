@@ -172,5 +172,12 @@ return [
         'roles.*' => 'peran',
         'locations' => 'lokasi',
         'locations.*' => 'lokasi',
+        'credit_kind' => 'jenis kredit',
+        'credits' => 'jumlah kredit',
+        'valid_days' => 'masa berlaku',
+        'price' => 'harga',
+        'product' => 'produk',
+        'location' => 'lokasi',
+        'sale_key' => 'nomor formulir',
     ],
 ];

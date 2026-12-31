@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Database\Factories\Modules\Sales\Models;
 
 use App\Models\User;
+use App\Modules\Credits\Data\CreditKind;
 use App\Modules\Sales\Models\Purchase;
+use App\Support\Rupiah;
+use Database\Factories\Modules\Places\Models\LocationFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,6 +27,13 @@ final class PurchaseFactory extends Factory
     {
         return [
             'member_id' => User::factory(),
+            'product_id' => ProductFactory::new(),
+            'location_id' => LocationFactory::new(),
+            'product_name' => '10 Kelas',
+            'credit_kind' => CreditKind::Group,
+            'credits' => 10,
+            'valid_days' => 60,
+            'price_rupiah' => Rupiah::fromInt(2_250_000),
         ];
     }
 }

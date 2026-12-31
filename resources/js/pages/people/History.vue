@@ -8,6 +8,7 @@ import { t } from '@/lib/texts';
 import { locationNames, roleNames } from '@/modules/people/roles';
 import type { Change, RolesValue } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
+import { describeSalesChange } from '@/modules/sales/changes';
 import { history } from '@/routes';
 
 const props = defineProps<{
@@ -22,13 +23,30 @@ const timeZone = computed(() => props.locations[0]?.timeZone ?? 'UTC');
 /** The name of each kind of change. */
 const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
+    product: () => t('people.history.product'),
+    product_sale: () => t('people.history.product_sale'),
+    sale: () => t('people.history.sale'),
+    payment: () => t('people.history.payment'),
 };
 
 /** For example "Manajer, Dago". */
-function describe({ roles, locationIds }: RolesValue): string {
+function describeRoles({ roles, locationIds }: RolesValue): string {
     return roles.length === 0
         ? t('people.history.no_role')
         : `${roleNames(roles)}, ${locationNames(roles, locationIds, props.locations)}`;
+}
+
+/** The person or the product that the change is about. */
+function subject(change: Change): string | null {
+    return change.kind === 'product' || change.kind === 'product_sale'
+        ? change.newValue.name
+        : change.person;
+}
+
+function describe(change: Change, time: 'oldValue' | 'newValue'): string {
+    return change.kind === 'roles'
+        ? describeRoles(change[time])
+        : describeSalesChange(change, time, props.locations);
 }
 </script>
 
@@ -99,20 +117,20 @@ function describe({ roles, locationIds }: RolesValue): string {
                             kinds[change.kind]()
                         }}</span>
                         <span class="block text-sm text-muted-foreground">{{
-                            change.person
+                            subject(change)
                         }}</span>
                     </span>
                     <span role="cell">
                         <span class="mr-1 text-muted-foreground lg:hidden">{{
                             `${t('people.history.before')}:`
                         }}</span>
-                        {{ describe(change.oldValue) }}
+                        {{ describe(change, 'oldValue') }}
                     </span>
                     <span role="cell">
                         <span class="mr-1 text-muted-foreground lg:hidden">{{
                             `${t('people.history.after')}:`
                         }}</span>
-                        {{ describe(change.newValue) }}
+                        {{ describe(change, 'newValue') }}
                     </span>
                 </div>
             </div>

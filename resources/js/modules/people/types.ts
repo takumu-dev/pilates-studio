@@ -1,11 +1,18 @@
 import type { Location } from '@/modules/places/types';
+import type { SalesChange } from '@/modules/sales/types';
 
 export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
 export type Role = TeamRole | 'member';
 
 /** What a user can do. The server has the same list, and refuses what a page hides. */
 export type Permission =
-    'manage_team' | 'manage_managers' | 'see_history' | 'book_for_self';
+    | 'manage_team'
+    | 'manage_managers'
+    | 'see_history'
+    | 'sell'
+    | 'manage_products'
+    | 'book_for_self'
+    | 'see_own_invoices';
 
 export type Access = {
     roles: Role[];
@@ -31,10 +38,17 @@ export type RolesValue = { roles: TeamRole[]; locationIds: number[] };
 
 export type Change = {
     id: number;
-    kind: 'roles';
     changedAt: string;
     changedBy: string | null;
     person: string | null;
-    oldValue: RolesValue;
-    newValue: RolesValue;
+} & (
+    { kind: 'roles'; oldValue: RolesValue; newValue: RolesValue } | SalesChange
+);
+
+export type Member = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    isEmailConfirmed: boolean;
 };

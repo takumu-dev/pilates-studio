@@ -12,4 +12,12 @@ enum ChangeKind: string
 {
     /** The values are {"roles": ["front_desk"], "locationIds": [2]}. */
     case Roles = 'roles';
+    /** The values are all terms of the product, for example {"name": "10 Kelas", "price": 2250000}. */
+    case Product = 'product';
+    /** The values are {"name": "10 Kelas", "isOnSale": false}. */
+    case ProductSale = 'product_sale';
+    /** The new value is {"invoice": "KMG-2027-0001", "product": "10 Kelas", "total": 2250000, "locationId": 1}. */
+    case Sale = 'sale';
+    /** The new value is {"invoice": "KMG-2027-0001", "amount": 2250000, "method": "front_desk", "receivedOn": "2027-01-02"}. */
+    case Payment = 'payment';
 }

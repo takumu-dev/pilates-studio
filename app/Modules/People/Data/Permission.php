@@ -16,7 +16,11 @@ enum Permission: string
     case ManageTeam = 'manage_team';
     case ManageManagers = 'manage_managers';
     case SeeHistory = 'see_history';
+    /** To sell a product and to record a payment. */
+    case Sell = 'sell';
+    case ManageProducts = 'manage_products';
     case BookForSelf = 'book_for_self';
+    case SeeOwnInvoices = 'see_own_invoices';
 
     /**
      * @return list<Role>
@@ -27,7 +31,10 @@ enum Permission: string
             self::ManageTeam => [Role::Owner, Role::Manager],
             self::ManageManagers => [Role::Owner],
             self::SeeHistory => [Role::Owner],
+            self::Sell => [Role::Owner, Role::Manager, Role::FrontDesk],
+            self::ManageProducts => [Role::Owner],
             self::BookForSelf => [Role::Member],
+            self::SeeOwnInvoices => [Role::Member],
         };
     }
 }
