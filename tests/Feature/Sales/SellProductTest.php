@@ -12,6 +12,7 @@ use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
 use Database\Factories\Modules\Sales\Models\ProductFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Page;
@@ -252,6 +253,17 @@ test('the invoice numbers of a location have no gap and start again each year', 
 
     $this->travelTo('2026-12-31 17:00:00');
     expect(soldInvoice(sell())['number'])->toBe('KMG-2027-0001');
+});
+
+test('a sale that fails at its last step leaves nothing, also no used invoice number', function () {
+    DB::statement('ALTER TABLE payments ADD CONSTRAINT no_payment CHECK (false)');
+    sell()->assertServerError();
+    DB::statement('ALTER TABLE payments DROP CONSTRAINT no_payment');
+
+    expect($this->actingAs($this->rani)->get('/sales')->inertiaProps('invoices'))->toBe([])
+        ->and(sentEmails())->toBe([])
+        ->and(groupCredits($this->sari))->toBe(0)
+        ->and(soldInvoice(sell())['number'])->toBe('KMG-2026-0001');
 });
 
 test('the member gets the invoice and the message about the payment by email', function () {
