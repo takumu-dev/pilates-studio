@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\People\Actions;
 
 use App\Models\User;
+use App\Modules\People\Data\Access;
 use App\Modules\People\Data\AddPersonToTeamRefusal;
 use App\Modules\People\Data\Role;
 use App\Modules\People\Data\TeamPerson;
@@ -49,11 +50,12 @@ final readonly class AddPersonToTeam
                     $this->checkAccount($userId, $person);
                 }
 
-                $isNew = $person === null
-                    || ($person->password === null && $this->findAccess->get($person->id)->teamRoles() === []);
+                $access = $person === null ? new Access([], []) : $this->findAccess->get($person->id);
+                $isNew = $person?->password === null && $access->teamRoles() === [];
                 $person ??= new User(['email' => $email, 'language' => Language::Indonesian]);
 
-                if ($isNew) {
+                // The front desk already asked an invited member for the name and the phone number.
+                if ($isNew && ! $access->has(Role::Member)) {
                     $person->fill(['name' => $name, 'phone' => $phone])->save();
                 }
 

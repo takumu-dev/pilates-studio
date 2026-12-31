@@ -14,6 +14,13 @@ return [
         'description' => 'Change your name and email address',
         'email_not_confirmed' => 'You did not confirm your email address yet.',
     ],
+    'privacy' => [
+        'title' => 'Personal data',
+        'consent' => 'Consent',
+        'version' => ':day, version :version',
+        'read' => 'Read',
+        'help' => 'For a copy or the deletion of your data, contact the studio.',
+    ],
     'language' => [
         'title' => 'Language',
         'description' => 'The language of the pages and the emails',

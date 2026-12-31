@@ -4,43 +4,60 @@ declare(strict_types=1);
 
 namespace App\Actions\Fortify;
 
+use App\Concerns\ConsentValidationRules;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
-use App\Modules\People\Actions\MakeMember;
+use App\Modules\People\Actions\JoinAsMember;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\ValidatedInput;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 final class CreateNewUser implements CreatesNewUsers
 {
-    use PasswordValidationRules, ProfileValidationRules;
+    use ConsentValidationRules, PasswordValidationRules, ProfileValidationRules;
 
-    public function __construct(private readonly MakeMember $makeMember) {}
+    public function __construct(private readonly JoinAsMember $joinAsMember) {}
 
     /**
-     * Validate and create a newly registered user.
+     * Makes the account of a member. The page sends the data and the consent together, so the
+     * application has no data of a person who did not agree.
      *
      * @param  array<mixed>  $input
      */
     #[\Override]
     public function create(array $input): User
     {
-        Validator::make($input, [
+        $data = new ValidatedInput(Validator::make($input, [
             ...$this->profileRules(),
-            'password' => $this->passwordRules(),
-        ])->validate();
+            'phone' => ['required', ...$this->phoneRules()],
+            'home_location_id' => $this->homeLocationRules(),
+            'password' => $this->passwordRules(isTypedTwice: false),
+            'consent' => $this->consentRules(),
+        ])->validate());
 
-        return DB::transaction(function () use ($input): User {
-            $user = User::query()->create([
-                'name' => $input['name'],
-                'email' => $input['email'],
-                'language' => app()->getLocale(),
-                'password' => $input['password'],
+        try {
+            return DB::transaction(function () use ($data): User {
+                $user = User::query()->create([
+                    'name' => $data->string('name')->value(),
+                    'email' => $data->string('email')->value(),
+                    'phone' => $data->string('phone')->value(),
+                    'language' => app()->getLocale(),
+                    'password' => $data->string('password')->value(),
+                ]);
+                $this->joinAsMember->handle($user->id, $this->homeLocationIn($data));
+
+                return $user->refresh();
+            });
+        } catch (UniqueConstraintViolationException) {
+            // A different request made an account with this address at the same time.
+            throw ValidationException::withMessages([
+                'email' => __('validation.unique', ['attribute' => Lang::string('auth.email')]),
             ]);
-            $this->makeMember->handle($user->id);
-
-            return $user;
-        });
+        }
     }
 }

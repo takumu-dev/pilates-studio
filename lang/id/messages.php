@@ -22,4 +22,10 @@ return [
         'button' => 'Terima undangan',
         'note' => 'Jika Anda tidak mengenal studio ini, abaikan email ini.',
     ],
+    'member_invitation' => [
+        'subject' => 'Akun Anda di studio kami',
+        'text' => 'Studio membuat akun untuk Anda. Dengan tombol ini Anda membuat kata sandi, lalu Anda bisa melihat jadwal dan booking kelas. Tautan berlaku selama :days hari.',
+        'button' => 'Buat kata sandi',
+        'note' => 'Jika Anda tidak mengenal studio ini, abaikan email ini.',
+    ],
 ];

@@ -8,7 +8,8 @@ use App\Modules\Schedule\Http\ScheduleController;
 use App\Modules\Schedule\Http\SessionController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// A member sees the schedule before the email check, but cannot book.
+Route::middleware('auth')->group(function () {
     Route::get('schedule', ScheduleController::class)->name('schedule');
 });
 

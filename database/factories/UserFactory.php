@@ -7,6 +7,7 @@ namespace Database\Factories;
 use App\Models\User;
 use App\Modules\People\Data\Role;
 use App\Support\Language;
+use Database\Factories\Modules\People\Models\ConsentFactory;
 use Database\Factories\Modules\People\Models\OwnLocationFactory;
 use Database\Factories\Modules\People\Models\RoleAssignmentFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -46,13 +47,21 @@ final class UserFactory extends Factory
     }
 
     /**
-     * Each account is a member, unless the test selects other roles.
+     * Each account is a member who gave consent, unless the test selects something different.
      */
     #[\Override]
     public function configure(): static
     {
         return $this->afterCreating(function (User $user): void {
             RoleAssignmentFactory::new()->createOne(['person_id' => $user->id, 'role' => Role::Member]);
+            ConsentFactory::new()->createOne(['person_id' => $user->id]);
+        });
+    }
+
+    public function withoutConsent(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            ConsentFactory::new()->newModel()->newQuery()->where('person_id', $user->id)->delete();
         });
     }
 
@@ -81,7 +90,7 @@ final class UserFactory extends Factory
      */
     public function invited(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->withoutConsent()->state(fn (array $attributes) => [
             'email_verified_at' => null,
             'password' => null,
             'invited_at' => now(),

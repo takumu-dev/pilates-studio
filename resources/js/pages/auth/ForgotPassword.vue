@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { ChevronLeft, CircleCheck } from '@lucide/vue';
 import FormField from '@/components/FormField.vue';
-import SuccessAlert from '@/components/SuccessAlert.vue';
 import TextLink from '@/components/TextLink.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -24,8 +25,6 @@ defineProps<{
 
 <template>
     <Head :title="t('auth.forgot_password.title')" />
-
-    <SuccessAlert v-if="status">{{ status }}</SuccessAlert>
 
     <Form
         v-slot="{ errors, processing }"
@@ -55,7 +54,13 @@ defineProps<{
         </Button>
     </Form>
 
-    <TextLink :href="login()" class="justify-self-center">{{
-        t('auth.forgot_password.back')
-    }}</TextLink>
+    <Alert v-if="status" variant="success">
+        <CircleCheck aria-hidden="true" />
+        <AlertTitle>{{ t('auth.forgot_password.sent') }}</AlertTitle>
+        <AlertDescription>{{ status }}</AlertDescription>
+    </Alert>
+    <TextLink :href="login()" class="gap-2 justify-self-start">
+        <ChevronLeft class="size-5" aria-hidden="true" />
+        {{ t('auth.forgot_password.back') }}
+    </TextLink>
 </template>

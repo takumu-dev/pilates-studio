@@ -172,6 +172,8 @@ return [
         'roles.*' => 'peran',
         'locations' => 'lokasi',
         'locations.*' => 'lokasi',
+        'home_location_id' => 'lokasi utama',
+        'consent' => 'persetujuan',
         'address' => 'alamat',
         'time_zone' => 'zona waktu',
         'tax_name' => 'nama pajak',

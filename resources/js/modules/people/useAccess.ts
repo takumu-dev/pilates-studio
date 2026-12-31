@@ -21,6 +21,10 @@ export function useAccess() {
         needsTwoFactor: computed(() =>
             teamRoles.value.some((role) => ['owner', 'manager'].includes(role)),
         ),
+        /** It is empty for an owner, who has all locations. */
+        ownLocationIds: computed(() =>
+            access.value.locations.map(({ id }) => id),
+        ),
         /** It is empty for a member who does not work in the studio. */
         roleNames: computed(() => roleNames(teamRoles.value)),
         locationNames: computed(() =>

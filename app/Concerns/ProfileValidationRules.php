@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Concerns;
 
 use App\Models\User;
+use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\ValidatedInput;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use Illuminate\Validation\Rules\Unique;
 
 trait ProfileValidationRules
@@ -32,6 +35,23 @@ trait ProfileValidationRules
     protected function phoneRules(): array
     {
         return ['string', 'max:30', 'regex:/^\+?[0-9]([ -]?[0-9]){6,14}$/'];
+    }
+
+    /**
+     * A new studio has no location: the owner makes an account first, and then adds the locations.
+     *
+     * @return list<In|string>
+     */
+    protected function homeLocationRules(): array
+    {
+        $locationIds = array_column(resolve(ListLocations::class)->get(), 'id');
+
+        return $locationIds === [] ? ['exclude'] : ['required', 'integer', Rule::in($locationIds)];
+    }
+
+    protected function homeLocationIn(ValidatedInput $data): ?int
+    {
+        return $data->has('home_location_id') ? $data->integer('home_location_id') : null;
     }
 
     /**
