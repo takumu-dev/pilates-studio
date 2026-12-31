@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
+import { spotKindNames } from '@/modules/places/names';
 import type { Room, Spot } from '@/modules/places/types';
 import type { Session } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
@@ -44,10 +45,6 @@ const own = computed(() =>
     props.room.spots.find((spot) => spot.id === props.ownSpotId),
 );
 
-function kind(spot: Spot): string {
-    return spot.kind === 'reformer' ? t('booking.reformer') : t('booking.mat');
-}
-
 function state(spot: Spot): string {
     if (spot === own.value) {
         return t('booking.yours');
@@ -59,7 +56,7 @@ function state(spot: Spot): string {
 function description(spot: Spot): string {
     return t('booking.spot_description', {
         label: spot.label,
-        kind: kind(spot),
+        kind: spotKindNames[spot.kind](),
         row: spot.row,
         column: spot.column,
         state: state(spot),
@@ -86,11 +83,11 @@ function description(spot: Spot): string {
         </header>
 
         <section
-            :aria-label="t('booking.room_map')"
+            :aria-label="t('places.room_map')"
             class="overflow-x-auto rounded-xl bg-floor p-3"
         >
             <p class="mb-3 text-center text-sm font-semibold text-wood-ink">
-                {{ t('booking.front_of_room') }}
+                {{ t('places.front_of_room') }}
             </p>
             <div
                 class="grid gap-2"
@@ -145,7 +142,8 @@ function description(spot: Spot): string {
                         t('booking.own_spot', { spot: own.label })
                     }}</template>
                     <template v-else-if="chosen"
-                        >{{ kind(chosen) }} {{ chosen.label }}</template
+                        >{{ spotKindNames[chosen.kind]() }}
+                        {{ chosen.label }}</template
                     >
                 </p>
                 <p class="text-muted-foreground">

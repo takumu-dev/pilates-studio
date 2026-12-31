@@ -1,11 +1,16 @@
-import type { Location } from '@/modules/places/types';
+import type { Location, LocationDetails } from '@/modules/places/types';
 
 export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
 export type Role = TeamRole | 'member';
 
 /** What a user can do. The server has the same list, and refuses what a page hides. */
 export type Permission =
-    'manage_team' | 'manage_managers' | 'see_history' | 'book_for_self';
+    | 'manage_team'
+    | 'manage_managers'
+    | 'see_history'
+    | 'manage_locations'
+    | 'manage_rooms'
+    | 'book_for_self';
 
 export type Access = {
     roles: Role[];
@@ -29,12 +34,15 @@ export type TeamPerson = {
 
 export type RolesValue = { roles: TeamRole[]; locationIds: number[] };
 
+/** Only the fields that changed. */
+export type LocationValue = { locationId: number } & Partial<LocationDetails>;
+
 export type Change = {
     id: number;
-    kind: 'roles';
     changedAt: string;
     changedBy: string | null;
     person: string | null;
-    oldValue: RolesValue;
-    newValue: RolesValue;
-};
+} & (
+    | { kind: 'roles'; oldValue: RolesValue; newValue: RolesValue }
+    | { kind: 'location'; oldValue: LocationValue; newValue: LocationValue }
+);

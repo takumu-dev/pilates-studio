@@ -24,6 +24,7 @@ const spots = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6'];
                 <SpotPicture
                     v-for="spot in spots"
                     :key="spot"
+                    kind="reformer"
                     :label="spot"
                     :selected="spot === 'R5'"
                     class="h-[190px]"
