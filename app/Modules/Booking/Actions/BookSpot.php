@@ -31,15 +31,17 @@ final readonly class BookSpot
     ) {}
 
     /**
+     * @param  int  $version  the version of the session that the member saw
+     *
      * @throws Refusal
      */
-    public function handle(int $sessionId, int $spotId, int $memberId): SpotData
+    public function handle(int $sessionId, int $version, int $spotId, int $memberId): SpotData
     {
         // The room of a session never changes.
         $roomId = $this->findSession->get($sessionId)->roomId;
 
         try {
-            return DB::transaction(function () use ($sessionId, $roomId, $spotId, $memberId): SpotData {
+            return DB::transaction(function () use ($sessionId, $version, $roomId, $spotId, $memberId): SpotData {
                 // If not, a manager can remove the spot at the same time.
                 $this->holdRoomMap->handle($roomId);
                 // If not, staff can change or cancel the session at the same time.
@@ -51,6 +53,11 @@ final readonly class BookSpot
 
                 if ($session->startsAt->isPast()) {
                     throw new Refusal(BookSpotRefusal::SessionStarted);
+                }
+
+                // If not, a member can pay for a time that was not on the page.
+                if ($session->version !== $version) {
+                    throw new Refusal(BookSpotRefusal::SessionChanged);
                 }
 
                 $spot = $this->findSpot($roomId, $spotId);

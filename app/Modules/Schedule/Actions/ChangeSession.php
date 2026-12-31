@@ -10,7 +10,6 @@ use App\Modules\Places\Queries\FindLocalDay;
 use App\Modules\Places\Queries\FindLocation;
 use App\Modules\Places\Queries\FindRoom;
 use App\Modules\Schedule\Data\ChangeSessionRefusal;
-use App\Modules\Schedule\Data\Overlap;
 use App\Modules\Schedule\Data\SessionChange;
 use App\Modules\Schedule\Data\TimeSpan;
 use App\Modules\Schedule\Models\Session;
@@ -35,17 +34,15 @@ final readonly class ChangeSession
     ) {}
 
     /**
-     * @return list<Overlap> when it is not empty, the action saved nothing
-     *
      * @throws Refusal
      */
-    public function handle(int $userId, int $sessionId, SessionChange $change): array
+    public function handle(int $userId, int $sessionId, SessionChange $change): void
     {
         try {
             // Two users who save at the same time can wait for each other. The database then stops
             // one of them, and the second attempt finds the overlap.
-            return DB::transaction(
-                fn (): array => $this->save($this->openSession->lock($userId, $sessionId), $change),
+            DB::transaction(
+                fn () => $this->save($this->openSession->lock($userId, $sessionId, $change->version), $change),
                 attempts: 3,
             );
         } catch (QueryException $error) {
@@ -54,16 +51,10 @@ final readonly class ChangeSession
     }
 
     /**
-     * @return list<Overlap>
-     *
      * @throws Refusal
      */
-    private function save(Session $session, SessionChange $change): array
+    private function save(Session $session, SessionChange $change): void
     {
-        if ($session->version !== $change->version) {
-            throw new Refusal(ChangeSessionRefusal::SessionChanged);
-        }
-
         $locationId = $this->findRoom->get($session->room_id)->location->id;
 
         // The present instructor can stay, also after the last day at this location.
@@ -86,15 +77,15 @@ final readonly class ChangeSession
 
         $overlaps = $this->findOverlaps->get($session->room_id, $change->instructorId, [$time], $session->id);
 
-        if ($overlaps === []) {
-            $session->fill([
-                'instructor_id' => $change->instructorId,
-                'starts_at' => $time->startsAt,
-                'ends_at' => $time->endsAt,
-                'version' => $session->version + 1,
-            ])->save();
+        if ($overlaps !== []) {
+            throw new Refusal(ChangeSessionRefusal::Overlaps, details: ['overlaps' => $overlaps]);
         }
 
-        return $overlaps;
+        $session->fill([
+            'instructor_id' => $change->instructorId,
+            'starts_at' => $time->startsAt,
+            'ends_at' => $time->endsAt,
+            'version' => $session->version + 1,
+        ])->save();
     }
 }

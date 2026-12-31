@@ -55,7 +55,7 @@ test('a member opens the room map of a session', function () {
 test('a booking takes the spot and uses one credit', function () {
     $member = memberWithCredits(5);
 
-    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r2->id])
+    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r2->id, 'version' => 1])
         ->assertRedirect($this->map)
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Booking berhasil. Tempat Anda: R2.']);
 
@@ -66,7 +66,7 @@ test('a booking takes the spot and uses one credit', function () {
 });
 
 test('a different member sees that the spot is taken, but not by whom', function () {
-    $this->actingAs(memberWithCredits(1))->post($this->book, ['spot_id' => $this->r2->id]);
+    $this->actingAs(memberWithCredits(1))->post($this->book, ['spot_id' => $this->r2->id, 'version' => 1]);
 
     $this->actingAs(memberWithCredits(1))->get($this->map)->assertInertia(fn (Page $page) => $page
         ->where('takenSpotIds', [$this->r2->id])
@@ -95,7 +95,7 @@ test('a member can book the same spot again after a cancellation', function (Boo
         'state' => $cancelled,
     ]);
 
-    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Booking berhasil. Tempat Anda: R1.']);
 })->with([BookingState::CancelledInTime, BookingState::CancelledLate, BookingState::CancelledByStudio]);
 
@@ -103,14 +103,14 @@ test('a member can book the same spot in two sessions', function () {
     $member = memberWithCredits(1);
     BookingFactory::new()->create(['spot_id' => $this->r1->id, 'member_id' => $member->id]);
 
-    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Booking berhasil. Tempat Anda: R1.']);
 });
 
 test('a taken spot is refused, and the member keeps the credit and sees the new room map', function () {
     BookingFactory::new()->create(['session_id' => $this->session->id, 'spot_id' => $this->r2->id]);
 
-    $this->actingAs(memberWithCredits(1))->from($this->map)->post($this->book, ['spot_id' => $this->r2->id])
+    $this->actingAs(memberWithCredits(1))->from($this->map)->post($this->book, ['spot_id' => $this->r2->id, 'version' => 1])
         ->assertRedirect($this->map)
         ->assertInertiaFlash('toast', [
             'type' => 'error',
@@ -125,9 +125,9 @@ test('a taken spot is refused, and the member keeps the credit and sees the new 
 
 test('a member cannot book two spots in one session', function () {
     $member = memberWithCredits(5);
-    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id]);
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1]);
 
-    $this->from($this->map)->post($this->book, ['spot_id' => $this->r2->id])
+    $this->from($this->map)->post($this->book, ['spot_id' => $this->r2->id, 'version' => 1])
         ->assertRedirect($this->map)
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Anda sudah punya tempat di sesi ini.']);
 
@@ -137,14 +137,14 @@ test('a member cannot book two spots in one session', function () {
 });
 
 test('a second request for the own spot does not say that a different member has it', function () {
-    $this->actingAs(memberWithCredits(5))->post($this->book, ['spot_id' => $this->r1->id]);
+    $this->actingAs(memberWithCredits(5))->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1]);
 
-    $this->post($this->book, ['spot_id' => $this->r1->id])
+    $this->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Anda sudah punya tempat di sesi ini.']);
 });
 
 test('a member without a credit cannot book, and the spot stays free', function () {
-    $this->actingAs(memberWithCredits(0))->from($this->map)->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs(memberWithCredits(0))->from($this->map)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertRedirect($this->map)
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Kredit grup Anda habis.']);
 
@@ -155,14 +155,14 @@ test('a private credit does not pay for a group class', function () {
     $this->actingAs(memberWithCredits(5, CreditKind::Private));
 
     $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('credits', 0));
-    $this->post($this->book, ['spot_id' => $this->r1->id])
+    $this->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Kredit grup Anda habis.']);
 });
 
 test('the credits of a different member do not pay', function () {
     memberWithCredits(5);
 
-    $this->actingAs(memberWithCredits(0))->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs(memberWithCredits(0))->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Kredit grup Anda habis.']);
 });
 
@@ -170,7 +170,7 @@ test('a member with an empty purchase uses the credit of the next one', function
     $member = memberWithCredits(0);
     addCredits($member, 1);
 
-    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs($member)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Booking berhasil. Tempat Anda: R1.']);
     $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('credits', 0));
 });
@@ -178,7 +178,7 @@ test('a member with an empty purchase uses the credit of the next one', function
 test('a spot of a different room is refused', function () {
     $other = SpotFactory::new()->create();
 
-    $this->actingAs(memberWithCredits(1))->post($this->book, ['spot_id' => $other->id])
+    $this->actingAs(memberWithCredits(1))->post($this->book, ['spot_id' => $other->id, 'version' => 1])
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Tempat ini tidak ada di ruangan sesi ini.']);
     $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('credits', 1)->where('ownSpotId', null));
 });
@@ -187,7 +187,7 @@ test('a session that is cancelled or that started cannot get a booking', functio
     SessionFactory::new()->newModel()->newQuery()->whereKey($this->session->id)->update($change);
     $member = memberWithCredits(1);
 
-    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r1->id])
+    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
         ->assertRedirect($this->map)
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => $message]);
 
@@ -198,20 +198,31 @@ test('a session that is cancelled or that started cannot get a booking', functio
 ]);
 
 test('a booking without a spot is a mistake in the form', function () {
-    $this->actingAs(memberWithCredits(1))->post($this->book)->assertSessionHasErrors('spot_id');
+    $this->actingAs(memberWithCredits(1))->post($this->book)->assertSessionHasErrors(['spot_id', 'version']);
+});
+
+test('a member cannot book from a page with an old time', function () {
+    $this->session->update(['starts_at' => '2027-01-02 10:00:00', 'ends_at' => '2027-01-02 10:50:00', 'version' => 2]);
+    $member = memberWithCredits(5);
+
+    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])
+        ->assertRedirect($this->map)
+        ->assertInertiaFlash('toast.message', 'Sesi ini baru saja diubah. Kredit Anda tidak terpakai. Cek waktu yang baru, lalu booking lagi.');
+
+    $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('takenSpotIds', [])->where('credits', 5));
 });
 
 test('a session that does not exist is not found', function (int|string $number) {
     $this->actingAs(memberWithCredits(1));
 
     $this->get(route('bookings.create', $number))->assertNotFound();
-    $this->post(route('bookings.store', $number), ['spot_id' => $this->r1->id])->assertNotFound();
+    $this->post(route('bookings.store', $number), ['spot_id' => $this->r1->id, 'version' => 1])->assertNotFound();
 })->with([999_999, 'too long for an integer' => '9223372036854775808']);
 
 test('only a signed-in user with a confirmed email address can book', function () {
     $this->get($this->map)->assertRedirect(route('login'));
-    $this->post($this->book, ['spot_id' => $this->r1->id])->assertRedirect(route('login'));
+    $this->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->unverified()->create());
-    $this->post($this->book, ['spot_id' => $this->r1->id])->assertRedirect(route('verification.notice'));
+    $this->post($this->book, ['spot_id' => $this->r1->id, 'version' => 1])->assertRedirect(route('verification.notice'));
 });

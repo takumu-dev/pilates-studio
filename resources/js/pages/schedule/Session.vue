@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Ban, Clock, Info } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormField from '@/components/FormField.vue';
@@ -33,7 +33,7 @@ import { t } from '@/lib/texts';
 import { useAccess } from '@/modules/people/useAccess';
 import { timeZoneNames } from '@/modules/places/names';
 import type { Room, TimeZone } from '@/modules/places/types';
-import type { Instructor, Session } from '@/modules/schedule/types';
+import type { Instructor, Overlap, Session } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
 import { create as book } from '@/routes/bookings';
 import { cancel, update } from '@/routes/sessions';
@@ -62,13 +62,11 @@ defineOptions({
     }),
 });
 
-const page = usePage();
 const { can } = useAccess();
 
 const timeZone = computed(() => props.room.location.timeZone as TimeZone);
 const day = computed(() => localDay(props.session.startsAt, timeZone.value));
 const isOpen = computed(() => !props.session.isCancelled && !props.hasStarted);
-const overlaps = computed(() => page.flash.overlaps ?? []);
 
 /** The present instructor can stay, also after the last day at this location. */
 const instructors = computed(() => {
@@ -91,11 +89,13 @@ function values() {
 
 const form = useForm(values());
 const isChanging = ref(false);
+const overlaps = ref<Overlap[]>([]);
 
 function openChange(open: boolean) {
     if (open) {
         Object.assign(form, values());
         form.clearErrors();
+        overlaps.value = [];
     }
 
     isChanging.value = open;
@@ -117,15 +117,18 @@ function saveChange() {
     form.submit(update(props.session.id), {
         preserveScroll: true,
         onSuccess: ({ flash }) => {
-            isChanging.value = (flash.overlaps ?? []).length > 0;
+            overlaps.value = flash.overlaps ?? [];
+            // After a refusal the user can correct the form. A new version has new values.
+            isChanging.value = props.session.version === form.version;
         },
     });
 }
 
-const cancelForm = useForm({});
+const cancelForm = useForm({ version: 0 });
 const isCancelling = ref(false);
 
 function saveCancel() {
+    cancelForm.version = props.session.version;
     cancelForm.submit(cancel(props.session.id), {
         preserveScroll: true,
         onFinish: () => {

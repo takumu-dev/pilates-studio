@@ -15,7 +15,6 @@ use App\Modules\Places\Queries\ListLocationsWithRooms;
 use App\Modules\Schedule\Actions\CancelSession;
 use App\Modules\Schedule\Actions\ChangeSession;
 use App\Modules\Schedule\Actions\MakeGroupClass;
-use App\Modules\Schedule\Data\Overlap;
 use App\Modules\Schedule\Queries\FindSession;
 use App\Modules\Schedule\Queries\ListClassTypes;
 use App\Support\Refusal;
@@ -68,12 +67,7 @@ final class SessionController extends Controller
     public function store(GroupClassRequest $request, #[CurrentUser] User $user, MakeGroupClass $makeGroupClass): RedirectResponse
     {
         $class = $request->groupClass();
-        $overlaps = $makeGroupClass->handle($user->id, $class);
-
-        if ($overlaps !== []) {
-            return $this->backWithOverlaps($overlaps);
-        }
-
+        $makeGroupClass->handle($user->id, $class);
         $this->flash(Lang::choice('schedule.made', count($class->days())));
 
         return to_route('schedule', [
@@ -103,12 +97,7 @@ final class SessionController extends Controller
      */
     public function update(int $session, SessionChangeRequest $request, #[CurrentUser] User $user, ChangeSession $changeSession): RedirectResponse
     {
-        $overlaps = $changeSession->handle($user->id, $session, $request->change());
-
-        if ($overlaps !== []) {
-            return $this->backWithOverlaps($overlaps);
-        }
-
+        $changeSession->handle($user->id, $session, $request->change());
         $this->flash(Lang::string('schedule.changed'));
 
         return to_route('sessions.show', $session);
@@ -117,22 +106,12 @@ final class SessionController extends Controller
     /**
      * @throws Refusal
      */
-    public function cancel(int $session, #[CurrentUser] User $user, CancelSession $cancelSession): RedirectResponse
+    public function cancel(int $session, CancelSessionRequest $request, #[CurrentUser] User $user, CancelSession $cancelSession): RedirectResponse
     {
-        $cancelSession->handle($user->id, $session);
+        $cancelSession->handle($user->id, $session, $request->integer('version'));
         $this->flash(Lang::string('schedule.session_cancelled'));
 
         return to_route('sessions.show', $session);
-    }
-
-    /**
-     * @param  non-empty-list<Overlap>  $overlaps
-     */
-    private function backWithOverlaps(array $overlaps): RedirectResponse
-    {
-        Inertia::flash('overlaps', $overlaps);
-
-        return back();
     }
 
     private function flash(string $message): void

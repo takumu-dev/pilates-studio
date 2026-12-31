@@ -151,3 +151,25 @@ test('staff see only the weeks of their own locations', function () {
     $this->get("/schedule?location={$dago}")
         ->assertInertia(fn (Page $page) => $page->has('locations', 2)->where('locationId', $dago));
 });
+
+test('the page knows in which sessions the member has a spot', function () {
+    $member = User::factory()->createOne();
+    $spot = SpotFactory::new()->createOne(['room_id' => $this->room])->id;
+    $own = sessionAt($this->room, '2026-12-30 05:00:00');
+    $cancelled = sessionAt($this->room, '2026-12-30 06:00:00');
+    $different = sessionAt($this->room, '2026-12-30 07:00:00');
+    BookingFactory::new()->createOne(['session_id' => $own, 'spot_id' => $spot, 'member_id' => $member->id]);
+    BookingFactory::new()->createOne(['session_id' => $cancelled, 'spot_id' => $spot, 'member_id' => $member->id, 'state' => BookingState::CancelledInTime]);
+    BookingFactory::new()->createOne(['session_id' => $different, 'spot_id' => $spot]);
+
+    expect($this->actingAs($member)->get('/schedule')->inertiaProps('bookedSessionIds'))->toBe([$own]);
+});
+
+test('a wrong address opens a page and no error', function (string $address) {
+    $this->get($address)->assertOk();
+    $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $this->kemang)->createOne());
+    $this->get($address)->assertOk();
+})->with([
+    '/schedule?day[]=1', '/schedule?day=2027-02-30', '/schedule?day=9999-12-31', '/schedule?day=0000-01-01',
+    '/schedule?location[]=1', '/schedule?location=99999999999999999999',
+]);

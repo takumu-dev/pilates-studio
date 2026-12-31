@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\People\Data\Role;
+use App\Modules\Places\Models\Room;
+use App\Modules\Schedule\Models\Session;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
@@ -29,7 +31,7 @@ test('50 requests at the same time for one spot give 1 booking and 1 used credit
 
     $messages = sendTogether(array_map(
         fn (User $member) => fn () => $this->actingAs($member)
-            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]),
+            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
         $members,
     ));
 
@@ -63,7 +65,7 @@ test('10 bookings at the same time with one credit give 1 booking, and the balan
         $spot = SpotFactory::new()->create(['room_id' => $room->id]);
         $session = SessionFactory::new()->create(['room_id' => $room->id]);
         $requests[] = fn () => $this->actingAs($member)
-            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]);
+            ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]);
     }
 
     expect(sendTogether($requests))->toEqualCanonicalizing([
@@ -86,7 +88,7 @@ test('a member books a spot while a manager removes it: only one of them succeed
 
         $messages = sendTogether([
             fn () => $this->actingAs($member)
-                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]),
+                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
             fn () => $this->actingAs($owner)->put(route('rooms.update', $room->id), [
                 'name' => 'Ruang', 'rows' => 1, 'columns' => 1, 'version' => 1, 'spots' => [],
             ]),
@@ -98,7 +100,7 @@ test('a member books a spot while a manager removes it: only one of them succeed
     }
 });
 
-test('a member books a spot while staff cancel or change the session: only one of them succeeds', function (string $method, string $path, array $form, string $done) {
+test('a member books a spot while staff cancel or change the session: only one of them succeeds', function (string $method, string $path, array $form, string $done, string $refused) {
     foreach (range(1, 10) as $number) {
         $room = RoomFactory::new()->createOne();
         $spot = SpotFactory::new()->createOne(['room_id' => $room->id, 'label' => 'R1']);
@@ -108,22 +110,43 @@ test('a member books a spot while staff cancel or change the session: only one o
 
         $messages = sendTogether([
             fn () => $this->actingAs($member)
-                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]),
+                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]),
             fn () => $this->actingAs($staff)->call($method, "/sessions/{$session->id}{$path}", [
                 ...$form, 'instructor' => $session->instructor_id,
             ]),
         ]);
 
-        // A booking can come after a change, but not after a cancel.
         expect(array_keys($messages))->toBeIn([
             ['Booking berhasil. Tempat Anda: R1.', 'Sesi ini punya booking, jadi belum bisa diubah atau dibatalkan.'],
-            $done === 'Sesi dibatalkan.' ? ['Sesi ini dibatalkan.', $done] : ['Booking berhasil. Tempat Anda: R1.', $done],
+            [$refused, $done],
         ]);
     }
 })->with([
-    'cancel' => ['POST', '/cancel', [], 'Sesi dibatalkan.'],
-    'change' => ['PUT', '', ['start' => '23:00', 'end' => '23:50', 'version' => 1], 'Sesi sudah diubah.'],
+    'cancel' => ['POST', '/cancel', ['version' => 1], 'Sesi dibatalkan.', 'Sesi ini dibatalkan.'],
+    'change' => [
+        'PUT', '', ['start' => '23:00', 'end' => '23:50', 'version' => 1], 'Sesi sudah diubah.',
+        'Sesi ini baru saja diubah. Kredit Anda tidak terpakai. Cek waktu yang baru, lalu booking lagi.',
+    ],
 ]);
+
+test('staff at two locations give two sessions to one instructor at the same time: only one of them is saved', function () {
+    $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
+
+    foreach (range(1, 10) as $number) {
+        $sessions = SessionFactory::new()->count(2)->create();
+        $ayu = User::factory()->withRoles(Role::Instructor, ...$sessions->map(
+            fn (Session $session): int => Room::query()->findOrFail($session->room_id)->location_id,
+        )->all())->createOne();
+        $messages = sendTogether($sessions->map(fn (Session $session) => fn () => $this->actingAs($owner)->put(
+            "/sessions/{$session->id}",
+            ['instructor' => $ayu->id, 'start' => '23:00', 'end' => '23:50', 'version' => 1],
+        ))->all());
+
+        expect($messages['Sesi sudah diubah.'] ?? 0)->toBe(1)
+            ->and(array_diff(array_keys($messages), ['Sesi sudah diubah.', 'no message', 'Jadwal baru saja berubah. Simpan lagi.']))
+            ->toBe([]);
+    }
+});
 
 test('staff at two locations make a repeat with one instructor at the same time: only one of them is saved', function () {
     [$kemang, $dago] = RoomFactory::new()->count(2)->create()->all();

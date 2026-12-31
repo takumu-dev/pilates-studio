@@ -13,7 +13,6 @@ use App\Modules\Places\Queries\FindLocation;
 use App\Modules\Places\Queries\FindRoom;
 use App\Modules\Schedule\Data\GroupClass;
 use App\Modules\Schedule\Data\MakeGroupClassRefusal;
-use App\Modules\Schedule\Data\Overlap;
 use App\Modules\Schedule\Data\SessionKind;
 use App\Modules\Schedule\Data\TimeSpan;
 use App\Modules\Schedule\Models\Session;
@@ -38,13 +37,27 @@ final readonly class MakeGroupClass
     ) {}
 
     /**
-     * @return list<Overlap> when it is not empty, the action saved nothing
-     *
      * @throws Refusal
      */
-    public function handle(int $userId, GroupClass $class): array
+    public function handle(int $userId, GroupClass $class): void
+    {
+        try {
+            // Two users who save at the same time can wait for each other. The database then stops
+            // one of them, and the second attempt finds the overlap.
+            DB::transaction(fn () => $this->save($userId, $class), attempts: 3);
+        } catch (QueryException $error) {
+            throw Session::isOverlap($error) ? new Refusal(MakeGroupClassRefusal::SavedAtSameTime) : $error;
+        }
+    }
+
+    /**
+     * @throws Refusal
+     */
+    private function save(int $userId, GroupClass $class): void
     {
         $locationId = $this->findRoom->get($class->roomId)->location->id;
+        // If not, the owner can change the time zone at the same time.
+        $this->holdLocation->handle($locationId);
 
         if (! $this->findAccess->get($userId)->may(Permission::ManageSessions, $locationId)) {
             throw new Refusal(MakeGroupClassRefusal::NotOwnLocation);
@@ -62,24 +75,6 @@ final readonly class MakeGroupClass
             throw new Refusal(MakeGroupClassRefusal::RepeatTooLong);
         }
 
-        try {
-            // Two users who save at the same time can wait for each other. The database then stops
-            // one of them, and the second attempt finds the overlap.
-            return DB::transaction(fn (): array => $this->save($locationId, $class), attempts: 3);
-        } catch (QueryException $error) {
-            throw Session::isOverlap($error) ? new Refusal(MakeGroupClassRefusal::SavedAtSameTime) : $error;
-        }
-    }
-
-    /**
-     * @return list<Overlap>
-     *
-     * @throws Refusal
-     */
-    private function save(int $locationId, GroupClass $class): array
-    {
-        // If not, the owner can change the time zone at the same time.
-        $this->holdLocation->handle($locationId);
         $timeZone = $this->findLocation->get($locationId)->timeZone;
         $times = array_map(
             fn (LocalDay $day): TimeSpan => TimeSpan::minutes($timeZone->toUtc($day, $class->clock), $class->minutes),
@@ -92,19 +87,19 @@ final readonly class MakeGroupClass
 
         $overlaps = $this->findOverlaps->get($class->roomId, $class->instructorId, $times);
 
-        if ($overlaps === []) {
-            foreach ($times as $time) {
-                Session::query()->create([
-                    'room_id' => $class->roomId,
-                    'instructor_id' => $class->instructorId,
-                    'class_type_id' => $class->classTypeId,
-                    'kind' => SessionKind::Group,
-                    'starts_at' => $time->startsAt,
-                    'ends_at' => $time->endsAt,
-                ]);
-            }
+        if ($overlaps !== []) {
+            throw new Refusal(MakeGroupClassRefusal::Overlaps, details: ['overlaps' => $overlaps]);
         }
 
-        return $overlaps;
+        foreach ($times as $time) {
+            Session::query()->create([
+                'room_id' => $class->roomId,
+                'instructor_id' => $class->instructorId,
+                'class_type_id' => $class->classTypeId,
+                'kind' => SessionKind::Group,
+                'starts_at' => $time->startsAt,
+                'ends_at' => $time->endsAt,
+            ]);
+        }
     }
 }

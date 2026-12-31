@@ -47,7 +47,7 @@ return [
     'no_class_types' => 'There are no class types yet. The owner can add them.',
     'sessions_of' => ':count sessions, :class',
     'spots_each' => ':count spots for each session',
-    'save_class' => 'Save the class',
+    'save_class' => 'Save the session',
     'save_sessions' => 'Save :count sessions',
     'check_and_save' => 'Check and save again',
     'all_or_nothing' => 'If one session overlaps, no session is saved.',
@@ -94,6 +94,7 @@ return [
     'refusals' => [
         'not_own_location' => 'You can only plan sessions at your locations.',
         'not_instructor_here' => 'This person is not an instructor at this location.',
+        'overlaps' => 'The class or the change overlaps with a different session.',
         'start_in_past' => 'The start is in the past. Choose a different time.',
         'repeat_too_long' => 'A class can repeat for a maximum of one year.',
         'saved_at_same_time' => 'The schedule changed at the same time. Save again.',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\People\Data\Role;
+use App\Modules\Schedule\Models\Session;
+use Database\Factories\Modules\Booking\Models\BookingFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
@@ -14,7 +16,7 @@ beforeEach(function () {
     $this->travelTo('2026-12-30 03:00:00');
     $this->kemang = LocationFactory::new()->createOne(['name' => 'Kemang', 'time_zone' => 'Asia/Jakarta'])->id;
     $this->room = RoomFactory::new()->createOne(['location_id' => $this->kemang, 'name' => 'Ruang Reformer'])->id;
-    SpotFactory::new()->createOne(['room_id' => $this->room]);
+    $this->spot = SpotFactory::new()->createOne(['room_id' => $this->room, 'label' => 'R1'])->id;
     $this->ayu = User::factory()->withRoles(Role::Instructor, $this->kemang)->createOne(['name' => 'Ayu Lestari'])->id;
     $this->bagas = User::factory()->withRoles(Role::Instructor, $this->kemang)->createOne(['name' => 'Bagas Pratama'])->id;
     $this->basic = ClassTypeFactory::new()->createOne(['name' => 'Reformer Basic'])->id;
@@ -180,5 +182,47 @@ test('an owner adds a class type and sees it in the history', function () {
         ->assertNoAccessibilityIssues()
         ->navigate('/history')
         ->assertSee('Reformer Jumpboard, 45 menit')
+        ->assertNoJavaScriptErrors();
+});
+
+test('a member can always open an own booking, and sees why a different session is closed', function () {
+    $member = User::factory()->createOne();
+    $full = makeSession('2026-12-30 05:00:00', $this->basic, $this->ayu);
+    $cancelled = makeSession('2026-12-30 07:00:00', $this->flow, $this->ayu);
+    Session::query()->whereKey($cancelled)->update(['cancelled_at' => now()]);
+    BookingFactory::new()->createOne(['session_id' => $full, 'spot_id' => $this->spot, 'member_id' => $member->id]);
+    $this->actingAs($member);
+
+    visit('/schedule')->resize(360, 740)
+        ->assertSee('Penuh')
+        ->assertSee('Dibatalkan')
+        ->assertScript('document.querySelectorAll("main li a").length', 1)
+        ->click('main li:nth-of-type(1) a')
+        ->assertSee('Tempat Anda: R1')
+        ->navigate("/sessions/{$cancelled}/book")
+        ->assertSee('Sesi ini dibatalkan.')
+        ->assertScript('document.querySelectorAll("footer button").length', 0)
+        ->assertNoJavaScriptErrors();
+});
+
+test('a refused change keeps the form, and a new dialog has no old overlap', function () {
+    $session = makeSession('2026-12-30 05:00:00', $this->basic, $this->ayu);
+    makeSession('2026-12-30 08:00:00', $this->flow, $this->bagas);
+    $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $this->kemang)->createOne());
+
+    visit("/sessions/{$session}")->resize(360, 740)
+        ->press('Ubah jam atau instruktur')
+        ->fill('#start', '09:00')
+        ->press('Simpan jam baru')
+        ->assertSee('Waktu mulai sudah lewat. Pilih waktu lain.')
+        ->assertValue('#start', '09:00')
+        ->fill('#start', '15:10')
+        ->press('Simpan jam baru')
+        ->assertSee('Perubahan belum disimpan')
+        ->assertValue('#start', '15:10')
+        ->press('Tidak jadi')
+        ->press('Ubah jam atau instruktur')
+        ->assertValue('#start', '12:00')
+        ->assertDontSee('Perubahan belum disimpan')
         ->assertNoJavaScriptErrors();
 });

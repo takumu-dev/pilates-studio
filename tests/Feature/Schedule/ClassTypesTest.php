@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\People\Data\Role;
+use App\Modules\Schedule\Actions\SaveClassType;
+use App\Modules\Schedule\Data\ClassTypeDetails;
+use App\Modules\Schedule\Data\SaveClassTypeRefusal;
+use App\Support\Refusal;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne());
@@ -26,6 +30,14 @@ test('an owner adds and changes a class type, and the history has the old and th
             ['class_type', ['name' => 'Reformer Basic', 'minutes' => 50], ['name' => 'Reformer Basic', 'minutes' => 55]],
             ['class_type', [], ['name' => 'Reformer Basic', 'minutes' => 50]],
         ]);
+});
+
+test('a name that a different owner added at the same time is refused', function () {
+    $save = fn () => app(SaveClassType::class)->handle(auth()->user()->id, null, new ClassTypeDetails('Mat Flow', 50));
+    $save();
+
+    // The form found no class type with this name.
+    expect($save)->toThrow(Refusal::class, SaveClassTypeRefusal::NameTaken->value);
 });
 
 test('a class type must have correct values', function (string $field, mixed $wrong) {

@@ -8,6 +8,7 @@ use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 // These rules must also stop a change that does not go through an action.
 
@@ -56,6 +57,10 @@ test('the database refuses values that are not possible', function (Closure $sav
     'an end before the start' => [
         fn () => SessionFactory::new()->createOne(['starts_at' => '2027-01-06 11:00:00', 'ends_at' => '2027-01-06 11:00:00']),
         'sessions_end_is_after_start',
+    ],
+    'an unknown kind' => [
+        fn () => DB::table('sessions')->update(['kind' => 'party']),
+        'sessions_kind_is_known',
     ],
     'a class type without a length' => [
         fn () => ClassTypeFactory::new()->createOne(['minutes' => 0]),

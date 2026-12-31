@@ -181,6 +181,7 @@ function description(spot: Spot): string {
                 v-bind="store.form(session.id)"
             >
                 <input type="hidden" name="spot_id" :value="chosen?.id" />
+                <input type="hidden" name="version" :value="session.version" />
                 <Button
                     type="submit"
                     class="w-full"

@@ -119,7 +119,7 @@ test('a repeat makes one session for each week, also on the last day', function 
 test('each session of a repeat is its own session', function () {
     $this->post('/sessions', classForm(['repeat_until' => '2027-01-19']));
     $second = $this->get('/schedule?day=2027-01-12')->inertiaProps('sessions.0.session.id');
-    $this->post("/sessions/{$second}/cancel");
+    $this->post("/sessions/{$second}/cancel", ['version' => 1]);
 
     foreach (['2027-01-05' => false, '2027-01-12' => true, '2027-01-19' => false] as $day => $isCancelled) {
         expect($this->get("/schedule?day={$day}")->inertiaProps('sessions.0.session.isCancelled'))->toBe($isCancelled);

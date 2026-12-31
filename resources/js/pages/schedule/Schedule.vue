@@ -20,6 +20,7 @@ import { localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import { useAccess } from '@/modules/people/useAccess';
 import { timeZoneNames } from '@/modules/places/names';
+import { instructorsOf } from '@/modules/schedule/filters';
 import type {
     ClassType,
     Instructor,
@@ -39,6 +40,8 @@ const props = defineProps<{
     classTypes: ClassType[];
     instructors: Instructor[];
     sessions: ScheduledSession[];
+    /** The sessions in which this user has a spot. */
+    bookedSessionIds: number[];
 }>();
 
 const { can } = useAccess();
@@ -72,13 +75,20 @@ const rows = computed(() =>
         .map((scheduled) => {
             const free = Math.max(0, scheduled.spots - scheduled.taken);
 
+            const isOpen =
+                !scheduled.session.isCancelled &&
+                !scheduled.hasStarted &&
+                free > 0;
+
             return {
                 ...scheduled,
                 free,
-                isOpen:
-                    !scheduled.session.isCancelled &&
-                    !scheduled.hasStarted &&
-                    free > 0,
+                isOpen,
+                // A member can always look at an own spot.
+                hasLink:
+                    can('book_for_self') &&
+                    (isOpen ||
+                        props.bookedSessionIds.includes(scheduled.session.id)),
             };
         }),
 );
@@ -184,7 +194,7 @@ watch(
             <PillSelect
                 v-model="filters.instructor"
                 :label="t('schedule.instructor')"
-                :options="instructors"
+                :options="instructorsOf(instructors, sessions)"
                 :all="t('schedule.all_instructors')"
                 hide-label
                 class="max-sm:flex-1"
@@ -209,16 +219,19 @@ watch(
         </EmptyState>
         <ul v-else class="divide-y overflow-hidden rounded-xl border bg-card">
             <li
-                v-for="{ session, free, isOpen, hasStarted, hasEnded } in rows"
+                v-for="{
+                    session,
+                    free,
+                    isOpen,
+                    hasLink,
+                    hasStarted,
+                    hasEnded,
+                } in rows"
                 :key="session.id"
             >
                 <component
-                    :is="can('book_for_self') && isOpen ? Link : 'div'"
-                    :href="
-                        can('book_for_self') && isOpen
-                            ? create(session.id)
-                            : undefined
-                    "
+                    :is="hasLink ? Link : 'div'"
+                    :href="hasLink ? create(session.id) : undefined"
                     class="flex items-center gap-4 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [a]:hover:bg-accent"
                     :class="{ 'text-muted-foreground': !isOpen }"
                 >
@@ -261,12 +274,12 @@ watch(
                                 t('schedule.free')
                             }}</span>
                         </span>
-                        <ChevronRight
-                            v-if="can('book_for_self')"
-                            class="-ml-2 size-5 text-primary"
-                            aria-hidden="true"
-                        />
                     </template>
+                    <ChevronRight
+                        v-if="hasLink"
+                        class="-ml-2 size-5 text-primary"
+                        aria-hidden="true"
+                    />
                 </component>
             </li>
         </ul>

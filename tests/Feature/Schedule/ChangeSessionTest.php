@@ -86,17 +86,19 @@ test('a change that overlaps saves nothing and shows the overlap', function () {
         ->and(shownSession())->toMatchArray(['instructor' => 'Ayu Lestari', 'startsAt' => '2027-01-02T01:00:00.000000Z']);
 });
 
-test('a page with old values cannot save over a newer change', function () {
+test('a page with old values cannot save over a newer change or cancel it', function () {
     $this->put($this->address, changeForm());
 
     $this->put($this->address, changeForm(['start' => '15:00', 'end' => '16:00']))
         ->assertInertiaFlash('toast.message', 'Orang lain baru saja mengubah sesi ini. Cek data yang baru, lalu ubah lagi.');
 
-    expect(shownSession()['startsAt'])->toBe('2027-01-02T03:00:00.000000Z');
+    $this->post("{$this->address}/cancel", ['version' => 1])
+        ->assertInertiaFlash('toast.message', 'Orang lain baru saja mengubah sesi ini. Cek data yang baru, lalu ubah lagi.');
+
+    expect(shownSession())->toMatchArray(['startsAt' => '2027-01-02T03:00:00.000000Z', 'isCancelled' => false]);
 });
 
 test('the present instructor can stay after the last day at the location', function () {
-    User::query()->findOrFail($this->ayu);
     $citra = User::factory()->createOne()->id;
     $session = SessionFactory::new()->createOne(['room_id' => $this->room, 'instructor_id' => $citra, 'starts_at' => '2027-01-03 01:00:00'])->id;
 
@@ -105,7 +107,7 @@ test('the present instructor can stay after the last day at the location', funct
 });
 
 test('a cancelled session stays on the schedule and cannot come back', function () {
-    $this->post("{$this->address}/cancel")
+    $this->post("{$this->address}/cancel", ['version' => 1])
         ->assertRedirect($this->address)
         ->assertInertiaFlash('toast.message', 'Sesi dibatalkan.');
 
@@ -113,14 +115,14 @@ test('a cancelled session stays on the schedule and cannot come back', function 
         ->where('sessions.0.session.id', $this->session)
         ->where('sessions.0.session.isCancelled', true));
     $this->put($this->address, changeForm(['version' => 2]))->assertInertiaFlash('toast.message', 'Sesi ini sudah dibatalkan.');
-    $this->post("{$this->address}/cancel")->assertInertiaFlash('toast.message', 'Sesi ini sudah dibatalkan.');
+    $this->post("{$this->address}/cancel", ['version' => 1])->assertInertiaFlash('toast.message', 'Sesi ini sudah dibatalkan.');
 });
 
 test('a session that started, or that has a booking, cannot change', function (Closure $prepare, string $message) {
     $prepare->call($this);
 
     $this->put($this->address, changeForm())->assertInertiaFlash('toast.message', $message);
-    $this->post("{$this->address}/cancel")->assertInertiaFlash('toast.message', $message);
+    $this->post("{$this->address}/cancel", ['version' => 1])->assertInertiaFlash('toast.message', $message);
 
     expect(shownSession())->toMatchArray(['isCancelled' => false, 'startsAt' => '2027-01-02T01:00:00.000000Z']);
 })->with([
@@ -153,7 +155,7 @@ test('staff cannot see, change or cancel a session of a different location', fun
 
     $this->get("/sessions/{$other}")->assertNotFound();
     $this->put("/sessions/{$other}", changeForm())->assertInertiaFlash('toast.message', $message);
-    $this->post("/sessions/{$other}/cancel")->assertInertiaFlash('toast.message', $message);
+    $this->post("/sessions/{$other}/cancel", ['version' => 1])->assertInertiaFlash('toast.message', $message);
 
     $this->actingAs(User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne());
     expect($this->get("/sessions/{$other}")->inertiaProps('session'))->toMatchArray(['isCancelled' => false, 'version' => 1]);
@@ -163,8 +165,8 @@ test('a change must have correct values', function (string $field, mixed $wrong)
     $this->put($this->address, changeForm([$field => $wrong]))->assertSessionHasErrors($field);
 })->with([['instructor', null], ['start', '25:00'], ['end', ''], ['end', '10:00'], ['end', '10:09'], ['end', '14:01']]);
 
-test('a cancelled session does not keep the time zone of its location or a spot of its room', function () {
-    $this->post("{$this->address}/cancel");
+test('a cancelled session does not keep the time zone of its location', function () {
+    $this->post("{$this->address}/cancel", ['version' => 1]);
     $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
     $details = $this->actingAs($owner)->get("/locations/{$this->kemang}")->inertiaProps('details');
 

@@ -17,20 +17,22 @@ final class Refusal extends DomainException implements ShouldntReport
 {
     /**
      * @param  array<string, string|int>  $values  the values for the text
+     * @param  array<string, mixed>  $details  what the page shows in place of the text
      */
     public function __construct(
         public readonly RefusalReason $reason,
         public readonly array $values = [],
+        public readonly array $details = [],
     ) {
         parent::__construct((string) $reason->value);
     }
 
     public function render(): RedirectResponse
     {
-        Inertia::flash('toast', [
+        Inertia::flash($this->details === [] ? ['toast' => [
             'type' => 'error',
             'message' => __($this->getMessage(), $this->values),
-        ]);
+        ]] : $this->details);
 
         return back();
     }

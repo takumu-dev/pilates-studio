@@ -28,6 +28,7 @@ import {
 } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import type { RoomSummary } from '@/modules/places/types';
+import { instructorsOf } from '@/modules/schedule/filters';
 import type {
     Instructor,
     ScheduledSession,
@@ -219,7 +220,7 @@ function state({
                     <PillSelect
                         v-model="filters.instructor"
                         :label="t('schedule.instructor')"
-                        :options="instructors"
+                        :options="instructorsOf(instructors, sessions)"
                         :all="t('schedule.all')"
                     />
                 </div>
@@ -331,7 +332,7 @@ function state({
             <div class="grid gap-4 lg:hidden">
                 <nav
                     :aria-label="t('schedule.days')"
-                    class="grid grid-cols-7 gap-1"
+                    class="grid grid-cols-7 gap-0.5"
                 >
                     <DayTile
                         v-for="tile in days"

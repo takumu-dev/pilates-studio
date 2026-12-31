@@ -12,5 +12,6 @@ enum BookSpotRefusal: string implements RefusalReason
     case AlreadyBooked = 'booking.refusals.already_booked';
     case SpotNotInRoom = 'booking.refusals.spot_not_in_room';
     case SessionCancelled = 'booking.refusals.session_cancelled';
+    case SessionChanged = 'booking.refusals.session_changed';
     case SessionStarted = 'booking.refusals.session_started';
 }

@@ -27,9 +27,11 @@ final readonly class OpenSession
      * Call it inside the transaction of the change. A booking holds the session, so no member can
      * book it until the end of the transaction.
      *
+     * @param  int  $version  the version of the session on the page of the user
+     *
      * @throws Refusal
      */
-    public function lock(int $userId, int $sessionId): Session
+    public function lock(int $userId, int $sessionId, int $version): Session
     {
         $session = Session::query()->lockForUpdate()->findOrFail($sessionId);
         $locationId = $this->findRoom->get($session->room_id)->location->id;
@@ -44,6 +46,10 @@ final readonly class OpenSession
 
         if ($session->starts_at->isPast()) {
             throw new Refusal(ChangeSessionRefusal::Started);
+        }
+
+        if ($session->version !== $version) {
+            throw new Refusal(ChangeSessionRefusal::SessionChanged);
         }
 
         if ($this->listTakenSpots->get($session->id) !== []) {

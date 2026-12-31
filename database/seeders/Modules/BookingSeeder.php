@@ -33,7 +33,7 @@ final class BookingSeeder extends Seeder
 
         // The first session of tomorrow is almost full: R1, R2, R4, R6 and M1 are taken.
         foreach ([0, 1, 3, 5, 8] as $number => $spot) {
-            resolve(BookSpot::class)->handle($session->id, $spots[$spot]->id, $members[$number]->id);
+            resolve(BookSpot::class)->handle($session->id, $session->version, $spots[$spot]->id, $members[$number]->id);
         }
     }
 }

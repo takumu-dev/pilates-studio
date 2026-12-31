@@ -41,13 +41,13 @@ final class ScheduleSeeder extends Seeder
             [[4], '18:30', $flow, $bagas, $reformers],
             [[2], '18:00', $matFlow, $ayu, $dagoRoom],
             [[2, 4, 6], '09:00', $basic, $citra, $dagoRoom],
-        ] as [$weekdays, $clock, $classType, $teacher, $room]) {
+        ] as [$weekdays, $clock, $classType, $instructorId, $room]) {
             foreach (range(0, 4) as $week) {
                 foreach ($weekdays as $weekday) {
                     SessionFactory::new()->createOne([
                         'room_id' => $room,
                         'class_type_id' => $classType,
-                        'instructor_id' => $teacher,
+                        'instructor_id' => $instructorId,
                         'starts_at' => $monday->addDays($week * 7 + $weekday - 1)->setTimeFromTimeString($clock)->utc(),
                         // The studio cancelled the jumpboard classes of the first two weeks.
                         'cancelled_at' => $classType === $jumpboard && $week < 2 ? now() : null,

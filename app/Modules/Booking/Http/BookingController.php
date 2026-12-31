@@ -50,7 +50,7 @@ final class BookingController extends Controller
         #[CurrentUser] User $member,
         BookSpot $bookSpot,
     ): RedirectResponse {
-        $spot = $bookSpot->handle($session, $request->integer('spot_id'), $member->id);
+        $spot = $bookSpot->handle($session, $request->integer('version'), $request->integer('spot_id'), $member->id);
 
         Inertia::flash('toast', [
             'type' => 'success',

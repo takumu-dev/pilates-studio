@@ -40,8 +40,15 @@ final class ScheduleRequest extends FormRequest
 
     public function day(): ?LocalDay
     {
+        $day = $this->query('day');
+
+        // PostgreSQL and PHP cannot read all the days around the years 0 and 9999.
+        if (! is_string($day) || ! str_starts_with($day, '20')) {
+            return null;
+        }
+
         try {
-            return LocalDay::fromString($this->string('day')->value());
+            return LocalDay::fromString($day);
         } catch (InvalidArgumentException) {
             return null;
         }

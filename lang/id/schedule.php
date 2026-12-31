@@ -94,6 +94,7 @@ return [
     'refusals' => [
         'not_own_location' => 'Anda hanya bisa mengatur sesi di lokasi Anda.',
         'not_instructor_here' => 'Orang ini bukan instruktur di lokasi ini.',
+        'overlaps' => 'Kelas atau perubahan ini bentrok dengan sesi lain.',
         'start_in_past' => 'Waktu mulai sudah lewat. Pilih waktu lain.',
         'repeat_too_long' => 'Kelas bisa diulang paling lama satu tahun.',
         'saved_at_same_time' => 'Jadwal baru saja berubah. Simpan lagi.',

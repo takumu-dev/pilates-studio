@@ -18,6 +18,7 @@ return [
         'spot_taken' => 'A different member just booked :spot. You did not use a credit. Choose a different spot.',
         'already_booked' => 'You already have a spot in this session.',
         'session_cancelled' => 'This session is cancelled.',
+        'session_changed' => 'A different person just changed this session. You did not use a credit. Look at the new time, then book again.',
         'session_started' => 'This session already started.',
         'spot_not_in_room' => 'This spot is not in the room of the session.',
     ],

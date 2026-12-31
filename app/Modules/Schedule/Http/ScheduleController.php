@@ -6,11 +6,13 @@ namespace App\Modules\Schedule\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Booking\Queries\ListBookedSessionIds;
 use App\Modules\People\Data\Permission;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\ListInstructors;
 use App\Modules\Places\Data\LocationWithRooms;
 use App\Modules\Places\Queries\ListLocationsWithRooms;
+use App\Modules\Schedule\Data\ScheduledSession;
 use App\Modules\Schedule\Queries\ListClassTypes;
 use App\Modules\Schedule\Queries\ListSessions;
 use App\Support\LocalDay;
@@ -37,6 +39,7 @@ final class ScheduleController extends Controller
         FindAccess $findAccess,
         ListLocationsWithRooms $listLocations,
         ListClassTypes $listClassTypes,
+        ListBookedSessionIds $listBookedSessionIds,
     ): Response {
         $access = $findAccess->get($user->id);
         $locations = $listLocations->get();
@@ -54,13 +57,18 @@ final class ScheduleController extends Controller
         $days = $location === null ? [] : $this->days($location->today, self::DAYS);
         $chosen = (string) $request->day();
         $day = array_find($days, fn (LocalDay $day): bool => (string) $day === $chosen) ?? $location?->today;
+        $sessions = $location === null || $day === null ? [] : $this->listSessions->get($location->id, $day);
 
         return Inertia::render('schedule/Schedule', [
             ...$this->place($locations, $location),
             'days' => $days,
             'day' => $day,
             'classTypes' => $listClassTypes->get(),
-            'sessions' => $location === null || $day === null ? [] : $this->listSessions->get($location->id, $day),
+            'sessions' => $sessions,
+            'bookedSessionIds' => $listBookedSessionIds->get($user->id, array_map(
+                fn (ScheduledSession $scheduled): int => $scheduled->session->id,
+                $sessions,
+            )),
         ]);
     }
 

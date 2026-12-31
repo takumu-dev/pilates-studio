@@ -85,7 +85,7 @@ test('a member sees a clear message and the new room map when a different member
 
     $faster = memberWithCredits(1);
     $spots = array_column(resolve(FindRoom::class)->get($session->roomId)->spots, 'id', 'label');
-    resolve(BookSpot::class)->handle($session->id, $spots['R7'], $faster->id);
+    resolve(BookSpot::class)->handle($session->id, 1, $spots['R7'], $faster->id);
 
     $page->press('Booking R7 sekarang')
         ->assertSee('R7 baru saja dibooking orang lain. Kredit Anda tidak terpakai.')
