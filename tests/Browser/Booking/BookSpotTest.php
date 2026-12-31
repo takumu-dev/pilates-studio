@@ -4,17 +4,26 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\Booking\Actions\BookSpot;
+use App\Modules\Places\Queries\FindLocalDay;
 use App\Modules\Places\Queries\FindRoom;
 use App\Modules\Places\Queries\ListLocations;
 use App\Modules\Schedule\Data\SessionData;
-use App\Modules\Schedule\Queries\ListNextSessions;
+use App\Modules\Schedule\Queries\ListSessions;
+use App\Support\LocalDay;
 use Database\Seeders\DatabaseSeeder;
 
-// In the demo data, the first session has five taken spots: R1, R2, R4, R6 and M1.
+// In the demo data, the first session of tomorrow has five taken spots: R1, R2, R4, R6 and M1.
 
 function firstSession(): SessionData
 {
-    return resolve(ListNextSessions::class)->get(resolve(ListLocations::class)->get()[0]->id)[0];
+    $location = resolve(ListLocations::class)->get()[0]->id;
+
+    return resolve(ListSessions::class)->get($location, tomorrow())[0]->session;
+}
+
+function tomorrow(): LocalDay
+{
+    return resolve(FindLocalDay::class)->get(resolve(ListLocations::class)->get()[0]->id)->addDays(1);
 }
 
 function demoMember(): User
@@ -32,7 +41,8 @@ test('a member signs in on a phone and books a spot', function () {
         ->assertPathIs('/schedule')
         ->assertSee('Kemang')
         ->assertScript('document.documentElement.scrollWidth <= 360')
-        ->click('Reformer Basic')
+        ->click('nav a[aria-current="date"] + a')
+        ->click('main li:nth-of-type(1) a')
         ->assertSee('08.00–08.50')
         ->assertSee('Ayu Lestari')
         ->assertSee('Kredit grup: 5')
@@ -54,9 +64,9 @@ test('on a phone, the page of a session has a back button and no menu', function
     $this->actingAs(demoMember());
     $menu = '[...document.querySelectorAll(\'nav[aria-label="Menu"]\')].some((menu) => menu.checkVisibility())';
 
-    visit('/schedule')->resize(360, 740)
+    visit('/schedule?day='.tomorrow())->resize(360, 740)
         ->assertScript($menu, true)
-        ->click('Reformer Flow')
+        ->click('main li:nth-of-type(2) a')
         ->assertSee('Ruang Reformer')
         ->assertScript($menu, false)
         ->click('[aria-label="Kembali"]')
@@ -136,7 +146,7 @@ test('the room map works with the keyboard', function () {
 test('the pages have no serious accessibility problem', function () {
     $this->actingAs(demoMember());
 
-    visit('/schedule')->resize(360, 740)
+    visit('/schedule?day='.tomorrow())->resize(360, 740)
         ->assertSee('Reformer Flow')
         ->assertNoAccessibilityIssues();
 

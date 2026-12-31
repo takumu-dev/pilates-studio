@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Places\Models\SpotFactory;
+use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
@@ -94,5 +95,56 @@ test('a member books a spot while a manager removes it: only one of them succeed
         expect(array_keys($messages))->toEqualCanonicalizing(array_key_exists('Denah disimpan.', $messages)
             ? ['Denah disimpan.', 'Tempat ini tidak ada di ruangan sesi ini.']
             : ['Booking berhasil. Tempat Anda: R1.', 'R1 punya booking di sesi yang belum selesai, jadi tidak bisa dihapus atau diganti.']);
+    }
+});
+
+test('a member books a spot while staff cancel or change the session: only one of them succeeds', function (string $method, string $path, array $form, string $done) {
+    foreach (range(1, 10) as $number) {
+        $room = RoomFactory::new()->createOne();
+        $spot = SpotFactory::new()->createOne(['room_id' => $room->id, 'label' => 'R1']);
+        $session = SessionFactory::new()->createOne(['room_id' => $room->id]);
+        $member = memberWithCredits(1);
+        $staff = User::factory()->withRoles(Role::FrontDesk, $room->location_id)->createOne();
+
+        $messages = sendTogether([
+            fn () => $this->actingAs($member)
+                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]),
+            fn () => $this->actingAs($staff)->call($method, "/sessions/{$session->id}{$path}", [
+                ...$form, 'instructor' => $session->instructor_id,
+            ]),
+        ]);
+
+        // A booking can come after a change, but not after a cancel.
+        expect(array_keys($messages))->toBeIn([
+            ['Booking berhasil. Tempat Anda: R1.', 'Sesi ini punya booking, jadi belum bisa diubah atau dibatalkan.'],
+            $done === 'Sesi dibatalkan.' ? ['Sesi ini dibatalkan.', $done] : ['Booking berhasil. Tempat Anda: R1.', $done],
+        ]);
+    }
+})->with([
+    'cancel' => ['POST', '/cancel', [], 'Sesi dibatalkan.'],
+    'change' => ['PUT', '', ['start' => '23:00', 'end' => '23:50', 'version' => 1], 'Sesi sudah diubah.'],
+]);
+
+test('staff at two locations make a repeat with one instructor at the same time: only one of them is saved', function () {
+    [$kemang, $dago] = RoomFactory::new()->count(2)->create()->all();
+    $ayu = User::factory()->withRoles(Role::Instructor, $kemang->location_id, $dago->location_id)->createOne();
+    $type = ClassTypeFactory::new()->createOne()->id;
+    $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
+    $start = now()->addYear()->startOfDay();
+
+    foreach (range(1, 10) as $number) {
+        $class = [
+            'class_type' => $type, 'instructor' => $ayu->id, 'minutes' => 50, 'start' => sprintf('%02d:00', $number),
+            'day' => $start->toDateString(), 'repeat_until' => $start->addDays(70)->toDateString(),
+        ];
+        $messages = sendTogether(array_map(
+            fn (int $room) => fn () => $this->actingAs($owner)->post('/sessions', [...$class, 'room' => $room]),
+            [$kemang->id, $dago->id, $kemang->id, $dago->id],
+        ));
+
+        // The others see the overlaps, or a message to save again.
+        expect($messages['11 sesi disimpan.'] ?? 0)->toBe(1)
+            ->and(array_diff(array_keys($messages), ['11 sesi disimpan.', 'no message', 'Jadwal baru saja berubah. Simpan lagi.']))
+            ->toBe([]);
     }
 });

@@ -37,6 +37,14 @@ final readonly class LocalDay implements JsonSerializable, Stringable
         return new self($this->day->addDays($days));
     }
 
+    /**
+     * @return self the Monday of the week of this day
+     */
+    public function monday(): self
+    {
+        return $this->addDays(1 - $this->day->dayOfWeekIso);
+    }
+
     public function isBefore(self $other): bool
     {
         return $this->day->lessThan($other->day);

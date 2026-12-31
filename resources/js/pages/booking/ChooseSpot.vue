@@ -6,7 +6,7 @@ import PageTitle from '@/components/PageTitle.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { localDay, localTime } from '@/lib/localTime';
+import { dayOf, localDay, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import { spotKindNames } from '@/modules/places/names';
 import type { Room, Spot } from '@/modules/places/types';
@@ -14,25 +14,45 @@ import type { Session } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
 import { store } from '@/routes/bookings';
 
-defineOptions({
-    layout: () => ({
-        back: { title: t('booking.choose_spot'), href: schedule() },
-    }),
-});
-
-const props = defineProps<{
+type Props = {
     session: Session;
+    hasStarted: boolean;
     room: Room;
     takenSpotIds: number[];
     ownSpotId: number | null;
     credits: number;
-}>();
+};
+
+defineOptions({
+    layout: ({ session, room: { location } }: Props) => ({
+        back: {
+            title: t('booking.choose_spot'),
+            href: schedule({
+                query: {
+                    location: location.id,
+                    day: dayOf(session.startsAt, location.timeZone),
+                },
+            }),
+        },
+    }),
+});
+
+const props = defineProps<Props>();
 
 const timeZone = computed(() => props.room.location.timeZone);
 const isTaken = (spot: Spot) => props.takenSpotIds.includes(spot.id);
 const free = computed(
     () => props.room.spots.length - props.takenSpotIds.length,
 );
+
+/** Nobody can book a session that is cancelled or that already started. */
+const closed = computed(() => {
+    if (props.session.isCancelled) {
+        return t('booking.refusals.session_cancelled');
+    }
+
+    return props.hasStarted ? t('booking.refusals.session_started') : undefined;
+});
 
 const chosenId = ref<number>();
 // A different member can take the chosen spot while the page is open.
@@ -112,7 +132,11 @@ function description(spot: Spot): string {
                     :style="{ gridRow: spot.row, gridColumn: spot.column }"
                     :aria-label="description(spot)"
                     :aria-pressed="spot === chosen"
-                    :disabled="isTaken(spot) || own !== undefined"
+                    :disabled="
+                        isTaken(spot) ||
+                        own !== undefined ||
+                        closed !== undefined
+                    "
                     @click="chosenId = spot.id"
                 >
                     {{ spot.label }}
@@ -150,8 +174,9 @@ function description(spot: Spot): string {
                     {{ t('booking.credits_left', { count: credits }) }}
                 </p>
             </div>
+            <p v-if="closed" class="font-semibold">{{ closed }}</p>
             <Form
-                v-if="!own"
+                v-else-if="!own"
                 v-slot="{ processing }"
                 v-bind="store.form(session.id)"
             >

@@ -22,7 +22,8 @@ final class ClassTypeFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->randomElement(['Reformer Basic', 'Reformer Flow', 'Mat Flow']),
+            'name' => fake()->unique()->numerify('Reformer ####'),
+            'minutes' => 50,
         ];
     }
 }

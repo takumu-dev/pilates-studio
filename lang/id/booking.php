@@ -17,6 +17,8 @@ return [
     'refusals' => [
         'spot_taken' => ':spot baru saja dibooking orang lain. Kredit Anda tidak terpakai. Pilih tempat lain di denah.',
         'already_booked' => 'Anda sudah punya tempat di sesi ini.',
+        'session_cancelled' => 'Sesi ini dibatalkan.',
+        'session_started' => 'Sesi ini sudah mulai.',
         'spot_not_in_room' => 'Tempat ini tidak ada di ruangan sesi ini.',
     ],
 ];

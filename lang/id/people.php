@@ -67,6 +67,7 @@ return [
         'application' => 'Aplikasi',
         'roles' => 'Peran',
         'location' => 'Lokasi',
+        'class_type' => 'Jenis kelas',
         'no_role' => 'Tidak ada peran',
         'older' => 'Perubahan yang lebih lama',
     ],

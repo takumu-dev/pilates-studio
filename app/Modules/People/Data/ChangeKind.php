@@ -14,4 +14,6 @@ enum ChangeKind: string
     case Roles = 'roles';
     /** The values are {"locationId": 2, "taxName": "PBJT"}, with only the fields that changed. */
     case Location = 'location';
+    /** The values are {"name": "Reformer Basic", "minutes": 50}. A new class type has no old values. */
+    case ClassType = 'class_type';
 }

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
+use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -31,6 +32,14 @@ dataset('permissions', [
     'change a room map' => ['PUT', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
     'open the room map to book a spot' => ['GET', '/sessions/{session}/book', [Role::Member]],
     'book a spot for oneself' => ['POST', '/sessions/{session}/bookings', [Role::Member]],
+    'open the form for a new class' => ['GET', '/sessions/new', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'make a class' => ['POST', '/sessions', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'open a session' => ['GET', '/sessions/{session}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'change a session' => ['PUT', '/sessions/{session}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'cancel a session' => ['POST', '/sessions/{session}/cancel', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see the class types' => ['GET', '/class-types', [Role::Owner]],
+    'add a class type' => ['POST', '/class-types', [Role::Owner]],
+    'change a class type' => ['PUT', '/class-types/{type}', [Role::Owner]],
     'see the schedule' => ['GET', '/schedule', Role::cases()],
 ]);
 
@@ -41,7 +50,10 @@ test('only the roles with the permission can do this', function (string $method,
         $user = User::factory()->withRoles($role, $kemang)->withTwoFactor()->createOne();
         $status = $this->actingAs($user)->call($method, strtr($path, [
             '{person}' => User::factory()->invited()->withRoles(Role::Instructor, $kemang)->createOne()->id,
-            '{session}' => SessionFactory::new()->createOne()->id,
+            '{session}' => SessionFactory::new()->createOne([
+                'room_id' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
+            ])->id,
+            '{type}' => ClassTypeFactory::new()->createOne()->id,
             '{location}' => $kemang,
             '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
         ]))->getStatusCode();
@@ -53,7 +65,7 @@ test('only the roles with the permission can do this', function (string $method,
 })->with('permissions');
 
 test('a visitor goes to the sign-in page', function (string $method, string $path) {
-    $this->call($method, strtr($path, ['{person}' => 1, '{session}' => 1, '{location}' => 1, '{room}' => 1]))->assertRedirect('/login');
+    $this->call($method, strtr($path, ['{person}' => 1, '{session}' => 1, '{type}' => 1, '{location}' => 1, '{room}' => 1]))->assertRedirect('/login');
 })->with('permissions');
 
 test('a person with two roles can do what each role can do', function () {

@@ -183,6 +183,20 @@ test('a spot of a different room is refused', function () {
     $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('credits', 1)->where('ownSpotId', null));
 });
 
+test('a session that is cancelled or that started cannot get a booking', function (array $change, string $message) {
+    SessionFactory::new()->newModel()->newQuery()->whereKey($this->session->id)->update($change);
+    $member = memberWithCredits(1);
+
+    $this->actingAs($member)->from($this->map)->post($this->book, ['spot_id' => $this->r1->id])
+        ->assertRedirect($this->map)
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => $message]);
+
+    $this->get($this->map)->assertInertia(fn (Page $page) => $page->where('ownSpotId', null)->where('credits', 1));
+})->with([
+    'cancelled' => [['cancelled_at' => '2026-12-30 02:00:00'], 'Sesi ini dibatalkan.'],
+    'started' => [['starts_at' => '2026-12-30 02:59:59'], 'Sesi ini sudah mulai.'],
+]);
+
 test('a booking without a spot is a mistake in the form', function () {
     $this->actingAs(memberWithCredits(1))->post($this->book)->assertSessionHasErrors('spot_id');
 });
