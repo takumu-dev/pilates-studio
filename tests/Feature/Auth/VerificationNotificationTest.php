@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Database\Factories\Modules\Places\Models\LocationFactory;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -41,8 +42,10 @@ test('a new account gets the email in the language of the page', function () {
     $this->withCookie('language', 'en')->post('/register', [
         'name' => 'Test User',
         'email' => 'member@example.com',
+        'phone' => '0812 5550 0142',
+        'home_location_id' => LocationFactory::new()->createOne()->id,
         'password' => 'password',
-        'password_confirmation' => 'password',
+        'consent' => true,
     ])->assertSessionHasNoErrors();
 
     expect(sentEmails()[0]->getSubject())->toBe('Confirm your email address');

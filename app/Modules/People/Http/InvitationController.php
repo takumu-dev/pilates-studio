@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\People\Http;
 
+use App\Concerns\ConsentValidationRules;
 use App\Concerns\PasswordValidationRules;
 use App\Http\Controllers\Controller;
 use App\Modules\People\Actions\AcceptInvitation;
@@ -27,7 +28,7 @@ use Inertia\Response;
  */
 final class InvitationController extends Controller
 {
-    use PasswordValidationRules;
+    use ConsentValidationRules, PasswordValidationRules;
 
     public function __construct(private readonly FindInvitation $findInvitation) {}
 
@@ -45,11 +46,13 @@ final class InvitationController extends Controller
 
         return Inertia::render('people/AcceptInvitation', [
             'invitation' => $invitation,
+            'needsConsent' => $invitation->needsConsent(),
             'locations' => array_values(array_filter(
                 $listLocations->get(),
                 fn (LocationData $location): bool => in_array($location->id, $invitation->locationIds, true),
             )),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'passwordHelp' => $this->passwordHelp(),
         ]);
     }
 
@@ -58,10 +61,14 @@ final class InvitationController extends Controller
      */
     public function accept(int $person, string $hash, Request $request, AcceptInvitation $acceptInvitation): RedirectResponse
     {
-        abort_unless(URL::hasValidSignature($request) && $this->findInvitation->get($person, $hash) !== null, 403);
+        $invitation = $this->findInvitation->get($person, $hash);
+        abort_unless($invitation !== null && URL::hasValidSignature($request), 403);
 
-        $request->validate(['password' => $this->passwordRules()]);
-        $acceptInvitation->handle($person, $request->string('password')->value());
+        $request->validate([
+            'password' => $this->passwordRules(),
+            'consent' => $invitation->needsConsent() ? $this->consentRules() : ['exclude'],
+        ]);
+        $acceptInvitation->handle($person, $request->string('password')->value(), $invitation->needsConsent());
 
         Auth::loginUsingId($person);
         $request->session()->regenerate();

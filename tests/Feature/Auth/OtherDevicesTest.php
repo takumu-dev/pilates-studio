@@ -108,6 +108,7 @@ test('a link for the old address does not confirm the new address at the same ti
             fn () => $this->actingAs($user->fresh())->patch('/settings/profile', ['name' => 'New name', 'email' => "new{$round}@example.com"]),
         ]);
 
-        $this->actingAs($user->fresh())->get('/schedule')->assertRedirect('/email/verify');
+        // The page to confirm the address opens only while the address is not confirmed.
+        $this->actingAs($user->fresh())->get('/email/verify')->assertOk();
     }
 });

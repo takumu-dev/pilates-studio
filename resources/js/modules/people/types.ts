@@ -5,7 +5,11 @@ export type Role = TeamRole | 'member';
 
 /** What a user can do. The server has the same list, and refuses what a page hides. */
 export type Permission =
-    'manage_team' | 'manage_managers' | 'see_history' | 'book_for_self';
+    | 'manage_team'
+    | 'manage_managers'
+    | 'manage_members'
+    | 'see_history'
+    | 'book_for_self';
 
 export type Access = {
     roles: Role[];
@@ -25,6 +29,23 @@ export type TeamPerson = {
     invitedAt: string | null;
     canChange: boolean;
     canChangeRoles: boolean;
+};
+
+export type Member = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    homeLocationId: number | null;
+    isEmailConfirmed: boolean;
+};
+
+export type MemberAccount = {
+    language: 'id' | 'en';
+    /** The member did not set the first password yet. */
+    isInvited: boolean;
+    consentAt: string | null;
+    memberSince: string | null;
 };
 
 export type RolesValue = { roles: TeamRole[]; locationIds: number[] };

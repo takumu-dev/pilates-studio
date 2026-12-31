@@ -8,6 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\User;
+use App\Modules\People\Data\Role;
+use App\Modules\People\Queries\FindAccess;
+use App\Modules\People\Queries\FindConsent;
+use App\Modules\Places\Queries\ListLocations;
 use App\Support\Refusal;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -26,10 +30,18 @@ final class ProfileController extends Controller
     /**
      * Show the user's profile settings page.
      */
-    public function edit(Request $request): Response
-    {
+    public function edit(
+        Request $request,
+        #[CurrentUser] User $user,
+        FindAccess $findAccess,
+        FindConsent $findConsent,
+        ListLocations $listLocations,
+    ): Response {
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            // Only a member has a home location.
+            'locations' => $findAccess->get($user->id)->has(Role::Member) ? $listLocations->get() : null,
+            'consent' => $findConsent->get($user->id),
             'status' => $request->session()->get('status'),
         ]);
     }

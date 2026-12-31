@@ -46,6 +46,20 @@ final class PeopleSeeder extends Seeder
         User::factory()->withRoles(Role::Instructor, $kemang)->invited()
             ->createOne($person('Dimas Prakoso', '0812 5550 0175'));
 
+        // The members with these names are in the search for "dewi".
+        $member = fn (string $name, string $email, string $phone, int $home): array => [
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'home_location_id' => $home,
+        ];
+        User::query()->where('email', 'test@example.com')->update(['phone' => '0812 5550 0190', 'home_location_id' => $kemang]);
+        User::factory()->createOne($member('Dewi Anggraini', 'dewi.anggraini@example.com', '0812 5550 0142', $kemang));
+        User::factory()->createOne($member('Dewi Puspita', 'dewi.puspita@example.com', '0813 5550 0117', $dago));
+        User::factory()->createOne($member('Sri Dewi Lestari', 'sri.dewi@example.com', '0857 5550 0163', $kemang));
+        // This member did not open the invitation yet.
+        User::factory()->invited()->createOne($member('Sari Utami', 'sari.utami@example.com', '0812 5550 0188', $kemang));
+
         // The history starts with one change.
         $changeRoles->handle($larasati->id, $nia->id, [Role::Manager], [$dago]);
     }

@@ -172,5 +172,7 @@ return [
         'roles.*' => 'peran',
         'locations' => 'lokasi',
         'locations.*' => 'lokasi',
+        'home_location_id' => 'lokasi utama',
+        'consent' => 'persetujuan',
     ],
 ];

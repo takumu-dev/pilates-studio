@@ -29,6 +29,7 @@ use SensitiveParameter;
  * @property Carbon|null $email_verified_at
  * @property string|null $phone
  * @property string|null $password null until an invited person sets the first one
+ * @property int|null $home_location_id only a member has one
  * @property CarbonImmutable|null $invited_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -37,7 +38,7 @@ use SensitiveParameter;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'phone', 'language', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'home_location_id', 'language', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements MustVerifyEmail
 {

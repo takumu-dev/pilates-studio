@@ -6,8 +6,12 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Concerns\PasswordValidationRules;
 use App\Http\Responses\LogoutResponse;
+use App\Http\Responses\PasswordLinkResponse;
+use App\Http\Responses\RegisterResponse;
 use App\Models\SignIn;
+use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,13 +21,18 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
+use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 final class FortifyServiceProvider extends ServiceProvider
 {
+    use PasswordValidationRules;
+
     /**
      * Register any application services.
      */
@@ -31,6 +40,11 @@ final class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
+        $this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
+
+        // The page gives the same answer for each address. If not, a stranger can find out who is a member.
+        $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordLinkResponse::class);
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordLinkResponse::class);
     }
 
     /**
@@ -87,7 +101,9 @@ final class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
+            'locations' => resolve(ListLocations::class)->get(),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'passwordHelp' => $this->passwordHelp(),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));

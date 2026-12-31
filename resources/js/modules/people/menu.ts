@@ -1,9 +1,18 @@
-import { History, IdCard } from '@lucide/vue';
+import { History, IdCard, Users } from '@lucide/vue';
 import { history } from '@/routes';
+import { index as members } from '@/routes/members';
 import { index as team } from '@/routes/team';
 import type { MenuItem } from '@/types';
 
 export default [
+    {
+        title: 'people.members.title',
+        href: members(),
+        icon: Users,
+        order: 705,
+        group: 'work',
+        permission: 'manage_members',
+    },
     {
         title: 'people.team.title',
         href: team(),

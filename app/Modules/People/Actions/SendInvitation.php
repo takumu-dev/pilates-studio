@@ -9,6 +9,7 @@ use App\Modules\Messages\Actions\SendMessage;
 use App\Modules\Messages\Data\LinkMessage;
 use App\Modules\Messages\Data\MessageKind;
 use App\Modules\People\Data\InvitationRefusal;
+use App\Modules\People\Queries\FindAccess;
 use App\Support\Refusal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -21,7 +22,10 @@ final readonly class SendInvitation
 {
     private const int DAYS = 7;
 
-    public function __construct(private SendMessage $sendMessage) {}
+    public function __construct(
+        private SendMessage $sendMessage,
+        private FindAccess $findAccess,
+    ) {}
 
     /**
      * @throws Refusal
@@ -43,7 +47,11 @@ final readonly class SendInvitation
                 'hash' => sha1($person->email),
             ]);
 
-            $this->sendMessage->handle($person->id, new LinkMessage(MessageKind::Invitation, $link, $person->email, $minutes));
+            $kind = $this->findAccess->get($person->id)->teamRoles() === []
+                ? MessageKind::MemberInvitation
+                : MessageKind::Invitation;
+
+            $this->sendMessage->handle($person->id, new LinkMessage($kind, $link, $person->email, $minutes));
         });
     }
 }

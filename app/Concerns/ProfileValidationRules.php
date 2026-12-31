@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Concerns;
 
 use App\Models\User;
+use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use Illuminate\Validation\Rules\Unique;
 
 trait ProfileValidationRules
@@ -32,6 +34,14 @@ trait ProfileValidationRules
     protected function phoneRules(): array
     {
         return ['string', 'max:30', 'regex:/^\+?[0-9]([ -]?[0-9]){6,14}$/'];
+    }
+
+    /**
+     * @return list<In|string>
+     */
+    protected function homeLocationRules(): array
+    {
+        return ['required', 'integer', Rule::in(array_column(resolve(ListLocations::class)->get(), 'id'))];
     }
 
     /**

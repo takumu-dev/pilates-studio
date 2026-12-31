@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\NoAccessController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireConsent;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SetLanguage;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLanguage::class,
             HandleInertiaRequests::class,
             RequireTwoFactor::class,
+            RequireConsent::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 

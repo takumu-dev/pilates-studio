@@ -1,21 +1,38 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { TriangleAlert } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import FormField from '@/components/FormField.vue';
 import Heading from '@/components/Heading.vue';
 import LanguageSwitch from '@/components/LanguageSwitch.vue';
 import SuccessAlert from '@/components/SuccessAlert.vue';
+import TextLink from '@/components/TextLink.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { localDate } from '@/lib/localTime';
 import { t } from '@/lib/texts';
+import HomeLocationField from '@/modules/people/HomeLocationField.vue';
+import type { Location } from '@/modules/places/types';
+import { privacy } from '@/routes';
 import { send } from '@/routes/verification';
+
+const props = defineProps<{
+    /** null for a user who is not a member, because only a member has a home location. */
+    locations: Location[] | null;
+    consent: { privacyVersion: number; givenAt: string } | null;
+}>();
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const homeLocationId = ref(user.value.home_location_id);
+const timeZone = computed(
+    () =>
+        props.locations?.find(({ id }) => id === user.value.home_location_id)
+            ?.timeZone ?? 'Asia/Jakarta',
+);
 </script>
 
 <template>
@@ -97,6 +114,13 @@ const user = computed(() => page.props.auth.user);
                     autocomplete="tel"
                 />
             </FormField>
+            <HomeLocationField
+                v-if="locations"
+                v-model="homeLocationId"
+                :locations="locations"
+                :help="t('people.members.home_location_help')"
+                :error="errors.home_location_id"
+            />
             <Button
                 class="justify-self-start"
                 :disabled="processing"
@@ -112,6 +136,31 @@ const user = computed(() => page.props.auth.user);
             :description="t('settings.language.description')"
         />
         <LanguageSwitch />
+    </section>
+
+    <section v-if="consent" class="grid gap-3">
+        <Heading
+            :title="t('settings.privacy.title')"
+            :description="t('settings.privacy.help')"
+        />
+        <div
+            class="flex items-center justify-between gap-4 rounded-xl border bg-card px-4 py-3"
+        >
+            <p>
+                <span class="block text-sm text-muted-foreground">{{
+                    t('settings.privacy.consent')
+                }}</span>
+                {{
+                    t('settings.privacy.version', {
+                        day: localDate(consent.givenAt, timeZone),
+                        version: consent.privacyVersion,
+                    })
+                }}
+            </p>
+            <TextLink :href="privacy()">{{
+                t('settings.privacy.read')
+            }}</TextLink>
+        </div>
     </section>
 
     <DeleteUser />
