@@ -29,14 +29,14 @@ test('a visitor signs up on a phone in two steps, and confirms the email address
         // There is no field for health data and no free text about the person.
         ->assertScript(formFields(), 'name text, email email, phone tel, home_location_id select-one, password password')
         ->assertNoAccessibilityIssues()
-        ->press('Lanjut')
-        // An empty form does not go to step 2.
-        ->assertSee('Langkah 1 dari 2')
         ->fill('name', 'Dewi Anggraini')
         ->fill('email', 'dewi@example.com')
         ->fill('phone', '0812 5550 0142')
-        ->select('home_location_id', 'Dago')
         ->fill('password', 'short')
+        ->press('Lanjut')
+        // Without the home location, the form does not go to step 2.
+        ->assertSee('Langkah 1 dari 2')
+        ->select('home_location_id', 'Dago')
         ->assertScript('document.documentElement.scrollWidth <= 360')
         ->press('Lanjut')
         ->assertSee('Langkah 2 dari 2')
@@ -76,6 +76,47 @@ test('a visitor signs up on a phone in two steps, and confirms the email address
         ->refresh()
         ->assertScript('document.querySelector("[name=home_location_id]").selectedOptions[0].text.trim()', 'Kemang')
         ->assertNoJavaScriptErrors();
+});
+
+test('a visitor who changes the language in step 2 does not lose the data', function () {
+    visit('/register')->resize(360, 740)
+        ->fill('name', 'Dewi Anggraini')
+        ->fill('email', 'dewi@example.com')
+        ->fill('phone', '0812 5550 0142')
+        ->select('home_location_id', 'Dago')
+        ->fill('password', 'a new password')
+        ->press('Lanjut')
+        ->click('[role=checkbox]')
+        ->click('[aria-label=English]')
+        ->assertSee('Step 1 of 2')
+        ->assertValue('name', 'Dewi Anggraini')
+        ->assertValue('phone', '0812 5550 0142')
+        ->assertScript('document.querySelector("[name=home_location_id]").selectedOptions[0].text.trim()', 'Dago')
+        // The browser never keeps the password.
+        ->assertValue('password', '')
+        ->fill('password', 'a new password')
+        ->press('Continue')
+        ->assertScript('document.querySelector("[role=checkbox]").ariaChecked', 'false')
+        ->click('[role=checkbox]')
+        ->press('@register-user-button')
+        ->assertPathIs('/email/verify')
+        // The next person at this computer cannot see the data.
+        ->assertScript('sessionStorage.getItem("sign-up")', null)
+        ->assertNoJavaScriptErrors();
+});
+
+test('a click on a member wins against a search that starts at the same time', function () {
+    $dewi = User::factory()->createOne(['name' => 'Dewi Anggraini']);
+    $this->actingAs(User::factory()->withRoles(Role::FrontDesk, $this->kemang)->createOne());
+
+    $page = visit('/members')->assertSee('Dewi Anggraini');
+    $page->script(<<<'JS'
+        const field = document.querySelector('[name=search]');
+        field.value = 'dewi';
+        field.dispatchEvent(new Event('input'));
+        setTimeout(() => document.querySelector('main ul a').click(), 50);
+        JS);
+    $page->wait(1)->assertPathIs("/members/{$dewi->id}");
 });
 
 test('the front desk searches for a member, adds the member, and the member accepts on a phone', function () {

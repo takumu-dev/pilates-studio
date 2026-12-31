@@ -9,6 +9,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Http\Controllers\Controller;
 use App\Modules\People\Actions\AcceptInvitation;
 use App\Modules\People\Actions\SendInvitation;
+use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Queries\FindInvitation;
 use App\Modules\Places\Data\LocationData;
 use App\Modules\Places\Queries\ListLocations;
@@ -46,6 +47,7 @@ final class InvitationController extends Controller
 
         return Inertia::render('people/AcceptInvitation', [
             'invitation' => $invitation,
+            'privacyVersion' => PrivacyText::VERSION,
             'needsConsent' => $invitation->needsConsent(),
             'locations' => array_values(array_filter(
                 $listLocations->get(),

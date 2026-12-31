@@ -23,7 +23,7 @@ final readonly class ListMembers
     public function get(string $search): array
     {
         $words = array_filter(explode(' ', $search), fn (string $word): bool => trim($word) !== '');
-        $phone = $this->phoneDigits($search);
+        $phones = $this->phonePatterns($search);
 
         $members = User::query()
             ->whereIn('id', RoleAssignment::query()->where('role', Role::Member)->select('person_id'))
@@ -35,8 +35,11 @@ final readonly class ListMembers
                         }
                     })
                     ->orWhereLike('email', $this->contains(trim($search)))
-                    ->when($phone !== null, fn (Builder $query) => $query
-                        ->orWhereRaw("regexp_replace(phone, '[^0-9]', '', 'g') like ?", ["%{$phone}%"])),
+                    ->orWhere(function (Builder $query) use ($phones): void {
+                        foreach ($phones as $phone) {
+                            $query->orWhereRaw("regexp_replace(phone, '[^0-9]', '', 'g') like ?", [$phone]);
+                        }
+                    }),
             ))
             ->orderBy('name')
             ->orderBy('id')
@@ -62,18 +65,22 @@ final readonly class ListMembers
     }
 
     /**
-     * 0812 5550 0142 and +62 812 5550 0142 are the same number, so the start is not in the search.
+     * 0812 5550 0142 and +62 812 5550 0142 are the same number, so the search looks for both.
+     *
+     * @return list<string>
      */
-    private function phoneDigits(string $search): ?string
+    private function phonePatterns(string $search): array
     {
-        if (preg_match('/^[+0-9 ().-]+$/', trim($search)) !== 1) {
-            return null;
+        $digits = (string) preg_replace('/[^0-9]/', '', $search);
+
+        if (preg_match('/^[+0-9 ().-]+$/', trim($search)) !== 1 || strlen($digits) < 3) {
+            return [];
         }
 
-        $digits = (string) preg_replace('/[^0-9]/', '', $search);
-        $isWithCountry = str_starts_with(trim($search), '+62') || (str_starts_with($digits, '62') && strlen($digits) > 9);
-        $digits = $isWithCountry ? substr($digits, 2) : $digits;
-
-        return strlen($digits) < 3 ? null : preg_replace('/^0(?=8)/', '', $digits);
+        return [
+            "%{$digits}%",
+            ...(str_starts_with($digits, '0') ? ['62'.substr($digits, 1).'%'] : []),
+            ...(str_starts_with($digits, '62') ? ['0'.substr($digits, 2).'%'] : []),
+        ];
     }
 }

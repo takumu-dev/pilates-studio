@@ -7,11 +7,16 @@ import { t } from '@/lib/texts';
 import { privacy } from '@/routes';
 
 defineProps<{
+    /** The version of the privacy text that the page shows. */
+    privacyVersion: number;
     error?: string;
 }>();
 
-/** The box is empty at the start. The person must select it. */
-const hasConsent = defineModel<boolean>({ required: true });
+/**
+ * The version that the person agrees to. The box is empty at the start, and the person must select
+ * it. A newer version of the text makes it empty again.
+ */
+const consent = defineModel<number | null>({ required: true });
 
 const page = usePage();
 </script>
@@ -50,9 +55,12 @@ const page = usePage();
                 class="flex items-start gap-3 rounded-xl border-[1.5px] border-input bg-card p-4"
             >
                 <Checkbox
-                    v-model="hasConsent"
+                    :model-value="consent === privacyVersion"
                     :aria-invalid="error ? true : undefined"
                     :aria-describedby="error ? 'consent-error' : undefined"
+                    @update:model-value="
+                        consent = $event === true ? privacyVersion : null
+                    "
                 />
                 {{
                     t('people.consent.agree', {

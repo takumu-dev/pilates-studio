@@ -9,13 +9,14 @@ use App\Concerns\ProfileValidationRules;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\People\Actions\JoinAsMember;
-use App\Modules\People\Data\Role;
+use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\FindConsent;
 use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\ValidatedInput;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,6 +40,7 @@ final class ConsentController extends Controller
         }
 
         return Inertia::render('people/Consent', [
+            'privacyVersion' => PrivacyText::VERSION,
             'isNewText' => $this->findConsent->get($user->id) !== null,
             'locations' => $user->home_location_id === null ? $listLocations->get() : null,
         ]);
@@ -47,12 +49,12 @@ final class ConsentController extends Controller
     public function store(Request $request, #[CurrentUser] User $user, JoinAsMember $joinAsMember): RedirectResponse
     {
         if ($this->isNecessary($user)) {
-            $request->validate([
+            $data = new ValidatedInput($request->validate([
                 'consent' => $this->consentRules(),
                 'home_location_id' => $user->home_location_id === null ? $this->homeLocationRules() : ['exclude'],
-            ]);
+            ]));
 
-            $joinAsMember->handle($user->id, $user->home_location_id ?? $request->integer('home_location_id'));
+            $joinAsMember->handle($user->id, $user->home_location_id ?? $this->homeLocationIn($data));
         }
 
         return redirect()->intended(config()->string('fortify.home'));
@@ -60,9 +62,7 @@ final class ConsentController extends Controller
 
     private function isNecessary(User $user): bool
     {
-        $access = $this->findAccess->get($user->id);
-
-        return ($access->teamRoles() === [] || $access->has(Role::Member))
+        return $this->findAccess->get($user->id)->usesMemberPages()
             && $this->findConsent->get($user->id)?->isCurrent() !== true;
     }
 }

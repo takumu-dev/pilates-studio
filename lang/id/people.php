@@ -106,6 +106,7 @@ return [
     ],
     'consent' => [
         'title' => 'Data pribadi Anda',
+        'necessary' => 'Baca kebijakan privasi, lalu centang persetujuan.',
         'data' => 'Kami menyimpan nama, email, nomor telepon, booking, dan pembayaran Anda. Kami memakainya untuk:',
         'use_bookings' => 'mengatur booking dan kredit Anda',
         'use_emails' => 'mengirim email tentang booking dan invoice',

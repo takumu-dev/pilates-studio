@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps, useForm } from '@inertiajs/vue3';
-import { computed, ref, watchEffect } from 'vue';
+import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
 import FormField from '@/components/FormField.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/texts';
+import ConsentButton from '@/modules/people/ConsentButton.vue';
 import ConsentFields from '@/modules/people/ConsentFields.vue';
 import HomeLocationField from '@/modules/people/HomeLocationField.vue';
 import type { Location } from '@/modules/places/types';
@@ -15,6 +15,7 @@ import { store } from '@/routes/register';
 
 const props = defineProps<{
     locations: Location[];
+    privacyVersion: number;
     passwordRules: string;
     passwordHelp: string;
 }>();
@@ -27,8 +28,31 @@ const form = useForm({
     // Without a choice, the only location is correct.
     home_location_id: first && others.length === 0 ? first.id : null,
     password: '',
-    consent: false,
+    consent: null as number | null,
+    ...kept(),
 });
+
+/**
+ * A change of the language loads the page again. The data of step 1 waits in this tab for that
+ * moment only, and without the password.
+ */
+function kept(): { name?: string; email?: string; phone?: string } {
+    const data = sessionStorage.getItem('sign-up');
+    sessionStorage.removeItem('sign-up');
+
+    return data === null ? {} : (JSON.parse(data) as ReturnType<typeof kept>);
+}
+
+onBeforeUnmount(
+    router.on('location', () => {
+        const { name, email, phone, home_location_id } = form;
+        sessionStorage.setItem(
+            'sign-up',
+            JSON.stringify({ name, email, phone, home_location_id }),
+        );
+    }),
+);
+
 const step = ref(1);
 const title = computed(() =>
     step.value === 1 ? t('auth.register.title') : t('people.consent.title'),
@@ -141,24 +165,15 @@ function submit() {
         <template v-else>
             <ConsentFields
                 v-model="form.consent"
+                :privacy-version="privacyVersion"
                 :error="form.errors.consent"
             />
-            <div class="grid gap-2">
-                <Button
-                    type="submit"
-                    :disabled="!form.consent || form.processing"
-                    data-test="register-user-button"
-                >
-                    <Spinner v-if="form.processing" />
-                    {{ t('auth.register.title') }}
-                </Button>
-                <p
-                    v-if="!form.consent"
-                    class="text-center text-sm text-muted-foreground"
-                >
-                    {{ t('people.consent.help') }}
-                </p>
-            </div>
+            <ConsentButton
+                :has-consent="form.consent === privacyVersion"
+                :processing="form.processing"
+                data-test="register-user-button"
+                >{{ t('auth.register.title') }}</ConsentButton
+            >
             <Button
                 type="button"
                 variant="ghost"

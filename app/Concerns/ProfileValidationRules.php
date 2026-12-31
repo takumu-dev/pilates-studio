@@ -7,6 +7,7 @@ namespace App\Concerns;
 use App\Models\User;
 use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\ValidatedInput;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\In;
 use Illuminate\Validation\Rules\Unique;
@@ -37,11 +38,20 @@ trait ProfileValidationRules
     }
 
     /**
+     * A new studio has no location: the owner makes an account first, and then adds the locations.
+     *
      * @return list<In|string>
      */
     protected function homeLocationRules(): array
     {
-        return ['required', 'integer', Rule::in(array_column(resolve(ListLocations::class)->get(), 'id'))];
+        $locationIds = array_column(resolve(ListLocations::class)->get(), 'id');
+
+        return $locationIds === [] ? ['exclude'] : ['required', 'integer', Rule::in($locationIds)];
+    }
+
+    protected function homeLocationIn(ValidatedInput $data): ?int
+    {
+        return $data->has('home_location_id') ? $data->integer('home_location_id') : null;
     }
 
     /**

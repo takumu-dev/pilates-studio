@@ -16,7 +16,7 @@ final readonly class JoinAsMember
         private GiveConsent $giveConsent,
     ) {}
 
-    public function handle(int $personId, int $homeLocationId): void
+    public function handle(int $personId, ?int $homeLocationId): void
     {
         DB::transaction(function () use ($personId, $homeLocationId): void {
             $this->makeMember->handle($personId, $homeLocationId);

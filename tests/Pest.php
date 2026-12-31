@@ -8,9 +8,11 @@ use App\Modules\Credits\Data\CreditKind;
 use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
 use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Sales\Models\PurchaseFactory;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Support\SessionKey;
@@ -73,6 +75,20 @@ function linkIn(Email $email): string
     preg_match('/<a href="([^"]+)" class="button/', (string) $email->getHtmlBody(), $link);
 
     return html_entity_decode($link[1]);
+}
+
+/**
+ * A different request saves its change at the moment when the next request starts to save.
+ */
+function saveFirst(Closure $change): void
+{
+    $isDone = false;
+    Event::listen(TransactionBeginning::class, function () use ($change, &$isDone): void {
+        if (! $isDone) {
+            $isDone = true;
+            $change();
+        }
+    });
 }
 
 /**

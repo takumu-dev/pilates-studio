@@ -72,7 +72,7 @@ final class MemberController extends Controller
             $request->string('name')->value(),
             $email,
             $request->string('phone')->value(),
-            $request->integer('home_location_id'),
+            $request->homeLocationId(),
             $request->language(),
         );
         $this->tell($isInvited ? Lang::string('people.members.invited') : Lang::string('people.members.added'));

@@ -35,6 +35,11 @@ final class AddMemberRequest extends FormRequest
         ];
     }
 
+    public function homeLocationId(): ?int
+    {
+        return $this->homeLocationIn($this->safe());
+    }
+
     public function language(): Language
     {
         return Language::from($this->string('language')->value());

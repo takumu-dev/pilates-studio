@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\People\Data\PrivacyText;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Page;
@@ -43,7 +44,7 @@ test('a new account keeps the language that the visitor used', function (string 
         'phone' => '0812 5550 0142',
         'home_location_id' => LocationFactory::new()->createOne()->id,
         'password' => 'password',
-        'consent' => true,
+        'consent' => PrivacyText::VERSION,
     ])->assertSessionHasNoErrors();
     $this->post('/logout');
 

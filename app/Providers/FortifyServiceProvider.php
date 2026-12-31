@@ -11,6 +11,7 @@ use App\Http\Responses\LogoutResponse;
 use App\Http\Responses\PasswordLinkResponse;
 use App\Http\Responses\RegisterResponse;
 use App\Models\SignIn;
+use App\Modules\People\Data\PrivacyText;
 use App\Modules\Places\Queries\ListLocations;
 use Illuminate\Auth\Events\Validated;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -102,6 +103,7 @@ final class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
             'locations' => resolve(ListLocations::class)->get(),
+            'privacyVersion' => PrivacyText::VERSION,
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
             'passwordHelp' => $this->passwordHelp(),
         ]));

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use App\Modules\People\Actions\GiveConsent;
 use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
+use App\Modules\Places\Models\Location;
 use Database\Factories\Modules\People\Models\ConsentFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
@@ -28,7 +28,7 @@ function signUp(array $changes = [])
         'phone' => '0812 5550 0142',
         'home_location_id' => test()->dago,
         'password' => 'a new password',
-        'consent' => true,
+        'consent' => PrivacyText::VERSION,
         ...$changes,
     ]);
 }
@@ -63,6 +63,9 @@ test('each field of the sign-up is necessary', function (string $field, mixed $w
     ['home_location_id', 999_999],
     ['password', 'short'],
     ['consent', false],
+    ['consent', ['a list']],
+    // The person read an older text.
+    ['consent', PrivacyText::VERSION + 1],
 ]);
 
 test('the help of the password says all that the rules ask for', function () {
@@ -75,7 +78,7 @@ test('the help of the password says all that the rules ask for', function () {
 });
 
 test('without the consent, no data is saved', function () {
-    signUp(['consent' => false])->assertSessionHasErrors(['consent' => 'Persetujuan harus disetujui.']);
+    signUp(['consent' => false])->assertSessionHasErrors(['consent' => 'Baca kebijakan privasi, lalu centang persetujuan.']);
 
     // The address is still free.
     signUp()->assertSessionHasNoErrors();
@@ -95,17 +98,37 @@ test('the application keeps the day and the version of the privacy text', functi
         ->where('privacyVersion', PrivacyText::VERSION));
 });
 
-test('a second consent to the same text keeps the first date', function () {
+test('two clicks on the consent keep the first date', function () {
     $this->freezeSecond();
-    signUp();
-    $day = now();
-    $this->travel(3)->days();
+    $first = now()->subMinute();
+    $member = User::factory()->withoutConsent()->createOne(['home_location_id' => $this->kemang]);
+    // The other request saves the consent when this one starts to save.
+    saveFirst(fn () => ConsentFactory::new()->createOne([
+        'person_id' => $member->id,
+        'privacy_version' => PrivacyText::VERSION,
+        'given_at' => $first,
+    ]));
 
-    // The person clicked two times, and the second request comes later.
-    resolve(GiveConsent::class)->handle(auth()->id());
+    $this->actingAs($member)->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect('/schedule');
 
-    expect($this->get('/settings/profile')->inertiaProps('consent.givenAt'))
-        ->toBe($day->toJSON());
+    expect($this->get('/settings/profile')->inertiaProps('consent.givenAt'))->toBe($first->toJSON());
+});
+
+test('without a location, a person can sign up and select the home location later', function () {
+    // A new studio makes the account of the owner first, and the owner adds the locations.
+    Location::query()->delete();
+
+    signUp(['home_location_id' => null])->assertSessionHasNoErrors()->assertRedirect('/email/verify');
+    $member = User::query()->sole();
+    $this->get('/settings/profile')->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user.home_location_id', null)
+        ->where('locations', []));
+    $this->patch('/settings/profile', ['name' => 'Dewi', 'email' => $member->email])->assertSessionHasNoErrors();
+
+    $this->post('/logout');
+    $this->actingAs(User::factory()->withRoles([])->withoutConsent()->createOne());
+    $this->post('/consent', ['consent' => PrivacyText::VERSION, 'home_location_id' => 5])->assertRedirect('/schedule');
+    expect($this->get('/schedule')->inertiaProps('auth.roles'))->toBe(['member']);
 });
 
 test('an address that has an account cannot sign up again', function (User $user) {
@@ -152,7 +175,7 @@ test('a member without a consent goes to the page of the consent', function () {
     $this->post('/consent', ['consent' => false])->assertSessionHasErrors('consent');
     $this->get('/schedule')->assertRedirect('/consent');
 
-    $this->post('/consent', ['consent' => true])->assertRedirect('/schedule');
+    $this->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect('/schedule');
     $this->get('/schedule')->assertOk();
     $this->get('/consent')->assertRedirect('/schedule');
 });
@@ -176,7 +199,7 @@ test('a new privacy text needs a new consent', function () {
 
     $this->actingAs($member)->get('/schedule')->assertRedirect('/consent');
     $this->get('/consent')->assertInertia(fn (Assert $page) => $page->where('isNewText', true));
-    $this->post('/consent', ['consent' => true])->assertRedirect('/schedule');
+    $this->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect('/schedule');
     $this->get('/schedule')->assertOk();
 });
 
@@ -189,14 +212,14 @@ test('a person who works in the studio needs the consent only to book', function
     $this->actingAs($rani)->get('/schedule')->assertOk();
     $this->get($booking)->assertRedirect('/consent');
     // After the consent, the page that the person asked for opens.
-    $this->post('/consent', ['consent' => true])->assertRedirect($booking);
+    $this->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect($booking);
     $this->get($booking)->assertOk();
 
     // A person of the team who is not a member has nothing to agree to.
     $this->actingAs(User::factory()->withRoles(Role::Instructor, $this->kemang)->withoutConsent()->createOne());
     $this->get('/schedule')->assertOk();
     $this->get('/consent')->assertRedirect('/schedule');
-    $this->post('/consent', ['consent' => true])->assertRedirect('/schedule');
+    $this->post('/consent', ['consent' => PrivacyText::VERSION])->assertRedirect('/schedule');
     expect($this->get('/schedule')->inertiaProps('auth.roles'))->toBe(['instructor']);
 });
 
@@ -205,8 +228,8 @@ test('a person who left the team can become a member', function () {
 
     $this->actingAs($person)->get('/schedule')->assertRedirect('/consent');
     $this->get('/consent')->assertInertia(fn (Assert $page) => $page->where('locations.1.name', 'Dago'));
-    $this->post('/consent', ['consent' => true])->assertSessionHasErrors('home_location_id');
-    $this->post('/consent', ['consent' => true, 'home_location_id' => $this->dago])->assertRedirect('/schedule');
+    $this->post('/consent', ['consent' => PrivacyText::VERSION])->assertSessionHasErrors('home_location_id');
+    $this->post('/consent', ['consent' => PrivacyText::VERSION, 'home_location_id' => $this->dago])->assertRedirect('/schedule');
 
     $this->actingAs($person->fresh())->get('/schedule')->assertInertia(fn (Assert $page) => $page
         ->where('auth.roles', ['member'])

@@ -10,12 +10,12 @@ use App\Modules\People\Models\RoleAssignment;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Makes a member of a person who has an account. The history does not keep this: nobody changed a
- * right of a different person.
+ * Makes a member of a person who has an account. The history keeps only the roles of the team, because
+ * a member has no right over the data of other people.
  */
 final readonly class MakeMember
 {
-    public function handle(int $personId, int $homeLocationId): void
+    public function handle(int $personId, ?int $homeLocationId): void
     {
         DB::transaction(function () use ($personId, $homeLocationId): void {
             User::query()->findOrFail($personId)->fill(['home_location_id' => $homeLocationId])->save();

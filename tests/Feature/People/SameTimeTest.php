@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
 use App\Support\Refusal;
 use Database\Factories\Modules\Places\Models\LocationFactory;
@@ -53,7 +54,7 @@ test('two requests with the same new address at the same time make one member', 
             'phone' => '0812 5550 0188',
             'home_location_id' => $location,
         ];
-        $signUp = fn () => $this->post('/register', [...$data, 'password' => 'a new password', 'consent' => true]);
+        $signUp = fn () => $this->post('/register', [...$data, 'password' => 'a new password', 'consent' => PrivacyText::VERSION]);
         $add = fn () => $this->actingAs($rani)->post('/members', [...$data, 'language' => 'id']);
 
         $this->withoutExceptionHandling([Refusal::class, ValidationException::class]);

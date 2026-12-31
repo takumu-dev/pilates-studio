@@ -31,7 +31,7 @@ final readonly class AddMember
      *
      * @throws Refusal
      */
-    public function handle(string $name, string $email, string $phone, int $homeLocationId, Language $language): bool
+    public function handle(string $name, string $email, string $phone, ?int $homeLocationId, Language $language): bool
     {
         try {
             return DB::transaction(function () use ($name, $email, $phone, $homeLocationId, $language): bool {

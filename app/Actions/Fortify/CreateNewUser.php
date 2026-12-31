@@ -49,7 +49,7 @@ final class CreateNewUser implements CreatesNewUsers
                     'language' => app()->getLocale(),
                     'password' => $data->string('password')->value(),
                 ]);
-                $this->joinAsMember->handle($user->id, $data->integer('home_location_id'));
+                $this->joinAsMember->handle($user->id, $this->homeLocationIn($data));
 
                 return $user->refresh();
             });

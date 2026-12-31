@@ -6,6 +6,7 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/lib/texts';
+import ConsentButton from '@/modules/people/ConsentButton.vue';
 import ConsentFields from '@/modules/people/ConsentFields.vue';
 import { locationNames, roleNames } from '@/modules/people/roles';
 import type { Role } from '@/modules/people/types';
@@ -14,6 +15,7 @@ import type { Location } from '@/modules/places/types';
 const props = defineProps<{
     invitation: { name: string; email: string; roles: Role[] };
     locations: Location[];
+    privacyVersion: number;
     /** A member gives consent in a second step. */
     needsConsent: boolean;
     passwordRules: string;
@@ -29,7 +31,7 @@ const title = computed(() =>
 const form = useForm({
     password: '',
     password_confirmation: '',
-    consent: false,
+    consent: null as number | null,
 });
 const step = ref(1);
 
@@ -149,23 +151,14 @@ function submit() {
         <template v-else>
             <ConsentFields
                 v-model="form.consent"
+                :privacy-version="privacyVersion"
                 :error="form.errors.consent"
             />
-            <div class="grid gap-2">
-                <Button
-                    type="submit"
-                    :disabled="!form.consent || form.processing"
-                >
-                    <Spinner v-if="form.processing" />
-                    {{ t('people.invitation.accept') }}
-                </Button>
-                <p
-                    v-if="!form.consent"
-                    class="text-center text-sm text-muted-foreground"
-                >
-                    {{ t('people.consent.help') }}
-                </p>
-            </div>
+            <ConsentButton
+                :has-consent="form.consent === privacyVersion"
+                :processing="form.processing"
+                >{{ t('people.invitation.accept') }}</ConsentButton
+            >
             <Button
                 type="button"
                 variant="ghost"

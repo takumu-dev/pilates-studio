@@ -91,8 +91,8 @@ return [
         'email_used_by' => ':email is the address of :name.',
         'open' => 'Open this member',
         'not_confirmed' => 'Email address not confirmed',
-        'invited_text' => ':name can book only after opening the invitation.',
-        'not_confirmed_text' => ':name can book only after opening the link in the email.',
+        'invited_text' => ':name can book without your help only after opening the invitation.',
+        'not_confirmed_text' => ':name can book without your help only after opening the link in the email.',
         'invite_again' => 'Send the invitation again',
         'check_again' => 'Send the email again',
         'data' => 'Member data',
@@ -106,6 +106,7 @@ return [
     ],
     'consent' => [
         'title' => 'Your personal data',
+        'necessary' => 'Read the privacy policy, and then select the consent.',
         'data' => 'We keep your name, email address, phone number, bookings and payments. We use them to:',
         'use_bookings' => 'manage your bookings and credits',
         'use_emails' => 'send emails about bookings and invoices',
@@ -134,7 +135,7 @@ return [
     'invitation' => [
         'title' => 'Welcome, :name',
         'description' => 'You are invited to the team of the studio. Set a password to start.',
-        'member_description' => 'The studio made an account for you. Set a password to see the schedule and book classes.',
+        'member_description' => 'The studio made an account for you. Set a password to see the schedule and book sessions.',
         'to_consent' => 'Continue to the consent',
         'accept' => 'Make the account',
         'expired_title' => 'This invitation is not valid now',

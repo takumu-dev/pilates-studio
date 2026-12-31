@@ -14,7 +14,9 @@ const locationId = defineModel<number | null>({ required: true });
 </script>
 
 <template>
+    <!-- A new studio has no location yet. -->
     <FormField
+        v-if="locations.length > 0"
         id="home_location_id"
         v-slot="field"
         :label="t('people.members.home_location')"

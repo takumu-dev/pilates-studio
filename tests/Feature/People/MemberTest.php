@@ -3,11 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use App\Modules\People\Actions\AddMember;
+use App\Modules\People\Data\PrivacyText;
 use App\Modules\People\Data\Role;
-use App\Modules\People\Queries\FindMember;
-use App\Support\Language;
-use App\Support\Refusal;
+use App\Modules\Places\Models\Location;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -56,7 +54,7 @@ function acceptAsMember(string $link, array $changes = [])
     return test()->from($link)->post($link, [
         'password' => 'a new password',
         'password_confirmation' => 'a new password',
-        'consent' => true,
+        'consent' => PrivacyText::VERSION,
         ...$changes,
     ]);
 }
@@ -144,14 +142,14 @@ test('the page of a new member shows the state of the account', function () {
         ->where('account.consentAt', fn (string $time) => now()->equalTo($time)));
 });
 
-test('the other modules find a new member immediately', function () {
-    addMember();
+test('without a location, the front desk adds a member without a home location', function () {
+    $this->rani->delete();
+    $this->rani = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
+    Location::query()->delete();
 
-    // To sell and to book, these modules ask with the number of the member.
-    expect(resolve(FindMember::class)->get(memberId()))
-        ->name->toBe('Sari Utami')
-        ->isEmailConfirmed->toBeFalse();
-    expect(resolve(FindMember::class)->get($this->rani->id))->toBeNull();
+    addMember(['home_location_id' => null])->assertSessionHasNoErrors();
+
+    expect($this->get('/members/'.memberId())->inertiaProps('member.homeLocationId'))->toBeNull();
 });
 
 test('an address of a member shows the member who has it', function () {
@@ -168,12 +166,32 @@ test('an address of a member shows the member who has it', function () {
         ->and($dewi->refresh()->name)->toBe('Dewi Anggraini');
 });
 
-test('the last check for the address is at the moment of the change', function () {
-    User::factory()->createOne(['email' => 'dewi@example.com']);
+test('a different request that adds the same member first wins', function () {
+    // The other request is ready after this one looked for the address.
+    saveFirst(fn () => User::factory()
+        ->createOne(['email' => 'sari@example.com']));
 
-    // A different request made this member after the page looked for the address.
-    resolve(AddMember::class)->handle('Dewi', 'dewi@example.com', '0812 5550 0142', $this->kemang, Language::Indonesian);
-})->throws(Refusal::class);
+    addMember()->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Email ini sudah dipakai.']);
+
+    expect(sentEmails())->toBe([]);
+});
+
+test('an invited member who joins the team keeps the name and the phone number', function () {
+    addMember();
+    $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
+
+    $this->actingAs($owner)->post('/team', [
+        'name' => 'Different Name',
+        'email' => 'sari@example.com',
+        'phone' => '0812 5550 0100',
+        'roles' => ['instructor'],
+        'locations' => [$this->dago],
+    ])->assertSessionHasNoErrors();
+
+    expect(sentEmails())->toHaveCount(2)
+        ->and($this->get('/members/'.memberId())->inertiaProps('member'))
+        ->name->toBe('Sari Utami')->phone->toBe('0812 5550 0188');
+});
 
 test('an instructor with an account becomes a member and keeps the role, the name and the password', function () {
     $ayu = User::factory()->withRoles(Role::Instructor, $this->dago)->withoutConsent()
@@ -301,7 +319,7 @@ test('the front desk finds each member of the business', function (string $searc
         ['Dewi Anggraini', 'dewi.anggraini@example.com', '0812 5550 0142', $this->kemang],
         ['Dewi Puspita', 'dewi.puspita@example.com', '+62 813-5550-0117', $this->dago],
         ['Sri Dewi Lestari', 'sri_dewi@example.com', '0857 5550 6213', $this->kemang],
-        ['Maya 100%', 'maya@example.com', null, null],
+        ['Maya 100%', 'maya@example.com', '+62 21 555 0142', null],
     ] as [$name, $email, $phone, $home]) {
         User::factory()->createOne(['name' => $name, 'email' => $email, 'phone' => $phone, 'home_location_id' => $home]);
     }
@@ -318,7 +336,9 @@ test('the front desk finds each member of the business', function (string $searc
     'the phone number with the code of the country' => ['+62 812 5550 0142', ['Dewi Anggraini']],
     'the phone number without the code of the country' => ['0813 5550', ['Dewi Puspita']],
     'the phone number with the code and without the plus' => ['6281255500142', ['Dewi Anggraini']],
+    'a phone number at home, saved with the code of the country' => ['021 555 0142', ['Maya 100%']],
     'the end of the phone number' => ['6213', ['Sri Dewi Lestari']],
+    'a word with the digits of a phone number' => ['dewi0142', []],
     'too few digits for a phone number' => ['55', []],
     'a person of the team' => ['rani', []],
     'a character with a meaning for the database' => ['%', ['Maya 100%']],

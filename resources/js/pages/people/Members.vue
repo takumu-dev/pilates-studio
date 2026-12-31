@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Search, UserPlus, X } from '@lucide/vue';
-import { useDebounceFn } from '@vueuse/core';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import PageTitle from '@/components/PageTitle.vue';
 import PersonAvatar from '@/components/PersonAvatar.vue';
 import { Button } from '@/components/ui/button';
@@ -20,16 +19,27 @@ const props = defineProps<{
 }>();
 
 const text = ref(props.search);
-const find = useDebounceFn(() => {
+let timer: number | undefined;
+
+function find() {
     router.get(index.url(), text.value.trim() ? { search: text.value } : {}, {
         only: ['search', 'members', 'hasMore'],
         preserveState: true,
         preserveScroll: true,
         replace: true,
     });
-}, 250);
+}
 
-watch(text, find);
+watch(text, () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(find, 250);
+});
+// The user opened a different page. A late search must not come back to this one.
+onBeforeUnmount(
+    router.on('start', () => {
+        window.clearTimeout(timer);
+    }),
+);
 
 /** The search text with capital letters, when it can be a name. */
 const newName = computed(() =>

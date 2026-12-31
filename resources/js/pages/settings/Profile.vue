@@ -30,8 +30,11 @@ const user = computed(() => page.props.auth.user);
 const homeLocationId = ref(user.value.home_location_id);
 const timeZone = computed(
     () =>
-        props.locations?.find(({ id }) => id === user.value.home_location_id)
-            ?.timeZone ?? 'Asia/Jakarta',
+        (
+            props.locations?.find(
+                ({ id }) => id === user.value.home_location_id,
+            ) ?? props.locations?.[0]
+        )?.timeZone ?? 'UTC',
 );
 </script>
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\People\Data\PrivacyText;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Laravel\Fortify\Features;
 
@@ -45,7 +46,7 @@ test('a new account gets the email in the language of the page', function () {
         'phone' => '0812 5550 0142',
         'home_location_id' => LocationFactory::new()->createOne()->id,
         'password' => 'password',
-        'consent' => true,
+        'consent' => PrivacyText::VERSION,
     ])->assertSessionHasNoErrors();
 
     expect(sentEmails()[0]->getSubject())->toBe('Confirm your email address');
