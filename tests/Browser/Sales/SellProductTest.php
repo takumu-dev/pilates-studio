@@ -29,7 +29,7 @@ test('the front desk sells a package on a phone, and the member prints the invoi
     visit('/schedule')->resize(360, 740)
         ->click('nav.bottom-0 a[href$="/sales"]')
         ->click('Jual paket')
-        ->fill('search', 'sari')
+        ->fill('search', 'sari utami')
         ->assertSee('1 member ditemukan')
         ->assertSee('0 grup, 0 privat')
         ->assertScript('document.documentElement.scrollWidth <= 360')
