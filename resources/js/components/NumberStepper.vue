@@ -19,8 +19,8 @@ const button =
 
 <!-- A small whole number, with a button on each side. -->
 <template>
-    <div role="group" :aria-labelledby="id">
-        <p :id="id" class="mb-1.5 text-sm font-semibold">{{ label }}</p>
+    <div role="group" :aria-labelledby="id" class="grid gap-1.5">
+        <p :id="id" class="text-sm leading-none font-semibold">{{ label }}</p>
         <div
             class="flex h-12 items-center justify-between rounded-lg border-[1.5px] border-input bg-card"
         >

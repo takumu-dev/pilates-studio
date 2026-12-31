@@ -69,6 +69,7 @@ export default [
 ```
 
 - `group` puts the item into a different part of the staff menu: `studio` for the work of a manager, and `settings` for the work of the owner. Without a group, the item is in the daily work, which also has a place at the bottom of a phone.
+- `permission` shows the item only to users who have this permission, and `unless` hides it from users who have that one. With both, one page can have a different name for two roles.
 - `permission` hides the item from a user who cannot open the page.
 
 A seeder that needs the data of a different module starts that seeder first. `callOnce()` makes sure that each seeder runs one time:

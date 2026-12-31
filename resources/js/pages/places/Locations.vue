@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ChevronRight, Plus } from '@lucide/vue';
+import { ChevronRight, LayoutGrid, Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import PageTitle from '@/components/PageTitle.vue';
 import { Button } from '@/components/ui/button';
@@ -99,7 +99,12 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                 <div>
                     <div class="flex items-center justify-between gap-3">
                         <h3 class="font-bold">{{ t('places.rooms') }}</h3>
-                        <Button variant="ghost" size="sm" as-child>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            class="-mr-4"
+                            as-child
+                        >
                             <Link
                                 :href="createRoom(place.id)"
                                 :aria-label="
@@ -124,9 +129,13 @@ function facts({ details, today }: Place): [name: string, value: string][] {
                         <li v-for="room in place.rooms" :key="room.id">
                             <Link
                                 :href="editRoom(room.id)"
-                                class="flex min-h-14 items-center justify-between gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring"
+                                class="flex min-h-14 items-center gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring"
                             >
-                                <span class="min-w-0 wrap-anywhere">
+                                <LayoutGrid
+                                    class="size-5 shrink-0 text-primary"
+                                    aria-hidden="true"
+                                />
+                                <span class="min-w-0 flex-1 wrap-anywhere">
                                     <span class="block font-semibold">{{
                                         room.name
                                     }}</span>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Plus, Trash2 } from '@lucide/vue';
+import { computed, nextTick, ref } from 'vue';
 import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';
 import NumberStepper from '@/components/NumberStepper.vue';
@@ -115,12 +115,17 @@ function freeLabel(kind: SpotKind): string {
     return `${letter}${number}`;
 }
 
-function choose(row: number, column: number) {
+function choose(row: number, column: number, { currentTarget }: Event) {
     position.value = { row, column };
 
     if (!chosen.value) {
         put(lastKind.value);
     }
+
+    // On a phone, the panel with the fields is above the lower part of the map.
+    void nextTick(() => {
+        (currentTarget as HTMLElement).scrollIntoView({ block: 'nearest' });
+    });
 }
 
 function put(kind: SpotKind) {
@@ -177,7 +182,7 @@ function save() {
     <Head :title="room?.name ?? t('places.add_room')" />
 
     <form
-        class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7"
+        class="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7"
         @submit.prevent="save"
     >
         <div class="grid min-w-0 gap-4">
@@ -188,14 +193,14 @@ function save() {
                 </p>
             </header>
             <div
-                class="grid max-w-[620px] grid-cols-2 items-start gap-4 sm:grid-cols-[2fr_1fr_1fr]"
+                class="grid max-w-[620px] grid-cols-2 items-start gap-4 lg:grid-cols-[2fr_1fr_1fr]"
             >
                 <FormField
                     id="name"
                     v-slot="field"
                     :label="t('places.room_name')"
                     :error="form.errors.name"
-                    class="max-sm:col-span-2"
+                    class="max-lg:col-span-2"
                 >
                     <Input
                         v-bind="field"
@@ -242,14 +247,14 @@ function save() {
                         v-for="{ row, column, spot, isChosen } in positions"
                         :key="`${row}-${column}`"
                         type="button"
-                        class="grid h-28 place-items-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring lg:h-34"
+                        class="grid h-28 scroll-mb-96 place-items-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:scroll-mb-4 lg:h-34"
                         :class="{
                             'border-2 border-dashed border-input text-primary aria-pressed:border-primary aria-pressed:bg-accent':
                                 !spot,
                         }"
                         :aria-label="description(row, column, spot)"
                         :aria-pressed="isChosen"
-                        @click="choose(row, column)"
+                        @click="choose(row, column, $event)"
                     >
                         <SpotPicture
                             v-if="spot"
@@ -266,12 +271,18 @@ function save() {
 
         <!-- On a phone, it stays below the map while the user scrolls. -->
         <aside
-            class="sticky bottom-0 -mx-4 grid gap-4 border-t bg-card p-4 md:mx-0 md:rounded-xl md:border lg:top-5 lg:bottom-auto lg:p-5"
+            class="sticky bottom-0 -mx-4 grid gap-4 border-t bg-card p-4 md:top-5 md:bottom-auto md:mx-0 md:rounded-xl md:border lg:p-5"
         >
+            <h2 v-if="position" class="text-lg font-bold">
+                {{ t('places.position', position) }}
+            </h2>
+            <p
+                class="text-md text-muted-foreground"
+                :class="{ '-mt-3 max-md:hidden': position }"
+            >
+                {{ t('places.choose_position') }}
+            </p>
             <template v-if="position">
-                <h2 class="text-lg font-bold">
-                    {{ t('places.position', position) }}
-                </h2>
                 <SegmentedControl
                     v-model="content"
                     :label="t('places.content')"
@@ -293,9 +304,6 @@ function save() {
                     />
                 </FormField>
             </template>
-            <p v-else class="text-md text-muted-foreground">
-                {{ t('places.choose_position') }}
-            </p>
             <InputError :message="mapError" />
             <Button type="submit" :disabled="form.processing">
                 <Spinner v-if="form.processing" />
@@ -304,10 +312,11 @@ function save() {
             <Button
                 v-if="chosen"
                 type="button"
-                variant="ghost"
-                class="max-lg:hidden"
+                variant="outline"
+                class="max-md:hidden"
                 @click="remove"
             >
+                <Trash2 aria-hidden="true" />
                 {{ t('places.remove_spot', { spot: chosen.label }) }}
             </Button>
         </aside>
