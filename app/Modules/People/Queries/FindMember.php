@@ -7,22 +7,29 @@ namespace App\Modules\People\Queries;
 use App\Models\User;
 use App\Modules\People\Data\MemberData;
 use App\Modules\People\Data\Role;
-use App\Modules\People\Models\RoleAssignment;
 
 final readonly class FindMember
 {
+    public function __construct(private FindAccess $findAccess) {}
+
+    /**
+     * @return MemberData|null null when nobody has this number, or when the person is not a member
+     */
     public function get(int $personId): ?MemberData
     {
-        $person = User::query()
-            ->whereIn('id', RoleAssignment::query()->select('person_id')->where('role', Role::Member))
-            ->find($personId);
+        $user = User::query()->find($personId);
 
-        return $person === null ? null : new MemberData(
-            $person->id,
-            $person->name,
-            $person->email,
-            $person->phone,
-            $person->hasVerifiedEmail(),
+        if ($user === null || ! $this->findAccess->get($personId)->has(Role::Member)) {
+            return null;
+        }
+
+        return new MemberData(
+            $user->id,
+            $user->name,
+            $user->email,
+            $user->phone,
+            $user->home_location_id,
+            $user->hasVerifiedEmail(),
         );
     }
 }

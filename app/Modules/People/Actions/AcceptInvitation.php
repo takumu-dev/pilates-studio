@@ -15,12 +15,16 @@ use SensitiveParameter;
  */
 final readonly class AcceptInvitation
 {
+    public function __construct(private GiveConsent $giveConsent) {}
+
     /**
+     * @param  bool  $hasConsent  true when the person agreed to the privacy text in the same form
+     *
      * @throws Refusal
      */
-    public function handle(int $personId, #[SensitiveParameter] string $password): void
+    public function handle(int $personId, #[SensitiveParameter] string $password, bool $hasConsent): void
     {
-        DB::transaction(function () use ($personId, $password): void {
+        DB::transaction(function () use ($personId, $password, $hasConsent): void {
             $person = User::query()->lockForUpdate()->findOrFail($personId);
 
             if ($person->password !== null) {
@@ -28,6 +32,10 @@ final readonly class AcceptInvitation
             }
 
             $person->forceFill(['password' => $password, 'email_verified_at' => now()])->save();
+
+            if ($hasConsent) {
+                $this->giveConsent->handle($personId);
+            }
         });
     }
 }

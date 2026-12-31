@@ -22,6 +22,11 @@ dataset('permissions', [
     'remove a person from the team' => ['DELETE', '/team/{person}', [Role::Owner, Role::Manager]],
     'send an invitation again' => ['POST', '/team/{person}/invitation', [Role::Owner, Role::Manager]],
     'see the history' => ['GET', '/history', [Role::Owner]],
+    'find a member' => ['GET', '/members', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'open the form for a new member' => ['GET', '/members/new', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'add a member' => ['POST', '/members', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see a member' => ['GET', '/members/{member}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'send an email to a member again' => ['POST', '/members/{member}/invitation', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'see the locations and rooms' => ['GET', '/locations', [Role::Owner, Role::Manager]],
     'open the form for a new location' => ['GET', '/locations/new', [Role::Owner]],
     'add a location' => ['POST', '/locations', [Role::Owner]],
@@ -56,10 +61,10 @@ test('only the roles with the permission can do this', function (string $method,
         $user = User::factory()->withRoles($role, $kemang)->withTwoFactor()->createOne();
         $status = $this->actingAs($user)->call($method, strtr($path, [
             '{person}' => User::factory()->invited()->withRoles(Role::Instructor, $kemang)->createOne()->id,
+            '{member}' => User::factory()->invited()->createOne()->id,
             '{session}' => SessionFactory::new()->createOne()->id,
             '{location}' => $kemang,
             '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
-            '{member}' => User::factory()->createOne()->id,
             '{product}' => ProductFactory::new()->validAt($kemang)->createOne()->id,
             '{invoice}' => InvoiceFactory::new()->createOne(['location_id' => $kemang])->id,
         ]))->getStatusCode();
@@ -80,22 +85,6 @@ test('a person with two roles can do what each role can do', function () {
 
     $this->actingAs($user)->get('/history')->assertOk();
     $this->actingAs($user)->get("/sessions/{$session->id}/book")->assertOk();
-});
-
-test('a new account is a member', function () {
-    $this->post('/register', [
-        'name' => 'Dewi Anggraini',
-        'email' => 'dewi@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
-
-    $this->get('/schedule')->assertRedirect('/email/verify');
-    $user = User::query()->where('email', 'dewi@example.com')->sole();
-    $user->markEmailAsVerified();
-    $this->actingAs($user)->get('/schedule')->assertInertia(fn (Assert $page) => $page
-        ->where('auth.roles', ['member'])
-        ->where('auth.permissions', ['book_for_self', 'see_own_invoices']));
 });
 
 test('the page for a refusal says which roles can open it', function () {

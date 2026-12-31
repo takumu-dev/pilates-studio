@@ -12,6 +12,7 @@ enum MessageKind: string
     case NewPassword = 'messages.new_password';
     case EmailCheck = 'messages.email_check';
     case Invitation = 'messages.invitation';
+    case MemberInvitation = 'messages.member_invitation';
     case Invoice = 'messages.invoice';
     case PaymentReceived = 'messages.payment_received';
 }

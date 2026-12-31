@@ -56,14 +56,6 @@ final class SalesSeeder extends Seeder
         }
 
         $setProductSale->handle($owner, $openingId, isOnSale: false);
-
-        // These members have no package yet.
-        User::factory()->unverified()->createOne([
-            'name' => 'Sari Utami', 'email' => 'sari@example.com', 'phone' => '0812 5550 0190',
-        ]);
-        User::factory()->createOne([
-            'name' => 'Dewi Anggraini', 'email' => 'dewi@example.com', 'phone' => '0812 5550 0191',
-        ]);
     }
 
     private function personId(string $name): int

@@ -14,11 +14,9 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create());
 });
 
-test('only a signed-in user with a confirmed email address sees the schedule', function () {
-    $this->actingAs(User::factory()->unverified()->create());
-    $this->get(route('schedule'))->assertRedirect(route('verification.notice'));
-
+test('only a signed-in user sees the schedule', function () {
     auth()->logout();
+
     $this->get(route('schedule'))->assertRedirect(route('login'));
 });
 

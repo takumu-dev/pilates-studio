@@ -83,4 +83,4 @@ test('on a phone, the menu opens the account and shows where the user is', funct
 
 test('the public pages have no serious accessibility problem', function (string $path) {
     visit($path)->on()->mobile()->assertNoAccessibilityIssues();
-})->with(['/', '/login', '/register', '/forgot-password']);
+})->with(['/', '/login', '/register', '/forgot-password', '/privacy']);
