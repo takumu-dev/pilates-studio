@@ -66,6 +66,7 @@ return [
         'after' => 'After',
         'application' => 'Application',
         'roles' => 'Role',
+        'location' => 'Location',
         'product' => 'Product',
         'product_sale' => 'Sale of a product',
         'sale' => 'Sale',

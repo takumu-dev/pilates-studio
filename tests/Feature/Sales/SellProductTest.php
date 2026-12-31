@@ -288,6 +288,17 @@ test('the invoice numbers of a location have no gap and start again each year', 
     expect(soldInvoice(sell())['number'])->toBe('KMG-2027-0001');
 });
 
+test('after a change of the invoice code, the numbers continue and old invoices keep their number', function () {
+    $first = soldInvoice(sell());
+    $this->actingAs($this->owner)->put("/locations/{$this->kemang}", [
+        'name' => 'Kemang', 'address' => 'Jalan Contoh 1', 'time_zone' => 'Asia/Jakarta',
+        'tax_name' => 'PBJT', 'tax_rate_percent' => 10, 'invoice_code' => 'KEM', 'version' => 1,
+    ])->assertRedirect('/locations');
+
+    expect(soldInvoice(sell())['number'])->toBe('KEM-2026-0002')
+        ->and($this->get("/invoices/{$first['id']}")->inertiaProps('invoice.number'))->toBe('KMG-2026-0001');
+});
+
 test('a sale that fails at its last step leaves nothing, also no used invoice number', function () {
     DB::statement('ALTER TABLE payments ADD CONSTRAINT no_payment CHECK (false)');
     sell()->assertServerError();

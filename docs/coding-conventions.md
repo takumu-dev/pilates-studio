@@ -69,7 +69,7 @@ export default [
 ```
 
 - `group` puts the item into a different part of the staff menu: `studio` for the work of a manager, and `settings` for the work of the owner. Without a group, the item is in the daily work, which also has a place at the bottom of a phone.
-- `permission` hides the item from a user who cannot open the page.
+- `permission` shows the item only to users who have this permission, and `unless` hides it from users who have that one. With both, one page can have a different name for two roles.
 
 A seeder that needs the data of a different module starts that seeder first. `callOnce()` makes sure that each seeder runs one time:
 
@@ -118,7 +118,7 @@ final readonly class BookSpot
 
 - An action that writes more than one row, or that checks before it writes, does all its work in one `DB::transaction()`. A refusal then undoes everything.
 - Rules that two requests can break at the same time are also in the database, as a unique index, an exclusion constraint or a check. The action catches the error of the database outside the transaction and throws a `Refusal`. After such an error, PostgreSQL accepts no more commands in the same transaction.
-- All locks use the same order: **room, session, owner roles, member, product, purchase, invoice counter, invoice**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
+- All locks use the same order: **location, room, session, owner roles, member, product, purchase, invoice counter, invoice**. Rows of the same kind are locked from the lowest number to the highest. A different order can cause a deadlock.
 - Each module locks only its own rows. An action of a different module asks for the lock through a public action.
 - After the last lock, read the state again. The data from before the lock can be old.
 - A job starts only after the transaction is complete. **[checked]** An email is different: see the next section.

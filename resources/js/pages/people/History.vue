@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { localDate, localTime } from '@/lib/localTime';
 import { t } from '@/lib/texts';
 import { locationNames, roleNames } from '@/modules/people/roles';
-import type { Change, RolesValue } from '@/modules/people/types';
+import type { Change, LocationValue, RolesValue } from '@/modules/people/types';
+import { timeZoneNames } from '@/modules/places/names';
 import type { Location } from '@/modules/places/types';
 import { describeSalesChange } from '@/modules/sales/changes';
 import { history } from '@/routes';
@@ -23,6 +24,7 @@ const timeZone = computed(() => props.locations[0]?.timeZone ?? 'UTC');
 /** The name of each kind of change. */
 const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
+    location: () => t('people.history.location'),
     product: () => t('people.history.product'),
     product_sale: () => t('people.history.product_sale'),
     sale: () => t('people.history.sale'),
@@ -36,16 +38,50 @@ function describeRoles({ roles, locationIds }: RolesValue): string {
         : `${roleNames(roles)}, ${locationNames(roles, locationIds, props.locations)}`;
 }
 
-/** The person or the product that the change is about. */
-function subject(change: Change): string | null {
-    return change.kind === 'product' || change.kind === 'product_sale'
-        ? change.newValue.name
+/** For example "Nama pajak: PBJT, Tarif pajak: 10%". */
+function describeLocation(value: LocationValue): string {
+    const fields = [
+        [t('places.location_name'), value.name],
+        [t('places.address'), value.address],
+        [
+            t('places.time_zone'),
+            value.timeZone && timeZoneNames[value.timeZone](),
+        ],
+        [t('places.tax_name'), value.taxName],
+        [
+            t('places.tax_rate'),
+            value.taxRatePercent === undefined
+                ? undefined
+                : `${value.taxRatePercent}%`,
+        ],
+        [t('places.invoice_code'), value.invoiceCode],
+    ].filter(([, text]) => text !== undefined);
+
+    // A new location has no old values.
+    return fields.length === 0
+        ? '–'
+        : fields.map(([name, text]) => `${name}: ${text}`).join(', ');
+}
+
+/** The person, the location or the product that the change is about. */
+function subject(change: Change): string | null | undefined {
+    if (change.kind === 'product' || change.kind === 'product_sale') {
+        return change.newValue.name;
+    }
+
+    return change.kind === 'location'
+        ? props.locations.find(({ id }) => id === change.newValue.locationId)
+              ?.name
         : change.person;
 }
 
 function describe(change: Change, time: 'oldValue' | 'newValue'): string {
-    return change.kind === 'roles'
-        ? describeRoles(change[time])
+    if (change.kind === 'roles') {
+        return describeRoles(change[time]);
+    }
+
+    return change.kind === 'location'
+        ? describeLocation(change[time])
         : describeSalesChange(change, time, props.locations);
 }
 </script>

@@ -18,10 +18,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property int $rows
  * @property int $columns
+ * @property int $version
  * @property-read Location $location
  * @property-read Collection<int, Spot> $spots
  */
-#[Fillable(['location_id', 'name', 'rows', 'columns'])]
+#[Fillable(['location_id', 'name', 'rows', 'columns', 'version'])]
 final class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
@@ -36,10 +37,12 @@ final class Room extends Model
     }
 
     /**
+     * The room map, without the removed spots.
+     *
      * @return HasMany<Spot, $this>
      */
     public function spots(): HasMany
     {
-        return $this->hasMany(Spot::class)->orderBy('row')->orderBy('column');
+        return $this->hasMany(Spot::class)->whereNull('removed_at')->orderBy('row')->orderBy('column');
     }
 }

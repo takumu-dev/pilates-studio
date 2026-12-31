@@ -66,6 +66,7 @@ return [
         'after' => 'Sesudah',
         'application' => 'Aplikasi',
         'roles' => 'Peran',
+        'location' => 'Lokasi',
         'product' => 'Produk',
         'product_sale' => 'Penjualan produk',
         'sale' => 'Penjualan',

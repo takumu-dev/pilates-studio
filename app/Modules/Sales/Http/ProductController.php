@@ -32,11 +32,18 @@ final class ProductController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
+        $locations = $this->listLocations->get();
+
+        // In a new studio, the owner first makes a location. That page says so.
+        if ($locations === []) {
+            return to_route('locations.index');
+        }
+
         return Inertia::render('sales/ProductForm', [
             'product' => null,
-            'locations' => $this->listLocations->get(),
+            'locations' => $locations,
         ]);
     }
 

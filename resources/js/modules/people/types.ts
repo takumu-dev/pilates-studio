@@ -1,4 +1,4 @@
-import type { Location } from '@/modules/places/types';
+import type { Location, LocationDetails } from '@/modules/places/types';
 import type { SalesChange } from '@/modules/sales/types';
 
 export type TeamRole = 'owner' | 'manager' | 'front_desk' | 'instructor';
@@ -9,6 +9,8 @@ export type Permission =
     | 'manage_team'
     | 'manage_managers'
     | 'see_history'
+    | 'manage_locations'
+    | 'manage_rooms'
     | 'sell'
     | 'manage_products'
     | 'book_for_self'
@@ -36,13 +38,18 @@ export type TeamPerson = {
 
 export type RolesValue = { roles: TeamRole[]; locationIds: number[] };
 
+/** Only the fields that changed. */
+export type LocationValue = { locationId: number } & Partial<LocationDetails>;
+
 export type Change = {
     id: number;
     changedAt: string;
     changedBy: string | null;
     person: string | null;
 } & (
-    { kind: 'roles'; oldValue: RolesValue; newValue: RolesValue } | SalesChange
+    | { kind: 'roles'; oldValue: RolesValue; newValue: RolesValue }
+    | { kind: 'location'; oldValue: LocationValue; newValue: LocationValue }
+    | SalesChange
 );
 
 export type Member = {

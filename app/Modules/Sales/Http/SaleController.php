@@ -70,12 +70,17 @@ final class SaleController extends Controller
         #[CurrentUser] User $user,
         FindLocation $findLocation,
         ListSaleOffers $listSaleOffers,
-    ): Response {
+    ): Response|RedirectResponse {
         $member = $this->member($person);
         $own = $this->ownLocations($user);
         $location = array_find($own, fn (LocationData $location): bool => $location->id === $request->integer('location'))
             ?? $own[0] ?? null;
-        abort_if($location === null, 403);
+
+        // Only an owner has no location, in a new studio. That page says to make the first one.
+        if ($location === null) {
+            return to_route('locations.index');
+        }
+
         $details = $findLocation->get($location->id);
 
         return Inertia::render('sales/SellProduct', [

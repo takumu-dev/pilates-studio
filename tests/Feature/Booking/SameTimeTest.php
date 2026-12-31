@@ -101,3 +101,26 @@ test('20 sales at the same time at one location give 20 invoice numbers without 
     ]);
     expect($this->actingAs($staff)->get('/sales')->inertiaProps('invoices'))->toHaveCount(21);
 });
+
+test('a member books a spot while a manager removes it: only one of them succeeds', function () {
+    $owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne();
+
+    foreach (range(1, 10) as $number) {
+        $room = RoomFactory::new()->create();
+        $spot = SpotFactory::new()->create(['room_id' => $room->id, 'label' => 'R1']);
+        $session = SessionFactory::new()->create(['room_id' => $room->id]);
+        $member = memberWithCredits(1);
+
+        $messages = sendTogether([
+            fn () => $this->actingAs($member)
+                ->post(route('bookings.store', $session->id), ['spot_id' => $spot->id]),
+            fn () => $this->actingAs($owner)->put(route('rooms.update', $room->id), [
+                'name' => 'Ruang', 'rows' => 1, 'columns' => 1, 'version' => 1, 'spots' => [],
+            ]),
+        ]);
+
+        expect(array_keys($messages))->toEqualCanonicalizing(array_key_exists('Denah disimpan.', $messages)
+            ? ['Denah disimpan.', 'Tempat ini tidak ada di ruangan sesi ini.']
+            : ['Booking berhasil. Tempat Anda: R1.', 'R1 punya booking di sesi yang belum selesai, jadi tidak bisa dihapus atau diganti.']);
+    }
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\People\Data\Role;
 use Database\Factories\Modules\Places\Models\LocationFactory;
+use Database\Factories\Modules\Places\Models\RoomFactory;
 use Database\Factories\Modules\Sales\Models\InvoiceFactory;
 use Database\Factories\Modules\Sales\Models\ProductFactory;
 use Database\Factories\Modules\Schedule\Models\SessionFactory;
@@ -21,6 +22,15 @@ dataset('permissions', [
     'remove a person from the team' => ['DELETE', '/team/{person}', [Role::Owner, Role::Manager]],
     'send an invitation again' => ['POST', '/team/{person}/invitation', [Role::Owner, Role::Manager]],
     'see the history' => ['GET', '/history', [Role::Owner]],
+    'see the locations and rooms' => ['GET', '/locations', [Role::Owner, Role::Manager]],
+    'open the form for a new location' => ['GET', '/locations/new', [Role::Owner]],
+    'add a location' => ['POST', '/locations', [Role::Owner]],
+    'open the form for a location' => ['GET', '/locations/{location}', [Role::Owner]],
+    'change a location' => ['PUT', '/locations/{location}', [Role::Owner]],
+    'open the room map of a new room' => ['GET', '/locations/{location}/rooms/new', [Role::Owner, Role::Manager]],
+    'add a room' => ['POST', '/locations/{location}/rooms', [Role::Owner, Role::Manager]],
+    'open the room map for a change' => ['GET', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
+    'change a room map' => ['PUT', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
     'open the room map to book a spot' => ['GET', '/sessions/{session}/book', [Role::Member]],
     'book a spot for oneself' => ['POST', '/sessions/{session}/bookings', [Role::Member]],
     'see the sales' => ['GET', '/sales', [Role::Owner, Role::Manager, Role::FrontDesk]],
@@ -47,6 +57,8 @@ test('only the roles with the permission can do this', function (string $method,
         $status = $this->actingAs($user)->call($method, strtr($path, [
             '{person}' => User::factory()->invited()->withRoles(Role::Instructor, $kemang)->createOne()->id,
             '{session}' => SessionFactory::new()->createOne()->id,
+            '{location}' => $kemang,
+            '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
             '{member}' => User::factory()->createOne()->id,
             '{product}' => ProductFactory::new()->validAt($kemang)->createOne()->id,
             '{invoice}' => InvoiceFactory::new()->createOne(['location_id' => $kemang])->id,
