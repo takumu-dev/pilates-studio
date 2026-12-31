@@ -17,10 +17,12 @@ final class PlacesSeeder extends Seeder
         $location = LocationFactory::new()->createOne([
             'name' => 'Kemang',
             'address' => 'Jalan Contoh 1, Jakarta Selatan',
+            'invoice_code' => 'KMG',
         ]);
         LocationFactory::new()->createOne([
             'name' => 'Dago',
             'address' => 'Jalan Contoh 2, Bandung',
+            'invoice_code' => 'DGO',
         ]);
         $room = RoomFactory::new()->createOne([
             'location_id' => $location->id,
