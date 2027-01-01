@@ -33,6 +33,7 @@ final class BookingSeeder extends Seeder
         $this->callOnce([SalesSeeder::class, ScheduleSeeder::class]);
 
         $this->fillFirstSession();
+        $this->fillSessionOfToday();
         $this->bookForSriDewi();
     }
 
@@ -49,6 +50,25 @@ final class BookingSeeder extends Seeder
 
         foreach ([0, 1, 3, 5, 8] as $number => $spot) {
             $this->book($members[$number]->id, $this->session(1, 0), $spot);
+        }
+    }
+
+    /**
+     * Six members have a spot in the first session of today: R1, R2, R4, R6, R7 and M1. Nobody
+     * recorded yet who came. The session can be in the past, so nobody can book it now.
+     */
+    private function fillSessionOfToday(): void
+    {
+        $session = $this->session(0, 0);
+        $spots = resolve(FindRoom::class)->get($session->roomId)->spots;
+        $names = ['Putri Maharani', 'Siti Rahmawati', 'Maya Kusuma', 'Nadia Permata', 'Lina Wibowo', 'Rina Hartono'];
+
+        foreach ([0, 1, 3, 5, 6, 8] as $number => $spot) {
+            BookingFactory::new()->createOne([
+                'session_id' => $session->id,
+                'spot_id' => $spots[$spot]->id,
+                'member_id' => User::factory()->createOne(['name' => $names[$number]])->id,
+            ]);
         }
     }
 

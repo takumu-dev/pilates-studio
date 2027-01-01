@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Ban, Clock, Info } from '@lucide/vue';
+import { Ban, Info } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormField from '@/components/FormField.vue';
 import OverlapList from '@/components/OverlapList.vue';
@@ -30,6 +30,8 @@ import {
     minutesBetween,
 } from '@/lib/localTime';
 import { t } from '@/lib/texts';
+import AttendanceList from '@/modules/booking/AttendanceList.vue';
+import type { Attendance } from '@/modules/booking/types';
 import { useAccess } from '@/modules/people/useAccess';
 import { timeZoneNames } from '@/modules/places/names';
 import type { Room, TimeZone } from '@/modules/places/types';
@@ -42,7 +44,7 @@ import { cancel, update } from '@/routes/sessions';
 type Props = {
     session: Session;
     hasStarted: boolean;
-    taken: number;
+    bookings: Attendance[];
     room: Room;
     instructors: Instructor[];
 };
@@ -67,6 +69,7 @@ const { can } = useAccess();
 
 const timeZone = computed(() => props.room.location.timeZone as TimeZone);
 const day = computed(() => localDay(props.session.startsAt, timeZone.value));
+const taken = computed(() => props.bookings.length);
 const isOpen = computed(() => !props.session.isCancelled && !props.hasStarted);
 
 /** The present instructor can stay, also after the last day at this location. */
@@ -149,11 +152,6 @@ function saveCancel() {
                 <Badge v-if="session.isCancelled" variant="secondary">
                     <Ban aria-hidden="true" />{{ t('schedule.cancelled') }}
                 </Badge>
-                <Badge v-else-if="hasStarted">
-                    <Clock aria-hidden="true" />{{
-                        t('booking.refusals.session_started')
-                    }}
-                </Badge>
             </div>
             <div class="text-muted-foreground">
                 <p>
@@ -169,7 +167,11 @@ function saveCancel() {
             </div>
         </header>
 
-        <p class="rounded-xl border bg-card p-4 font-semibold">
+        <AttendanceList
+            v-if="hasStarted && !session.isCancelled"
+            :bookings="bookings"
+        />
+        <p v-else class="rounded-xl border bg-card p-4 font-semibold">
             {{ t('schedule.taken_of', { taken, spots: room.spots.length }) }}
         </p>
 
