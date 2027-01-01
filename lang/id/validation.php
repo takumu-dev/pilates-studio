@@ -207,6 +207,7 @@ return [
         'saw_in_time' => 'batas pembatalan',
         'expects_credit' => 'batas pembatalan',
         'cancel_hours' => 'batas pembatalan',
+        'attended' => 'kehadiran',
         'days_ahead' => 'jumlah hari',
     ],
 ];

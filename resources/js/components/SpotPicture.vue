@@ -3,7 +3,7 @@ import { computed } from 'vue';
 
 const props = defineProps<{
     kind: 'reformer' | 'mat';
-    label: string;
+    label?: string;
     selected?: boolean;
     /** A different person has the spot. A selected spot is never grey. */
     taken?: boolean;
@@ -28,7 +28,7 @@ const ink = computed(() => {
 });
 </script>
 
-<!-- A reformer or a mat from above, with the label of the spot. -->
+<!-- A reformer or a mat from above, with or without the label of the spot. -->
 <template>
     <svg viewBox="0 0 72 112" aria-hidden="true">
         <template v-if="kind === 'reformer'">
@@ -81,6 +81,7 @@ const ink = computed(() => {
             </template>
         </g>
         <text
+            v-if="label"
             x="36"
             y="64"
             text-anchor="middle"

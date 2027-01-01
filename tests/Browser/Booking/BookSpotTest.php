@@ -27,13 +27,6 @@ function tomorrow(): LocalDay
     return resolve(FindLocalDay::class)->get(resolve(ListLocations::class)->get()[0]->id)->addDays(1);
 }
 
-function demoUser(string $name): User
-{
-    return User::query()->where('email', "{$name}@example.com")->sole();
-}
-
-const FITS_ON_A_PHONE = 'document.documentElement.scrollWidth <= 360';
-
 beforeEach(function () {
     // In the evening, the time limit for the first session of tomorrow is over.
     $this->travelTo(now('Asia/Jakarta')->setTime(10, 0)->utc());

@@ -6,7 +6,7 @@ namespace App\Modules\Schedule\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Modules\Booking\Queries\CountBookings;
+use App\Modules\Booking\Queries\ListAttendance;
 use App\Modules\People\Queries\FindAccess;
 use App\Modules\People\Queries\ListInstructors;
 use App\Modules\Places\Data\LocationWithRooms;
@@ -76,7 +76,7 @@ final class SessionController extends Controller
         ]);
     }
 
-    public function show(int $session, #[CurrentUser] User $user, FindSession $findSession, CountBookings $countBookings): Response
+    public function show(int $session, #[CurrentUser] User $user, FindSession $findSession, ListAttendance $listAttendance): Response
     {
         $data = $findSession->get($session);
         $room = $this->findRoom->get($data->roomId);
@@ -85,8 +85,8 @@ final class SessionController extends Controller
 
         return Inertia::render('schedule/Session', [
             'session' => $data,
-            'hasStarted' => $data->startsAt->isPast(),
-            'taken' => $countBookings->get([$session])[$session] ?? 0,
+            'hasStarted' => ! $data->startsAt->isFuture(),
+            'bookings' => $listAttendance->get($session),
             'room' => $room,
             'instructors' => $this->listInstructors->get($room->location->id),
         ]);

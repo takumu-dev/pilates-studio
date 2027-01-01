@@ -32,6 +32,14 @@ export type Booking = {
     canCancel: boolean;
 };
 
+/** One line of the attendance list. With the state "booked", nobody recorded yet who came. */
+export type Attendance = {
+    id: number;
+    memberName: string;
+    spot: Spot;
+    state: BookingState;
+};
+
 /** What a booking at this moment costs, and what its cancel would do. */
 export type BookingTerms = {
     /** The credits that pay. Null when the member has none for this session. */

@@ -1,4 +1,4 @@
-import type { RoomSummary, TimeZone } from '@/modules/places/types';
+import type { Location, RoomSummary, TimeZone } from '@/modules/places/types';
 
 /** A time is in UTC, for example "2027-01-02T01:00:00.000000Z". */
 export type Session = {
@@ -22,6 +22,15 @@ export type ScheduledSession = {
     taken: number;
     hasStarted: boolean;
     hasEnded: boolean;
+};
+
+/** A session in the list of its instructor. */
+export type OwnSession = {
+    session: Session;
+    location: Location;
+    roomName: string;
+    spots: number;
+    taken: number;
 };
 
 export type ClassTypeDetails = {

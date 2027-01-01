@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Booking\Http\AttendanceController;
 use App\Modules\Booking\Http\BookingController;
 use App\Modules\Booking\Http\BookingSettingsController;
 use App\Modules\Booking\Http\MemberBookingController;
@@ -27,6 +28,14 @@ Route::middleware(['auth', 'verified'])->where(['session' => '[0-9]{1,18}', 'spo
         Route::post('sessions/{session}/member-bookings', 'store')->name('store');
         Route::get('member-bookings/{booking}', 'show')->name('show');
         Route::post('member-bookings/{booking}/cancel', 'cancel')->name('cancel');
+    });
+
+    Route::controller(AttendanceController::class)->group(function () {
+        Route::can(Permission::SeeOwnSessions)->name('my-sessions.')->group(function () {
+            Route::get('my-sessions', 'index')->name('index');
+            Route::get('my-sessions/{session}', 'show')->name('show');
+        });
+        Route::put('bookings/{booking}/attendance', 'update')->can(Permission::RecordAttendance)->name('attendance.update');
     });
 
     Route::controller(BookingSettingsController::class)->name('booking-settings.')->can(Permission::ManageSettings)->group(function () {

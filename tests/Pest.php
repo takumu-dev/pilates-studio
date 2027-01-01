@@ -182,3 +182,14 @@ function sendTogether(array $requests): array
 
     return $messages;
 }
+
+/** For a browser test with a width of 360 pixels: the page does not scroll to the side. */
+const FITS_ON_A_PHONE = 'document.documentElement.scrollWidth <= 360';
+
+/**
+ * @param  string  $name  the start of the email address of a person in the demo data, for example "ayu"
+ */
+function demoUser(string $name): User
+{
+    return User::query()->where('email', "{$name}@example.com")->sole();
+}

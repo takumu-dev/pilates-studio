@@ -27,6 +27,10 @@ enum Permission: string
     case BookForSelf = 'book_for_self';
     /** To book and to cancel for a member. */
     case BookForMembers = 'book_for_members';
+    /** RecordAttendance permits the own sessions of an instructor, and the own locations of the staff. */
+    case RecordAttendance = 'record_attendance';
+    /** The sessions that the user gives as an instructor. */
+    case SeeOwnSessions = 'see_own_sessions';
     case SeeOwnInvoices = 'see_own_invoices';
 
     /**
@@ -47,6 +51,8 @@ enum Permission: string
             self::ManageProducts => [Role::Owner],
             self::BookForSelf => [Role::Member],
             self::BookForMembers => [Role::Owner, Role::Manager, Role::FrontDesk],
+            self::RecordAttendance => [Role::Owner, Role::Manager, Role::FrontDesk, Role::Instructor],
+            self::SeeOwnSessions => [Role::Instructor],
             self::SeeOwnInvoices => [Role::Member],
         };
     }

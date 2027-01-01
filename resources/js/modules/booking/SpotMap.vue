@@ -12,6 +12,8 @@ const props = defineProps<{
     ownSpotId?: number;
     /** Nobody can choose a spot. */
     disabled?: boolean;
+    /** The page shows who has a spot, and is not for a booking. */
+    viewOnly?: boolean;
 }>();
 
 const chosenId = defineModel<number>();
@@ -60,7 +62,7 @@ function description(spot: Spot): string {
                     :style="{ gridRow: spot.row, gridColumn: spot.column }"
                     :aria-label="description(spot)"
                     :aria-pressed="isChosen(spot)"
-                    :disabled="disabled || isTaken(spot)"
+                    :disabled="disabled || viewOnly || isTaken(spot)"
                     @click="chosenId = spot.id"
                 >
                     <SpotPicture
@@ -77,7 +79,7 @@ function description(spot: Spot): string {
             class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm"
             :aria-label="t('booking.legend.title')"
         >
-            <li class="flex items-center gap-1.5">
+            <li v-if="!viewOnly" class="flex items-center gap-1.5">
                 <Check class="size-4 text-primary" aria-hidden="true" />{{
                     ownSpotId === undefined
                         ? t('booking.legend.chosen')
