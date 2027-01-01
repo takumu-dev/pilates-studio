@@ -42,16 +42,16 @@ final readonly class BookingMessage implements Message
     {
         $booking = $this->booking();
         $timeZone = TimeZone::from($booking->location->timeZone);
-        $limit = "{$timeZone->dayText($booking->cancelUntil)}, {$timeZone->clockText($booking->cancelUntil)}";
+        $limit = "{$timeZone->longDayText($booking->cancelUntil)}, {$timeZone->clockText($booking->cancelUntil)}";
 
         return [
             'class' => $booking->session->classType,
-            'day' => $timeZone->dayText($booking->session->startsAt),
+            'day' => $timeZone->longDayText($booking->session->startsAt),
             'time' => $timeZone->clockText($booking->session->startsAt),
             'location' => $booking->location->name,
             'spot' => $booking->spot->label,
             'cancel' => $booking->isInTime
-                ? Lang::string('booking.cancel_until', ['time' => $limit])
+                ? Lang::string('booking.returns_until', ['time' => $limit])
                 : Lang::string('booking.returns_no_more'),
         ];
     }
@@ -65,12 +65,17 @@ final readonly class BookingMessage implements Message
         return route('bookings.show', $this->bookingId);
     }
 
+    /**
+     * A member needs the record of a cancel also after the start of the session, for example to know that
+     * the credit is lost.
+     */
     #[\Override]
     public function isUseful(string $address): bool
     {
         $booking = $this->booking();
 
-        return $booking->state === $this->state && $booking->session->startsAt->isFuture();
+        return $booking->state === $this->state
+            && ($this->state !== BookingState::Booked || $booking->session->startsAt->isFuture());
     }
 
     private function booking(): BookingData

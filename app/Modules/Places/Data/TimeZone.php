@@ -30,7 +30,7 @@ enum TimeZone: string
     /**
      * @return string the day at the location in the present language, for example "Sabtu, 2 Januari"
      */
-    public function dayText(CarbonImmutable $time): string
+    public function longDayText(CarbonImmutable $time): string
     {
         return $this->format($time, 'EEEEdMMMM');
     }

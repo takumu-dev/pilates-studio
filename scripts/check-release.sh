@@ -124,6 +124,8 @@ wait_for 60 "The queue did not run a job." log_has queue 'about.*DONE'
 # The scheduler looks for tasks at the start of each minute. It writes the task that it runs, or that
 # there is none at this time.
 wait_for 90 "The scheduler did not look for tasks." log_has scheduler 'Running \[\|scheduled command'
+docker exec "$project-scheduler" php artisan schedule:test --name=booking:send-reminders | grep -q DONE ||
+    fail "The task that sends the reminders did not run."
 
 version="$(docker exec "$project-web" php artisan tinker --execute="echo config('app.version')")"
 [ -n "$version" ] || fail "The application has no version."

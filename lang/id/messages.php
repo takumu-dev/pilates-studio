@@ -48,13 +48,13 @@ return [
     ],
     'cancelled_in_time' => [
         'subject' => 'Booking dibatalkan: :class, :day',
-        'text' => 'Booking Anda untuk :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini tepat waktu, jadi kredit Anda kembali.',
+        'text' => 'Booking Anda untuk tempat :spot di :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini tepat waktu, jadi kredit Anda kembali.',
         'button' => 'Lihat booking saya',
         'note' => 'Jika Anda tidak meminta pembatalan ini, hubungi studio.',
     ],
     'cancelled_late' => [
         'subject' => 'Booking dibatalkan: :class, :day',
-        'text' => 'Booking Anda untuk :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini melewati batas waktu, jadi kredit Anda hangus.',
+        'text' => 'Booking Anda untuk tempat :spot di :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini melewati batas waktu, jadi kredit Anda hangus.',
         'button' => 'Lihat booking saya',
         'note' => 'Jika Anda tidak meminta pembatalan ini, hubungi studio.',
     ],

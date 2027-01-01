@@ -65,13 +65,13 @@ test('a booking sends an email with the class, the time at the location, the spo
         Language::Indonesian,
         'Booking berhasil: Reformer Basic, Jumat, 15 Januari',
         'Anda punya tempat R3 di Reformer Basic: Jumat, 15 Januari, pukul 08.00 WIB, di Kemang. '
-            .'Batalkan paling lambat Kamis, 14 Januari, 20.00 WIB supaya kredit kembali.',
+            .'Kredit kembali jika batal sampai Kamis, 14 Januari, 20.00 WIB.',
     ],
     'English' => [
         Language::English,
         'Booked: Reformer Basic, Friday, January 15',
         'You have spot R3 in Reformer Basic on Friday, January 15 at 08:00 WIB, at Kemang. '
-            .'You get your credit back if you cancel until Thursday, January 14, 20:00 WIB.',
+            .'The credit returns if you cancel until Thursday, January 14, 20:00 WIB.',
     ],
 ]);
 
@@ -91,20 +91,23 @@ test('the times in the emails are in the time zone of the location', function (T
     [TimeZone::Eastern, 'Jumat, 15 Januari, pukul 10.00 WIT', 'Kamis, 14 Januari, 22.00 WIT'],
 ]);
 
-test('the day in an email is the day at the location, also when the day in UTC is different', function () {
-    DB::table('sessions')->update(['starts_at' => '2027-01-14 17:00:00', 'ends_at' => '2027-01-14 17:50:00']);
+test('the day in an email is the day at the location, also around midnight', function (string $startsAt, string $text) {
+    DB::table('sessions')->update(['starts_at' => $startsAt, 'ends_at' => '2027-01-14 18:00:00']);
 
     bookR3();
 
-    expect(sentEmails()[0]->getTextBody())->toContain('Jumat, 15 Januari, pukul 00.00 WIB');
-});
+    expect(sentEmails()[0]->getTextBody())->toContain($text);
+})->with([
+    'the last minute of the day' => ['2027-01-14 16:59:00', 'Kamis, 14 Januari, pukul 23.59 WIB'],
+    'the first minute, with a different day in UTC' => ['2027-01-14 17:00:00', 'Jumat, 15 Januari, pukul 00.00 WIB'],
+]);
 
 test('the email about a booking after the time limit says that a cancel does not return the credit', function () {
     $this->travelTo('2027-01-14 13:00:01');
 
     bookR3(sawInTime: false);
 
-    expect(sentEmails()[0]->getTextBody())->toContain('Kredit tidak kembali jika batal.')->not->toContain('paling lambat');
+    expect(sentEmails()[0]->getTextBody())->toContain('Kredit tidak kembali jika batal.')->not->toContain('Kredit kembali');
 });
 
 test('the email about a cancel says what happened to the credit', function (string $time, bool $isInTime, Language $language, string $subject, string $text) {
@@ -118,7 +121,7 @@ test('the email about a cancel says what happened to the credit', function (stri
     [, $email] = sentEmails();
     expect($email->getTo()[0]->toString())->toBe($this->member->email)
         ->and($email->getSubject())->toBe($subject)
-        ->and($email->getTextBody())->toContain($text);
+        ->and($email->getTextBody())->toContain('R3')->toContain($text);
     $this->get(linkIn($email))->assertRedirect('/bookings?show=old');
 })->with([
     'in time, Indonesian' => [
@@ -194,6 +197,17 @@ test('an email that could not go out in time does not tell something that is not
     bookR3();
     $this->travelTo('2027-01-15 01:00:01');
     expect(sentEmails())->toHaveCount(1);
+});
+
+test('the email about a cancel goes out also after the start, because the member needs the record', function () {
+    $booking = bookR3();
+    sentEmails();
+    $this->travelTo('2027-01-15 00:59:30');
+    cancelR3($booking, expectsCredit: false);
+
+    $this->travelTo('2027-01-15 01:01:00');
+
+    expect(sentEmails()[1]->getTextBody())->toContain('jadi kredit Anda hangus.');
 });
 
 test('the emails have no name of a person', function () {

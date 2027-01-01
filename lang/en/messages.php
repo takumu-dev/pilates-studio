@@ -48,13 +48,13 @@ return [
     ],
     'cancelled_in_time' => [
         'subject' => 'Booking cancelled: :class, :day',
-        'text' => 'Your booking of :class on :day at :time, at :location, is cancelled. The cancel was in time, so your credit returned.',
+        'text' => 'Your booking of spot :spot in :class on :day at :time, at :location, is cancelled. The cancel was in time, so your credit returned.',
         'button' => 'See my bookings',
         'note' => 'If you did not ask for this cancel, contact the studio.',
     ],
     'cancelled_late' => [
         'subject' => 'Booking cancelled: :class, :day',
-        'text' => 'Your booking of :class on :day at :time, at :location, is cancelled. The cancel was after the time limit, so your credit is lost.',
+        'text' => 'Your booking of spot :spot in :class on :day at :time, at :location, is cancelled. The cancel was after the time limit, so your credit is lost.',
         'button' => 'See my bookings',
         'note' => 'If you did not ask for this cancel, contact the studio.',
     ],

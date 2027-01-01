@@ -33,7 +33,7 @@ beforeEach(function () {
 /**
  * @param  array<string, mixed>  $values
  */
-function bookedClass(array $values = []): int
+function makeBooking(array $values = []): int
 {
     return BookingFactory::new()->createOne([
         'session_id' => test()->session,
@@ -55,7 +55,7 @@ function reminded(): array
 }
 
 test('the reminder goes out one day before the session, and not earlier', function () {
-    bookedClass();
+    makeBooking();
 
     $this->travelTo('2027-01-14 00:55:00');
     runScheduler();
@@ -68,7 +68,7 @@ test('the reminder goes out one day before the session, and not earlier', functi
 
 test('the reminder is in the language of the member, with the time at the location', function (Language $language, string $subject, string $text) {
     $this->member->update(['language' => $language]);
-    $booking = bookedClass();
+    $booking = makeBooking();
 
     $this->travelTo('2027-01-14 01:00:00');
     runScheduler();
@@ -82,18 +82,18 @@ test('the reminder is in the language of the member, with the time at the locati
         Language::Indonesian,
         'Pengingat: Reformer Basic, Jumat, 15 Januari, 08.00 WIB',
         'Jangan lupa sesi Anda: Reformer Basic, Jumat, 15 Januari, pukul 08.00 WIB, di Kemang. Tempat Anda R3. '
-            .'Batalkan paling lambat Kamis, 14 Januari, 20.00 WIB supaya kredit kembali.',
+            .'Kredit kembali jika batal sampai Kamis, 14 Januari, 20.00 WIB.',
     ],
     [
         Language::English,
         'Reminder: Reformer Basic, Friday, January 15, 08:00 WIB',
         'Do not forget your session: Reformer Basic on Friday, January 15 at 08:00 WIB, at Kemang. Your spot is R3. '
-            .'You get your credit back if you cancel until Thursday, January 14, 20:00 WIB.',
+            .'The credit returns if you cancel until Thursday, January 14, 20:00 WIB.',
     ],
 ]);
 
 test('the reminder goes out one time when its task runs again', function () {
-    bookedClass();
+    makeBooking();
 
     foreach (['2027-01-14 01:00:00', '2027-01-14 01:00:30', '2027-01-14 01:05:00', '2027-01-14 20:00:00'] as $time) {
         $this->travelTo($time);
@@ -104,7 +104,7 @@ test('the reminder goes out one time when its task runs again', function () {
 });
 
 test('a late task still sends the reminder until the start of the session', function (string $time, int $count) {
-    bookedClass();
+    makeBooking();
 
     $this->travelTo($time);
     runScheduler();
@@ -118,7 +118,7 @@ test('a late task still sends the reminder until the start of the session', func
 
 test('there is no reminder for a booking that is made less than one day before the session', function (string $madeAt, int $count) {
     $this->travelTo($madeAt);
-    bookedClass();
+    makeBooking();
 
     $this->travelTo('2027-01-14 01:05:00');
     runScheduler();
@@ -132,7 +132,7 @@ test('there is no reminder for a booking that is made less than one day before t
 ]);
 
 test('only an active booking gets a reminder', function (BookingState $state) {
-    bookedClass(['state' => $state]);
+    makeBooking(['state' => $state]);
 
     $this->travelTo('2027-01-14 01:00:00');
     runScheduler();
@@ -141,8 +141,8 @@ test('only an active booking gets a reminder', function (BookingState $state) {
 })->with([BookingState::CancelledInTime, BookingState::CancelledLate, BookingState::CancelledByStudio]);
 
 test('a member who cancelled and booked the same session again gets one reminder', function () {
-    bookedClass(['state' => BookingState::CancelledInTime]);
-    bookedClass();
+    makeBooking(['state' => BookingState::CancelledInTime]);
+    makeBooking();
 
     $this->travelTo('2027-01-14 01:00:00');
     runScheduler();
@@ -151,7 +151,7 @@ test('a member who cancelled and booked the same session again gets one reminder
 });
 
 test('a cancel at the same moment as the task stops the reminder', function (Closure $runTask) {
-    $booking = bookedClass();
+    $booking = makeBooking();
     $this->travelTo('2027-01-14 01:00:00');
     $cancel = fn () => $this->actingAs($this->member)
         ->post("/bookings/{$booking}/cancel", ['expects_credit' => true])
@@ -173,7 +173,7 @@ test('a cancel at the same moment as the task stops the reminder', function (Clo
 ]);
 
 test('a cancelled session gives no reminder', function () {
-    bookedClass();
+    makeBooking();
     DB::table('sessions')->update(['cancelled_at' => now()]);
 
     $this->travelTo('2027-01-14 01:00:00');
@@ -183,12 +183,12 @@ test('a cancelled session gives no reminder', function () {
 });
 
 test('each member of a session gets a reminder, and a member gets one for each session', function () {
-    bookedClass();
-    bookedClass([
+    makeBooking();
+    makeBooking([
         'member_id' => User::factory()->createOne(['email' => 'sari@example.com'])->id,
         'spot_id' => SpotFactory::new()->createOne(['room_id' => $this->room, 'column' => 2])->id,
     ]);
-    bookedClass(['session_id' => SessionFactory::new()->createOne(['room_id' => $this->room, 'starts_at' => '2027-01-15 03:00:00'])->id]);
+    makeBooking(['session_id' => SessionFactory::new()->createOne(['room_id' => $this->room, 'starts_at' => '2027-01-15 03:00:00'])->id]);
 
     $this->travelTo('2027-01-14 03:00:00');
     runScheduler();
