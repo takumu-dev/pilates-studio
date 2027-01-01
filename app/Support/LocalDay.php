@@ -38,6 +38,25 @@ final readonly class LocalDay implements JsonSerializable, Stringable
     }
 
     /**
+     * @return int the number of the day in its month, from 1 to 31
+     */
+    public function dayOfMonth(): int
+    {
+        return $this->day->day;
+    }
+
+    /**
+     * @param  int  $dayOfMonth  from 1 to 31
+     * @return self this day of the next month, or the last day when the next month is too short
+     */
+    public function inNextMonth(int $dayOfMonth): self
+    {
+        $month = $this->day->firstOfMonth()->addMonth();
+
+        return new self($month->addDays(min($dayOfMonth, $month->daysInMonth) - 1));
+    }
+
+    /**
      * @return self the Monday of the week of this day
      */
     public function monday(): self

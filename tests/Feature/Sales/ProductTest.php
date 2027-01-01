@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->dago = LocationFactory::new()->createOne(['name' => 'Dago'])->id;
     $this->owner = User::factory()->withRoles(Role::Owner)->withTwoFactor()->createOne(['name' => 'Larasati Hadi']);
     $this->form = [
-        'name' => '10 Sesi', 'credit_kind' => 'private', 'credits' => 10, 'valid_days' => 120, 'price' => 6_000_000,
+        'type' => 'package', 'name' => '10 Sesi', 'credit_kind' => 'private', 'credits' => 10, 'valid_days' => 120, 'price' => 6_000_000,
         'locations' => [$this->dago, $this->kemang],
     ];
     $this->actingAs($this->owner);
@@ -27,6 +27,7 @@ test('an owner adds a package with its terms', function () {
         ->and($products[0]['isOnSale'])->toBeTrue()
         ->and($products[0]['details'])->toBe([
             'name' => '10 Sesi',
+            'type' => 'package',
             'creditKind' => 'private',
             'credits' => 10,
             'validDays' => 120,
@@ -61,6 +62,8 @@ test('a wrong form saves no product', function (string $field, mixed $value) {
     $this->post('/products', [...$this->form, $field => $value])->assertSessionHasErrors($field);
     expect($this->get('/products')->inertiaProps('products'))->toBe([]);
 })->with([
+    'no type' => ['type', null],
+    'an unknown type' => ['type', 'voucher'],
     'no name' => ['name', ''],
     'an unknown kind of credit' => ['credit_kind', 'gold'],
     'no credits' => ['credits', 0],

@@ -18,6 +18,7 @@ import SessionHeader from '@/modules/booking/SessionHeader.vue';
 import SpotMap from '@/modules/booking/SpotMap.vue';
 import SpotTakenAlert from '@/modules/booking/SpotTakenAlert.vue';
 import type { Booking, BookingTerms } from '@/modules/booking/types';
+import { creditsName } from '@/modules/credits/describe';
 import type { Member } from '@/modules/people/types';
 import { spotKindNames } from '@/modules/places/names';
 import type { Room } from '@/modules/places/types';
@@ -278,7 +279,7 @@ onBeforeUnmount(
                                     {{ t('booking.for_member.credit_from') }}
                                 </dt>
                                 <dd class="text-right wrap-anywhere">
-                                    {{ terms.credits.name }}
+                                    {{ creditsName(terms.credits) }}
                                 </dd>
                             </div>
                             <div class="flex justify-between gap-4">

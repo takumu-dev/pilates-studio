@@ -11,6 +11,7 @@ use App\Modules\Sales\Actions\SaveProduct;
 use App\Modules\Sales\Actions\SetProductSale;
 use App\Modules\Sales\Data\ProductData;
 use App\Modules\Sales\Queries\ListProducts;
+use App\Support\Refusal;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Lang;
@@ -47,6 +48,9 @@ final class ProductController extends Controller
         ]);
     }
 
+    /**
+     * @throws Refusal
+     */
     public function store(ProductRequest $request, #[CurrentUser] User $user, SaveProduct $saveProduct): RedirectResponse
     {
         $saveProduct->handle($user->id, null, $request->details());
@@ -62,6 +66,9 @@ final class ProductController extends Controller
         ]);
     }
 
+    /**
+     * @throws Refusal
+     */
     public function update(int $product, ProductRequest $request, #[CurrentUser] User $user, SaveProduct $saveProduct): RedirectResponse
     {
         $saveProduct->handle($user->id, $product, $request->details());

@@ -51,6 +51,7 @@ final readonly class ListMemberCredits
             $credits[$purchase->memberId][] = new MemberCredits(
                 $batch->id,
                 $purchase->product->name,
+                $purchase->product->type,
                 $batch->kind,
                 $purchase->product->locationIds,
                 $added,

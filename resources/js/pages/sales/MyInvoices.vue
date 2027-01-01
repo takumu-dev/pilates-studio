@@ -4,6 +4,13 @@ import PageTitle from '@/components/PageTitle.vue';
 import { t } from '@/lib/texts';
 import InvoiceList from '@/modules/sales/InvoiceList.vue';
 import type { Invoice } from '@/modules/sales/types';
+import { index as credits } from '@/routes/credits';
+
+defineOptions({
+    layout: () => ({
+        back: { title: t('credits.mine'), href: credits() },
+    }),
+});
 
 defineProps<{
     invoices: Invoice[];

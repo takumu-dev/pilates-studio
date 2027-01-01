@@ -6,6 +6,7 @@ import {
     locationName,
     paymentMethodNames,
     productContents,
+    productName,
     validLocations,
 } from '@/modules/sales/names';
 import type { ProductSaleValue, SalesChange } from '@/modules/sales/types';
@@ -31,7 +32,7 @@ export function describeSalesChange(
 
     if ('creditKind' in value) {
         return [
-            value.name,
+            productName(value),
             productContents(value),
             validLocations(value.locationIds, locations),
             rupiah(value.price),
@@ -41,7 +42,7 @@ export function describeSalesChange(
     if ('product' in value) {
         return [
             value.invoice,
-            value.product,
+            productName({ type: value.productType, name: value.product }),
             rupiah(value.total),
             locationName(value.locationId, locations),
         ].join(', ');

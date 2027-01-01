@@ -6,6 +6,7 @@ namespace Database\Factories\Modules\Sales\Models;
 
 use App\Models\User;
 use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Sales\Data\ProductType;
 use App\Modules\Sales\Models\Purchase;
 use App\Support\Rupiah;
 use Database\Factories\Modules\Places\Models\LocationFactory;
@@ -30,6 +31,7 @@ final class PurchaseFactory extends Factory
             'product_id' => ProductFactory::new(),
             'location_id' => LocationFactory::new(),
             'product_name' => '10 Kelas',
+            'product_type' => ProductType::Package,
             'credit_kind' => CreditKind::Group,
             'credits' => 10,
             'valid_days' => 60,

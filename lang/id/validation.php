@@ -195,6 +195,7 @@ return [
         'end' => 'waktu selesai',
         'minutes' => 'lama',
         'repeat_until' => 'tanggal terakhir',
+        'type' => 'jenis produk',
         'credit_kind' => 'jenis kredit',
         'credits' => 'jumlah kredit',
         'valid_days' => 'masa berlaku',

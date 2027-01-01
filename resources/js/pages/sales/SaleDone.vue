@@ -11,7 +11,11 @@ import { t } from '@/lib/texts';
 import type { Member } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
-import { locationName, validLocations } from '@/modules/sales/names';
+import {
+    locationName,
+    productName,
+    validLocations,
+} from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { schedule } from '@/routes';
 import { show } from '@/routes/invoices';
@@ -34,7 +38,7 @@ const rows = computed(() => {
     const { product, paidOn, lastValidOn } = props.invoice;
 
     return [
-        { name: t('sales.product'), value: product.name },
+        { name: t('sales.product'), value: productName(product) },
         ...(paidOn && lastValidOn
             ? [
                   {

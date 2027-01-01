@@ -153,7 +153,7 @@ test('the front desk searches for a member, adds the member, and the member acce
         ->assertDontSee('Buka member ini')
         ->press('Simpan saja')
         ->assertSee('Email belum dikonfirmasi')
-        ->assertSee('Jual paket supaya Sari bisa ikut kelas.')
+        ->assertSee('Jual membership atau paket supaya Sari bisa ikut kelas.')
         ->assertSee('0812 5550 0188 · Kemang')
         ->assertScript('document.documentElement.scrollWidth <= 360')
         ->assertScript('getComputedStyle(document.querySelector("[data-sonner-toast]")).opacity', '1')

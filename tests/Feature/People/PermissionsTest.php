@@ -70,6 +70,7 @@ dataset('permissions', [
     'change a product' => ['PUT', '/products/{product}', [Role::Owner]],
     'stop the sale of a product' => ['DELETE', '/products/{product}/sale', [Role::Owner]],
     'start the sale of a product again' => ['PUT', '/products/{product}/sale', [Role::Owner]],
+    'see the own credits' => ['GET', '/credits', [Role::Member]],
     'see the own invoices' => ['GET', '/invoices', [Role::Member]],
     'see the schedule' => ['GET', '/schedule', Role::cases()],
 ]);
