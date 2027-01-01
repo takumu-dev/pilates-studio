@@ -6,6 +6,8 @@ namespace App\Modules\People\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Booking\Data\BookingData;
+use App\Modules\Booking\Queries\ListMemberBookings;
 use App\Modules\Credits\Queries\ListMemberCredits;
 use App\Modules\People\Actions\AddMember;
 use App\Modules\People\Actions\RemindMember;
@@ -96,6 +98,7 @@ final class MemberController extends Controller
         FindAccess $findAccess,
         FindMemberAccount $findMemberAccount,
         ListMemberInvoices $listMemberInvoices,
+        ListMemberBookings $listMemberBookings,
     ): Response {
         $access = $findAccess->get($user->id);
 
@@ -103,6 +106,10 @@ final class MemberController extends Controller
             'member' => $this->find($member),
             'account' => $findMemberAccount->get($member),
             'credits' => $this->listMemberCredits->get([$member])[$member],
+            'bookings' => array_values(array_filter(
+                $listMemberBookings->get($member),
+                fn (BookingData $booking): bool => $booking->isNext,
+            )),
             'invoices' => array_values(array_filter(
                 $listMemberInvoices->get($member),
                 fn (InvoiceData $invoice): bool => $access->may(Permission::Sell, $invoice->locationId),

@@ -13,6 +13,7 @@ final readonly class SessionData
      */
     public function __construct(
         public int $id,
+        public SessionKind $kind,
         public int $roomId,
         public string $classType,
         public int $classTypeId,

@@ -68,6 +68,7 @@ return [
         'roles' => 'Role',
         'location' => 'Location',
         'class_type' => 'Class type',
+        'booking_settings' => 'Booking settings',
         'product' => 'Product',
         'product_sale' => 'Sale of a product',
         'sale' => 'Sale',

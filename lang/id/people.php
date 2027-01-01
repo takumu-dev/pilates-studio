@@ -68,6 +68,7 @@ return [
         'roles' => 'Peran',
         'location' => 'Lokasi',
         'class_type' => 'Jenis kelas',
+        'booking_settings' => 'Pengaturan booking',
         'product' => 'Produk',
         'product_sale' => 'Penjualan produk',
         'sale' => 'Penjualan',

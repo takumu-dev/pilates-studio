@@ -27,6 +27,7 @@ const kinds: Record<Change['kind'], () => string> = {
     roles: () => t('people.history.roles'),
     location: () => t('people.history.location'),
     class_type: () => t('people.history.class_type'),
+    booking_settings: () => t('people.history.booking_settings'),
     product: () => t('people.history.product'),
     product_sale: () => t('people.history.product_sale'),
     sale: () => t('people.history.sale'),
@@ -97,6 +98,11 @@ function describe(change: Change, time: 'oldValue' | 'newValue'): string {
             return describeLocation(change[time]);
         case 'class_type':
             return describeClassType(change[time]);
+        case 'booking_settings':
+            return t('booking.settings.value', {
+                hours: change[time].cancelHours,
+                days: change[time].daysAhead,
+            });
         case 'roles':
             return describeRoles(change[time]);
         default:

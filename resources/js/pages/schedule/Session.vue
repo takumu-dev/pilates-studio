@@ -36,6 +36,7 @@ import type { Room, TimeZone } from '@/modules/places/types';
 import type { Instructor, Overlap, Session } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
 import { create as book } from '@/routes/bookings';
+import { create as bookForMember } from '@/routes/member-bookings';
 import { cancel, update } from '@/routes/sessions';
 
 type Props = {
@@ -305,6 +306,11 @@ function saveCancel() {
                     </DialogContent>
                 </Dialog>
             </template>
+            <Button v-if="can('book_for_members')" as-child>
+                <Link :href="bookForMember(session.id)">{{
+                    t('booking.for_member.title')
+                }}</Link>
+            </Button>
             <Button v-if="can('book_for_self')" variant="outline" as-child>
                 <Link :href="book(session.id)">{{
                     t('schedule.book_for_self')

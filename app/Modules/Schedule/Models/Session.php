@@ -52,6 +52,7 @@ final class Session extends Model
     {
         return new SessionData(
             $this->id,
+            $this->kind,
             $this->room_id,
             $this->classType->name,
             $this->class_type_id,

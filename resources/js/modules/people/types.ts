@@ -1,3 +1,4 @@
+import type { BookingSettings } from '@/modules/booking/types';
 import type { Location, LocationDetails } from '@/modules/places/types';
 import type { SalesChange } from '@/modules/sales/types';
 import type { ClassTypeDetails } from '@/modules/schedule/types';
@@ -18,6 +19,7 @@ export type Permission =
     | 'sell'
     | 'manage_products'
     | 'book_for_self'
+    | 'book_for_members'
     | 'see_own_invoices';
 
 export type Access = {
@@ -74,6 +76,11 @@ export type Change = {
           kind: 'class_type';
           oldValue: Partial<ClassTypeDetails>;
           newValue: ClassTypeDetails;
+      }
+    | {
+          kind: 'booking_settings';
+          oldValue: BookingSettings;
+          newValue: BookingSettings;
       }
     | SalesChange
 );

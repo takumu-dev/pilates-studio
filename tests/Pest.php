@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use App\Modules\Credits\Data\CreditEntryType;
 use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Places\Queries\ListLocations;
 use Database\Factories\Modules\Credits\Models\CreditBatchFactory;
 use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Database\Factories\Modules\Sales\Models\PurchaseFactory;
@@ -25,10 +26,25 @@ pest()->extend(TestCase::class)
 
 pest()->extend(TestCase::class)->in('Architecture');
 
-function addCredits(User $member, int $credits, CreditKind $kind = CreditKind::Group): void
+/**
+ * The credits are valid at all locations that exist now.
+ *
+ * @param  array<string, mixed>  $batch  other values for the batch, for example its days
+ */
+function addCredits(User $member, int $credits, CreditKind $kind = CreditKind::Group, array $batch = []): void
 {
-    $purchase = PurchaseFactory::new()->createOne(['member_id' => $member->id]);
-    $batch = CreditBatchFactory::new()->createOne(['purchase_id' => $purchase->id, 'kind' => $kind]);
+    $locations = array_column(resolve(ListLocations::class)->get(), 'id');
+    addCreditsAt($locations, $member, $credits, $kind, $batch);
+}
+
+/**
+ * @param  list<int>  $locationIds
+ * @param  array<string, mixed>  $batch
+ */
+function addCreditsAt(array $locationIds, User $member, int $credits, CreditKind $kind = CreditKind::Group, array $batch = []): void
+{
+    $purchase = PurchaseFactory::new()->validAt(...$locationIds)->createOne(['member_id' => $member->id]);
+    $batch = CreditBatchFactory::new()->createOne(['purchase_id' => $purchase->id, 'kind' => $kind, ...$batch]);
     CreditEntryFactory::new()->create(['credit_batch_id' => $batch->id, 'amount' => $credits + 1]);
     CreditEntryFactory::new()->create([
         'credit_batch_id' => $batch->id,
@@ -43,6 +59,16 @@ function memberWithCredits(int $credits, CreditKind $kind = CreditKind::Group): 
     addCredits($member, $credits, $kind);
 
     return $member;
+}
+
+/**
+ * What the page of a booking sends.
+ *
+ * @return array<string, mixed>
+ */
+function bookingForm(int $spotId, int $version = 1, bool $sawInTime = true, int $sawHours = 12): array
+{
+    return ['spot_id' => $spotId, 'version' => $version, 'cancel_hours' => $sawHours, 'saw_in_time' => $sawInTime];
 }
 
 /**
@@ -117,8 +143,13 @@ function sendTogether(array $requests): array
                     clearstatcache();
                 }
 
-                $request();
-                $message = session()->get(SessionKey::FLASH_DATA)['toast']['message'] ?? 'no message';
+                $response = $request();
+                $flash = session()->get(SessionKey::FLASH_DATA);
+                $message = match (true) {
+                    $response->isServerError() => 'server error',
+                    isset($flash['takenSpot']) => "{$flash['takenSpot']} is taken",
+                    default => $flash['toast']['message'] ?? 'no message',
+                };
             } catch (Throwable $error) {
                 $message = $error->getMessage();
             }

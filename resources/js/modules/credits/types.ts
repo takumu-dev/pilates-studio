@@ -10,5 +10,6 @@ export type MemberCredits = {
     added: number;
     left: number;
     /** For example "2027-01-02". */
+    firstValidOn: string;
     lastValidOn: string;
 };

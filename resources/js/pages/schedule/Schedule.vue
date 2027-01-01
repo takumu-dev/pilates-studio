@@ -29,8 +29,10 @@ import type {
 } from '@/modules/schedule/types';
 import { schedule } from '@/routes';
 import { create } from '@/routes/bookings';
+import { create as createForMember } from '@/routes/member-bookings';
+import { show as memberPage } from '@/routes/members';
 
-const props = defineProps<{
+type Props = {
     locations: ScheduleLocation[];
     /** Null when the studio has no location. */
     locationId: number | null;
@@ -40,11 +42,31 @@ const props = defineProps<{
     classTypes: ClassType[];
     instructors: Instructor[];
     sessions: ScheduledSession[];
-    /** The sessions in which this user has a spot. */
+    /** The staff user chooses a session for this member. */
+    member: { id: number; name: string } | null;
+    /** The sessions in which this user, or the member, has a spot. */
     bookedSessionIds: number[];
-}>();
+};
+
+defineOptions({
+    layout: ({ member }: Props) => ({
+        back: member
+            ? {
+                  title: t('booking.for_member.title'),
+                  href: memberPage(member.id),
+              }
+            : undefined,
+    }),
+});
+
+const props = defineProps<Props>();
 
 const { can } = useAccess();
+
+const bookingPage = (sessionId: number) =>
+    props.member
+        ? createForMember(sessionId, { query: { member: props.member.id } })
+        : create(sessionId);
 
 const location = computed(() =>
     props.locations.find(({ id }) => id === props.locationId),
@@ -86,7 +108,7 @@ const rows = computed(() =>
                 isOpen,
                 // A member can always look at an own spot.
                 hasLink:
-                    can('book_for_self') &&
+                    (props.member !== null || can('book_for_self')) &&
                     (isOpen ||
                         props.bookedSessionIds.includes(scheduled.session.id)),
             };
@@ -100,6 +122,7 @@ function changeLocation(event: Event) {
             query: {
                 location: (event.target as HTMLSelectElement).value,
                 day: props.day ?? undefined,
+                member: props.member?.id,
             },
         }),
         {},
@@ -129,6 +152,13 @@ watch(
         v-if="location && day"
         class="grid w-full max-w-3xl grid-cols-1 gap-4 pb-8"
     >
+        <p v-if="member" class="font-semibold text-primary">
+            {{
+                t('booking.for_member.choose_session', {
+                    name: member.name,
+                })
+            }}
+        </p>
         <header class="grid gap-1.5">
             <div
                 class="relative flex items-center gap-2 justify-self-start rounded-lg has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
@@ -176,7 +206,13 @@ watch(
                 :day="tile"
                 :chosen="tile === day"
                 :href="
-                    schedule({ query: { location: location.id, day: tile } })
+                    schedule({
+                        query: {
+                            location: location.id,
+                            day: tile,
+                            member: member?.id,
+                        },
+                    })
                 "
                 class="w-15 shrink-0"
             />
@@ -231,7 +267,7 @@ watch(
             >
                 <component
                     :is="hasLink ? Link : 'div'"
-                    :href="hasLink ? create(session.id) : undefined"
+                    :href="hasLink ? bookingPage(session.id) : undefined"
                     class="flex items-center gap-4 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [a]:hover:bg-accent"
                     :class="{ 'text-muted-foreground': !isOpen }"
                 >

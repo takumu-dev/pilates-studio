@@ -202,5 +202,11 @@ return [
         'product' => 'produk',
         'location' => 'lokasi',
         'sale_key' => 'nomor formulir',
+        'spot_id' => 'tempat',
+        'member_id' => 'member',
+        'saw_in_time' => 'batas pembatalan',
+        'expects_credit' => 'batas pembatalan',
+        'cancel_hours' => 'batas pembatalan',
+        'days_ahead' => 'jumlah hari',
     ],
 ];

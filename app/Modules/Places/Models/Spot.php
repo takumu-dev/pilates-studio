@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Places\Models;
 
+use App\Modules\Places\Data\SpotData;
 use App\Modules\Places\Data\SpotDetails;
 use App\Modules\Places\Data\SpotKind;
 use Carbon\CarbonImmutable;
@@ -26,6 +27,11 @@ final class Spot extends Model
 {
     /** @use HasFactory<SpotFactory> */
     use HasFactory;
+
+    public function toData(): SpotData
+    {
+        return new SpotData($this->id, $this->kind, $this->label, $this->row, $this->column);
+    }
 
     public function isSameSpot(SpotDetails $details): bool
     {

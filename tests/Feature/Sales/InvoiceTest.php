@@ -10,7 +10,6 @@ use App\Support\Refusal;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Sales\Models\InvoiceFactory;
 use Database\Factories\Modules\Sales\Models\ProductFactory;
-use Database\Factories\Modules\Schedule\Models\SessionFactory;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Page;
 
@@ -122,7 +121,7 @@ test('an invoice that is paid does not take a second payment', function () {
         ->toThrow(Refusal::class);
 
     expect($this->actingAs($this->rani)->get("/invoices/{$invoice}")->inertiaProps('payments'))->toHaveCount(1)
-        ->and($this->actingAs($this->dewi)->get(route('bookings.create', SessionFactory::new()->createOne()->id))->inertiaProps('credits'))->toBe(10);
+        ->and($this->get("/members/{$this->dewi->id}")->inertiaProps('credits.0.left'))->toBe(10);
 });
 
 // No page records a payment of an open invoice at this time, so this test calls the public action.

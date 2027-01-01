@@ -40,6 +40,7 @@ return [
         'note' => 'A recorded payment cannot change. :name gets the invoice by email.',
     ],
     'done' => [
+        'book' => 'Book a class for :name',
         'title' => ':count credits are active for :name',
         'received' => ':total received at the front desk of :location.',
         'sent' => 'The invoice :number goes out by email.',

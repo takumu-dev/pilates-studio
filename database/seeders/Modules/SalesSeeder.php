@@ -33,27 +33,31 @@ final class SalesSeeder extends Seeder
         [$kemang, $dago] = array_column(resolve(ListLocations::class)->get(), 'id');
         $owner = $this->personId('larasati');
         $opening = new ProductDetails('Paket Pembukaan', CreditKind::Group, 5, 30, Rupiah::fromInt(950_000), [$kemang]);
+        $package = new ProductDetails('10 Kelas', CreditKind::Group, 10, 60, Rupiah::fromInt(2_250_000), [$kemang]);
 
         foreach ([
             $opening,
             new ProductDetails('1 Kelas', CreditKind::Group, 1, 30, Rupiah::fromInt(250_000), [$kemang, $dago]),
-            new ProductDetails('10 Kelas', CreditKind::Group, 10, 60, Rupiah::fromInt(2_250_000), [$kemang]),
+            $package,
             new ProductDetails('1 Sesi Privat', CreditKind::Private, 1, 30, Rupiah::fromInt(750_000), [$kemang, $dago]),
             new ProductDetails('5 Sesi Privat', CreditKind::Private, 5, 90, Rupiah::fromInt(3_250_000), [$kemang, $dago]),
         ] as $product) {
             $saveProduct->handle($owner, null, $product);
         }
 
-        $openingId = array_find(
+        [$openingId, $packageId] = array_map(fn (ProductDetails $details): int => array_find(
             resolve(ListProducts::class)->get(),
-            fn (ProductData $product): bool => $product->details->name === $opening->name,
-        )->id ?? 0;
+            fn (ProductData $product): bool => $product->details->name === $details->name,
+        )->id ?? 0, [$opening, $package]);
 
         $members = User::factory()->count(5)->create()->map(fn (User $member): int => $member->id);
 
         foreach ([$this->personId('test'), ...$members] as $memberId) {
             $sellProduct->handle($this->personId('rani'), $memberId, $openingId, $kemang, $opening->fingerprint(), Str::uuid()->toString());
         }
+
+        // This member has bookings in the demo data.
+        $sellProduct->handle($this->personId('rani'), $this->personId('sri.dewi'), $packageId, $kemang, $package->fingerprint(), Str::uuid()->toString());
 
         $setProductSale->handle($owner, $openingId, isOnSale: false);
     }

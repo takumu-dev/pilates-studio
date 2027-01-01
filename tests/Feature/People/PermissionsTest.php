@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\People\Data\Role;
+use Database\Factories\Modules\Booking\Models\BookingFactory;
 use Database\Factories\Modules\Places\Models\LocationFactory;
 use Database\Factories\Modules\Places\Models\RoomFactory;
+use Database\Factories\Modules\Places\Models\SpotFactory;
 use Database\Factories\Modules\Sales\Models\InvoiceFactory;
 use Database\Factories\Modules\Sales\Models\ProductFactory;
 use Database\Factories\Modules\Schedule\Models\ClassTypeFactory;
@@ -38,7 +40,17 @@ dataset('permissions', [
     'open the room map for a change' => ['GET', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
     'change a room map' => ['PUT', '/locations/rooms/{room}', [Role::Owner, Role::Manager]],
     'open the room map to book a spot' => ['GET', '/sessions/{session}/book', [Role::Member]],
+    'check a booking' => ['GET', '/sessions/{session}/book/{spot}', [Role::Member]],
     'book a spot for oneself' => ['POST', '/sessions/{session}/bookings', [Role::Member]],
+    'see the own bookings' => ['GET', '/bookings', [Role::Member]],
+    'open an own booking' => ['GET', '/bookings/{ownBooking}', [Role::Member]],
+    'cancel an own booking' => ['POST', '/bookings/{ownBooking}/cancel', [Role::Member]],
+    'open the room map to book for a member' => ['GET', '/sessions/{session}/book-for-member', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'book for a member' => ['POST', '/sessions/{session}/member-bookings', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'open the booking of a member' => ['GET', '/member-bookings/{booking}', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'cancel the booking of a member' => ['POST', '/member-bookings/{booking}/cancel', [Role::Owner, Role::Manager, Role::FrontDesk]],
+    'see the settings of the bookings' => ['GET', '/studio-settings', [Role::Owner]],
+    'change the settings of the bookings' => ['PUT', '/studio-settings', [Role::Owner]],
     'open the form for a new class' => ['GET', '/sessions/new', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'make a class' => ['POST', '/sessions', [Role::Owner, Role::Manager, Role::FrontDesk]],
     'open a session' => ['GET', '/sessions/{session}', [Role::Owner, Role::Manager, Role::FrontDesk]],
@@ -67,12 +79,16 @@ test('only the roles with the permission can do this', function (string $method,
 
     foreach (Role::cases() as $role) {
         $user = User::factory()->withRoles($role, $kemang)->withTwoFactor()->createOne();
+        $session = SessionFactory::new()->createOne([
+            'room_id' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
+        ])->id;
         $status = $this->actingAs($user)->call($method, strtr($path, [
             '{person}' => User::factory()->invited()->withRoles(Role::Instructor, $kemang)->createOne()->id,
             '{member}' => User::factory()->invited()->createOne()->id,
-            '{session}' => SessionFactory::new()->createOne([
-                'room_id' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,
-            ])->id,
+            '{session}' => $session,
+            '{spot}' => SpotFactory::new()->createOne()->id,
+            '{booking}' => BookingFactory::new()->createOne(['session_id' => $session])->id,
+            '{ownBooking}' => BookingFactory::new()->createOne(['member_id' => $user->id])->id,
             '{type}' => ClassTypeFactory::new()->createOne()->id,
             '{location}' => $kemang,
             '{room}' => RoomFactory::new()->createOne(['location_id' => $kemang])->id,

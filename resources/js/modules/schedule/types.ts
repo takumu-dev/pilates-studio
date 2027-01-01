@@ -3,6 +3,7 @@ import type { RoomSummary, TimeZone } from '@/modules/places/types';
 /** A time is in UTC, for example "2027-01-02T01:00:00.000000Z". */
 export type Session = {
     id: number;
+    kind: 'group' | 'private';
     roomId: number;
     classType: string;
     classTypeId: number;

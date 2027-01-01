@@ -55,6 +55,7 @@ final readonly class ListMemberCredits
                 $purchase->product->locationIds,
                 $added,
                 $left,
+                LocalDay::fromString($batch->first_valid_on),
                 LocalDay::fromString($batch->last_valid_on),
             );
         }

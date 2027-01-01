@@ -40,6 +40,7 @@ return [
         'note' => 'Pembayaran yang dicatat tidak bisa diubah. :name menerima invoice lewat email.',
     ],
     'done' => [
+        'book' => 'Booking kelas untuk :name',
         'title' => ':count kredit aktif untuk :name',
         'received' => ':total diterima di resepsionis :location.',
         'sent' => 'Invoice :number dikirim lewat email.',

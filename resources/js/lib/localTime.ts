@@ -11,9 +11,23 @@ function format(
     }).format(new Date(time));
 }
 
-/** The day at the location, for example "Sabtu, 02 Januari 2027". */
+/** The day at the location, for example "Sabtu, 2 Januari 2027". */
 export function localDay(time: string, timeZone: string): string {
-    return format(time, timeZone, { dateStyle: 'full' });
+    return format(time, timeZone, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+}
+
+/** A day in the next weeks at the location, for example "Sabtu, 2 Januari". */
+export function localLongDay(time: string, timeZone: string): string {
+    return format(time, timeZone, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    });
 }
 
 /** The day at the location, for example "2 Jan 2027". */
@@ -58,6 +72,11 @@ export function dayOf(time: string, timeZone: string): string {
 /** The name of a day, for example "Sab" or "Sabtu". */
 export function weekday(day: string, length: 'short' | 'long'): string {
     return format(day, 'UTC', { weekday: length });
+}
+
+/** The short name of the month of a day, for example "Jan". */
+export function monthName(day: string): string {
+    return format(day, 'UTC', { month: 'short' });
 }
 
 /** For example "28 Des 2026 – 3 Jan 2027". */

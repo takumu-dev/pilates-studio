@@ -66,9 +66,12 @@ function groupCredits(User $member): int
 {
     $member->markEmailAsVerified();
 
+    // The credits are valid only at the locations of the product, so the class is at the location of the sale.
+    $room = RoomFactory::new()->createOne(['location_id' => test()->kemang])->id;
+
     return test()->actingAs($member)
-        ->get(route('bookings.create', SessionFactory::new()->createOne()->id))
-        ->inertiaProps('credits');
+        ->get(route('bookings.create', SessionFactory::new()->createOne(['room_id' => $room])->id))
+        ->inertiaProps('terms.credits.left') ?? 0;
 }
 
 test('the page of the sale shows what the member can buy today, with the tax and the valid days', function () {
@@ -117,12 +120,12 @@ test('a sale at the front desk is one step: the invoice is paid and the credits 
 test('the credits of a sold package pay for a booking', function () {
     sell();
     $this->sari->markEmailAsVerified();
-    $room = RoomFactory::new()->createOne();
+    $room = RoomFactory::new()->createOne(['location_id' => $this->kemang]);
     $spot = SpotFactory::new()->createOne(['room_id' => $room->id]);
     $session = SessionFactory::new()->createOne(['room_id' => $room->id]);
 
-    $this->actingAs($this->sari)->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1])
-        ->assertInertiaFlash('toast.type', 'success');
+    $this->actingAs($this->sari)->post(route('bookings.store', $session->id), bookingForm($spot->id))
+        ->assertRedirectContains('/bookings/');
     expect(groupCredits($this->sari))->toBe(9);
 });
 

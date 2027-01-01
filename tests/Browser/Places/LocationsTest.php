@@ -92,7 +92,7 @@ test('the page keeps the room map when a spot has a booking', function () {
     $room = RoomFactory::new()->createOne(['location_id' => $kemang, 'rows' => 1, 'columns' => 2]);
     $spot = SpotFactory::new()->createOne(['room_id' => $room->id, 'label' => 'R1', 'row' => 1, 'column' => 1]);
     $session = SessionFactory::new()->createOne(['room_id' => $room->id]);
-    $this->actingAs(memberWithCredits(1))->post(route('bookings.store', $session->id), ['spot_id' => $spot->id, 'version' => 1]);
+    $this->actingAs(memberWithCredits(1))->post(route('bookings.store', $session->id), bookingForm($spot->id));
 
     $this->actingAs(User::factory()->withRoles(Role::Manager, $kemang)->withTwoFactor()->createOne());
     visit("/locations/rooms/{$room->id}")->resize(360, 740)

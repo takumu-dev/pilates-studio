@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Credits\Data\CreditEntryType;
 use Database\Factories\Modules\Credits\Models\CreditEntryFactory;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 // These tests go around the application: the database itself must refuse the wrong data.
@@ -32,3 +33,13 @@ test('the database refuses an amount that does not agree with the type of the en
     'a removed credit above zero' => [CreditEntryType::Removed, 1],
     'nothing' => [CreditEntryType::Used, 0],
 ]);
+
+test('the database refuses a second return of one used credit', function () {
+    $used = CreditEntryFactory::new()->create(['type' => CreditEntryType::Used, 'amount' => -1]);
+    $return = fn () => CreditEntryFactory::new()->create([
+        'credit_batch_id' => $used->credit_batch_id, 'type' => CreditEntryType::Returned, 'returns_entry_id' => $used->id,
+    ]);
+    $return();
+
+    expect(fn () => DB::transaction($return))->toThrow(UniqueConstraintViolationException::class);
+});
