@@ -40,4 +40,28 @@ return [
         'button' => 'See the payment',
         'note' => 'If you did not buy anything, contact the studio.',
     ],
+    'booked' => [
+        'subject' => 'Booked: :class, :day',
+        'text' => 'You have spot :spot in :class on :day at :time, at :location. :cancel',
+        'button' => 'See my booking',
+        'note' => 'If you did not ask for this booking, contact the studio.',
+    ],
+    'cancelled_in_time' => [
+        'subject' => 'Booking cancelled: :class, :day',
+        'text' => 'Your booking of :class on :day at :time, at :location, is cancelled. The cancel was in time, so your credit returned.',
+        'button' => 'See my bookings',
+        'note' => 'If you did not ask for this cancel, contact the studio.',
+    ],
+    'cancelled_late' => [
+        'subject' => 'Booking cancelled: :class, :day',
+        'text' => 'Your booking of :class on :day at :time, at :location, is cancelled. The cancel was after the time limit, so your credit is lost.',
+        'button' => 'See my bookings',
+        'note' => 'If you did not ask for this cancel, contact the studio.',
+    ],
+    'reminder' => [
+        'subject' => 'Reminder: :class, :day, :time',
+        'text' => 'Do not forget your session: :class on :day at :time, at :location. Your spot is :spot. :cancel',
+        'button' => 'See my booking',
+        'note' => 'If you cannot come, cancel the booking. Your spot is then free for a different member.',
+    ],
 ];
