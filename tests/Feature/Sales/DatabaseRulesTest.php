@@ -71,6 +71,16 @@ test('the database refuses terms and amounts that are not possible', function (s
 })->with([
     'no credits' => ['products', ['credits' => 0], 'products_terms_are_possible'],
     'no valid days' => ['products', ['valid_days' => 0], 'products_terms_are_possible'],
+    'a package without valid days' => ['products', ['valid_days' => null], 'products_terms_are_possible'],
+    'a membership with valid days' => ['products', ['type' => 'membership'], 'products_terms_are_possible'],
+    'a membership with private credits' => ['products', ['type' => 'membership', 'valid_days' => null, 'credit_kind' => 'private'], 'products_terms_are_possible'],
+    'an unknown type' => ['products', ['type' => 'voucher'], 'products_terms_are_possible'],
+    'a purchase of a package without valid days' => ['purchases', ['sale_key' => null, 'valid_days' => null], 'purchases_terms_are_possible'],
+    'a purchase of a membership with valid days' => ['purchases', ['sale_key' => null, 'product_type' => 'membership'], 'purchases_terms_are_possible'],
+    'a purchase of a membership with private credits' => ['purchases', ['sale_key' => null, 'product_type' => 'membership', 'valid_days' => null, 'credit_kind' => 'private'], 'purchases_terms_are_possible'],
+    'a purchase of an unknown type' => ['purchases', ['sale_key' => null, 'product_type' => 'voucher'], 'purchases_terms_are_possible'],
+    'a purchase without credits' => ['purchases', ['sale_key' => null, 'credits' => 0], 'purchases_terms_are_possible'],
+    'a purchase with a price below zero' => ['purchases', ['sale_key' => null, 'price_rupiah' => -1], 'purchases_terms_are_possible'],
     'a price below zero' => ['products', ['price_rupiah' => -1], 'products_terms_are_possible'],
     'more tax than the total' => ['invoices', ['number' => 'X', 'tax_rupiah' => 2_250_001], 'invoices_amounts_are_possible'],
 ]);

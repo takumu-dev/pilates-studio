@@ -4,6 +4,7 @@ import { ChevronRight } from '@lucide/vue';
 import { dayText } from '@/lib/localTime';
 import { rupiah } from '@/lib/rupiah';
 import InvoiceState from '@/modules/sales/InvoiceState.vue';
+import { productName } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
 
@@ -22,7 +23,7 @@ defineProps<{
             >
                 <span class="min-w-0 flex-1 wrap-anywhere">
                     <span class="block font-semibold">{{
-                        invoice.product.name
+                        productName(invoice.product)
                     }}</span>
                     <span class="block text-sm text-muted-foreground">
                         {{ invoice.number }},

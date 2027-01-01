@@ -22,7 +22,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { rupiah } from '@/lib/rupiah';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
-import type { CreditKind, Product } from '@/modules/sales/types';
+import type { CreditKind, Product, ProductType } from '@/modules/sales/types';
 import { index, resume, stop, store, update } from '@/routes/products';
 
 defineOptions({
@@ -41,7 +41,16 @@ const title = props.product
     ? t('sales.products.change_title')
     : t('sales.products.add');
 const details = props.product?.details;
-const form = useForm({
+const form = useForm<{
+    type: ProductType;
+    name: string;
+    credit_kind: CreditKind;
+    credits: string;
+    valid_days: string;
+    price: number | null;
+    locations: number[];
+}>({
+    type: details?.type ?? 'membership',
     name: details?.name ?? '',
     credit_kind: details?.creditKind ?? 'group',
     credits: String(details?.credits ?? ''),
@@ -49,6 +58,11 @@ const form = useForm({
     price: details?.price ?? null,
     locations: details?.locationIds ?? props.locations.map(({ id }) => id),
 });
+const types: { value: ProductType; label: string }[] = [
+    { value: 'membership', label: t('sales.products.membership') },
+    { value: 'package', label: t('sales.products.package') },
+];
+const isMembership = computed(() => form.type === 'membership');
 const kinds: { value: CreditKind; label: string }[] = [
     { value: 'group', label: t('sales.products.group') },
     { value: 'private', label: t('sales.products.private') },
@@ -100,6 +114,14 @@ function save() {
     >
         <div class="grid min-w-0 gap-4">
             <PageTitle>{{ title }}</PageTitle>
+            <!-- A membership cannot become a package later. -->
+            <SegmentedControl
+                v-if="!product"
+                v-model="form.type"
+                :label="t('sales.products.type')"
+                :options="types"
+                :error="form.errors.type"
+            />
             <FormField
                 id="name"
                 v-slot="field"
@@ -115,16 +137,24 @@ function save() {
                 />
             </FormField>
             <SegmentedControl
+                v-if="!isMembership"
                 v-model="form.credit_kind"
                 :label="t('sales.products.credit_kind')"
                 :options="kinds"
                 :error="form.errors.credit_kind"
             />
-            <div class="grid items-start gap-4 sm:grid-cols-3">
+            <div
+                class="grid items-start gap-4"
+                :class="isMembership ? 'sm:grid-cols-2' : 'sm:grid-cols-3'"
+            >
                 <FormField
                     id="credits"
                     v-slot="field"
-                    :label="t('sales.products.credits')"
+                    :label="
+                        isMembership
+                            ? t('sales.products.credits_month')
+                            : t('sales.products.credits')
+                    "
                     :error="form.errors.credits"
                 >
                     <Input
@@ -136,6 +166,7 @@ function save() {
                     />
                 </FormField>
                 <FormField
+                    v-if="!isMembership"
                     id="valid_days"
                     v-slot="field"
                     :label="t('sales.products.valid_days')"
@@ -152,7 +183,11 @@ function save() {
                 <FormField
                     id="price"
                     v-slot="field"
-                    :label="t('sales.products.price')"
+                    :label="
+                        isMembership
+                            ? t('sales.products.price_month')
+                            : t('sales.products.price')
+                    "
                     :help="t('sales.products.price_help')"
                     :error="form.errors.price"
                 >
@@ -191,7 +226,15 @@ function save() {
                 <h2 class="text-lg font-bold">
                     {{ form.name || t('sales.product') }}
                 </h2>
-                <p v-if="price" class="mt-2 text-2xl font-bold">{{ price }}</p>
+                <p v-if="isMembership" class="text-md text-muted-foreground">
+                    {{ t('sales.products.membership') }}
+                </p>
+                <p v-if="price" class="mt-2">
+                    <strong class="text-2xl">{{ price }}</strong>
+                    <span v-if="isMembership" class="text-md">{{
+                        t('sales.each_month')
+                    }}</span>
+                </p>
                 <p v-if="pricePerCredit" class="text-md text-muted-foreground">
                     {{
                         t('sales.products.per_credit', {
@@ -209,7 +252,11 @@ function save() {
                 }}
             </Button>
             <p class="text-sm text-muted-foreground">
-                {{ t('sales.products.note') }}
+                {{
+                    isMembership
+                        ? t('sales.products.note_membership')
+                        : t('sales.products.note')
+                }}
             </p>
 
             <Button

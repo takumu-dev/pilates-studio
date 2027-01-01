@@ -10,7 +10,11 @@ import { rupiah } from '@/lib/rupiah';
 import { t } from '@/lib/texts';
 import DetailRows from '@/modules/sales/DetailRows.vue';
 import InvoiceState from '@/modules/sales/InvoiceState.vue';
-import { paymentMethodNames, productContents } from '@/modules/sales/names';
+import {
+    paymentMethodNames,
+    productContents,
+    productName,
+} from '@/modules/sales/names';
 import type { Invoice, Payment } from '@/modules/sales/types';
 import { index as invoices } from '@/routes/invoices';
 import { index as sales } from '@/routes/sales';
@@ -77,7 +81,9 @@ function print() {
             <section class="grid gap-3">
                 <div class="flex items-start justify-between gap-4">
                     <div class="min-w-0 wrap-anywhere">
-                        <p class="font-semibold">{{ invoice.product.name }}</p>
+                        <p class="font-semibold">
+                            {{ productName(invoice.product) }}
+                        </p>
                         <p class="text-sm text-muted-foreground">
                             {{ productContents(invoice.product) }}
                         </p>

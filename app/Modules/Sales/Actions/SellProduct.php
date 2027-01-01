@@ -60,6 +60,7 @@ final readonly class SellProduct
                 $this->recordChange->handle(ChangeKind::Sale, $userId, $memberId, [], [
                     'invoice' => $invoice->number,
                     'product' => $purchase->product_name,
+                    'productType' => $purchase->product_type,
                     'total' => $invoice->total_rupiah,
                     'locationId' => $locationId,
                 ]);
@@ -112,6 +113,7 @@ final readonly class SellProduct
             'product_id' => $product->id,
             'location_id' => $locationId,
             'product_name' => $terms->name,
+            'product_type' => $terms->type,
             'credit_kind' => $terms->creditKind,
             'credits' => $terms->credits,
             'valid_days' => $terms->validDays,

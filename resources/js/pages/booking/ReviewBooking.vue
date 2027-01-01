@@ -12,6 +12,7 @@ import { limitTime } from '@/modules/booking/describe';
 import LateAlert from '@/modules/booking/LateAlert.vue';
 import SessionCard from '@/modules/booking/SessionCard.vue';
 import type { BookingTerms } from '@/modules/booking/types';
+import { creditsName } from '@/modules/credits/describe';
 import type { MemberCredits } from '@/modules/credits/types';
 import type { Room, Spot } from '@/modules/places/types';
 import type { Session } from '@/modules/schedule/types';
@@ -57,9 +58,11 @@ const limit = computed(() =>
                 <p class="wrap-anywhere">
                     <StrongText
                         :text="
-                            t('booking.credit_from', { product: credits.name })
+                            t('booking.credit_from', {
+                                product: creditsName(credits),
+                            })
                         "
-                        :strong="credits.name"
+                        :strong="creditsName(credits)"
                     />
                 </p>
             </div>

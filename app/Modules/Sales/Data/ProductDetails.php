@@ -14,14 +14,17 @@ use App\Support\Rupiah;
 final readonly class ProductDetails
 {
     /**
-     * @param  Rupiah  $price  with the tax
+     * @param  int  $credits  for a membership, the credits of each month
+     * @param  int|null  $validDays  null for a membership, which is valid for a month
+     * @param  Rupiah  $price  with the tax. For a membership, the price of each month.
      * @param  list<int>  $locationIds  the locations where a member can use the credits, from the lowest number
      */
     public function __construct(
         public string $name,
+        public ProductType $type,
         public CreditKind $creditKind,
         public int $credits,
-        public int $validDays,
+        public ?int $validDays,
         public Rupiah $price,
         public array $locationIds,
     ) {}
@@ -33,6 +36,7 @@ final readonly class ProductDetails
     {
         return [
             'name' => $this->name,
+            'type' => $this->type,
             'creditKind' => $this->creditKind,
             'credits' => $this->credits,
             'validDays' => $this->validDays,
@@ -51,10 +55,13 @@ final readonly class ProductDetails
     }
 
     /**
-     * The first valid day is one of the days: 30 days from 1 March end on 30 March.
+     * The first valid day is one of the days: 30 days from 1 March end on 30 March. For a membership, this
+     * is the last day of the first month.
      */
     public function lastValidOn(LocalDay $firstValidOn): LocalDay
     {
-        return $firstValidOn->addDays($this->validDays - 1);
+        return $this->validDays === null
+            ? new MembershipMonth($firstValidOn, $firstValidOn->dayOfMonth())->lastDay
+            : $firstValidOn->addDays($this->validDays - 1);
     }
 }

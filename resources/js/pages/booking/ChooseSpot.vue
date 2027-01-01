@@ -10,6 +10,7 @@ import SessionHeader from '@/modules/booking/SessionHeader.vue';
 import SpotMap from '@/modules/booking/SpotMap.vue';
 import SpotTakenAlert from '@/modules/booking/SpotTakenAlert.vue';
 import type { Booking, BookingTerms } from '@/modules/booking/types';
+import { creditsName } from '@/modules/credits/describe';
 import { spotKindNames } from '@/modules/places/names';
 import type { Room } from '@/modules/places/types';
 import type { Session } from '@/modules/schedule/types';
@@ -129,7 +130,7 @@ const chosen = computed(() =>
                         <span class="text-muted-foreground">{{
                             t('booking.credits_left', {
                                 count: terms.credits.left,
-                                product: terms.credits.name,
+                                product: creditsName(terms.credits),
                             })
                         }}</span>
                     </p>

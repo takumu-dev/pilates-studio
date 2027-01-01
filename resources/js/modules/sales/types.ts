@@ -1,11 +1,18 @@
 export type CreditKind = 'group' | 'private';
 
+/** A package has credits for a number of days. A membership has new group credits each month. */
+export type ProductType = 'package' | 'membership';
+
 export type ProductDetails = {
     name: string;
+    /** Changes in the history from before the memberships have no type. They are about packages. */
+    type?: ProductType;
     creditKind: CreditKind;
+    /** For a membership, the credits of each month. */
     credits: number;
-    validDays: number;
-    /** In rupiah, with the tax. */
+    /** Null for a membership. */
+    validDays: number | null;
+    /** In rupiah, with the tax. For a membership, the price of each month. */
     price: number;
     locationIds: number[];
 };
@@ -74,6 +81,8 @@ export type SalesChange =
           newValue: {
               invoice: string;
               product: string;
+              /** Sales from before the memberships have no type. They are packages. */
+              productType?: ProductType;
               total: number;
               locationId: number;
           };

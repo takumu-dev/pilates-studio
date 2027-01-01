@@ -2,7 +2,7 @@
 
 A web application for a Pilates studio with one or more locations. Members book a specific reformer or mat on their phones. The studio sells packages and memberships, records payments, and calculates instructor pay.
 
-The application is in early development. There is no release yet. At this time, a new member can sign up, give consent for the personal data, and confirm the email address. The front desk can find a member, or add a member who then gets an invitation. Each user can sign in and use two-factor sign-in. An owner or a manager invites the staff and the instructors, and each role sees only its own pages. The owner makes the locations, and the owner and the managers draw the room maps. The staff plan group classes on a weekly schedule and can repeat a class each week. The application refuses two classes at the same time for one instructor or in one room. The owner makes the packages, and the front desk sells them: the member pays, the credits start, and the member gets a numbered invoice by email. A member sees one day at one location, books a spot in a class up to 30 days ahead, and pays with the credit that expires first. A cancel 12 hours or more before the start returns the credit. The owner can change both numbers. The front desk books and cancels for a member with the same rules. Each user selects Indonesian or English for the pages and the emails.
+The application is in early development. There is no release yet. At this time, a new member can sign up, give consent for the personal data, and confirm the email address. The front desk can find a member, or add a member who then gets an invitation. Each user can sign in and use two-factor sign-in. An owner or a manager invites the staff and the instructors, and each role sees only its own pages. The owner makes the locations, and the owner and the managers draw the room maps. The staff plan group classes on a weekly schedule and can repeat a class each week. The application refuses two classes at the same time for one instructor or in one room. The owner makes the packages and the memberships, and the front desk sells them: the member pays, the credits start, and the member gets a numbered invoice by email. A package has credits for a number of days. A membership has group credits for one month from the payment day, and there is no renewal yet. Each member sees the own credits and their last valid day. A member sees one day at one location, books a spot in a class up to 30 days ahead, and pays with the credit that expires first. A cancel 12 hours or more before the start returns the credit. The owner can change both numbers. The front desk books and cancels for a member with the same rules. Each user selects Indonesian or English for the pages and the emails.
 
 It uses Laravel 13, Vue 3 with Inertia 3, PostgreSQL 18 and FrankenPHP.
 
@@ -36,6 +36,7 @@ Then sign in with one of these addresses and the password `password`:
 | --- | --- |
 | `test@example.com` | Member with 5 credits and one invoice |
 | `sri.dewi@example.com` | Member with a package of 10 classes and old bookings in each state |
+| `maya@example.com` | Member with a membership of 8 classes each month |
 | `dewi.anggraini@example.com` | Member without credits |
 | `ayu@example.com` | Instructor |
 | `rani@example.com` | Front desk at Kemang |

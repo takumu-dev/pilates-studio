@@ -20,6 +20,7 @@ export type Permission =
     | 'manage_products'
     | 'book_for_self'
     | 'book_for_members'
+    | 'see_own_credits'
     | 'see_own_invoices';
 
 export type Access = {

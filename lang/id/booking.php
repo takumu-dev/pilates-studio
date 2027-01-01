@@ -111,7 +111,7 @@ return [
         'class' => 'Kelas',
         'time' => 'Waktu',
         'spot' => 'Tempat',
-        'left' => ':count grup di paket ini',
+        'left' => ':count grup di pembelian ini',
         'book_other' => 'Booking sesi lain',
         'open_member' => 'Buka halaman :name',
         'choose_session' => 'Pilih sesi untuk :name',

@@ -196,7 +196,7 @@ test('a later change of the tax rate does not change an old invoice', function (
 test('a purchase keeps the terms from the time of the sale', function () {
     $invoice = soldInvoice(sell());
     $this->actingAs($this->owner)->put("/products/{$this->package->id}", [
-        'name' => '8 Kelas', 'credit_kind' => 'private', 'credits' => 8, 'valid_days' => 10, 'price' => 1_000_000,
+        'type' => 'package', 'name' => '8 Kelas', 'credit_kind' => 'private', 'credits' => 8, 'valid_days' => 10, 'price' => 1_000_000,
         'locations' => [$this->dago],
     ])->assertRedirect('/products');
 
@@ -222,12 +222,12 @@ test('nobody can buy a product after the stop, and old purchases continue', func
 test('the sale stops when the product changed after the staff user opened the page', function (array $change) {
     $seen = $this->actingAs($this->rani)->get("/sales/new/{$this->sari->id}")->inertiaProps('offers.0.terms');
     $this->actingAs($this->owner)->put("/products/{$this->package->id}", [
-        'name' => '10 Kelas', 'credit_kind' => 'group', 'credits' => 10, 'valid_days' => 60, 'price' => 2_250_000,
+        'type' => 'package', 'name' => '10 Kelas', 'credit_kind' => 'group', 'credits' => 10, 'valid_days' => 60, 'price' => 2_250_000,
         'locations' => [$this->kemang], ...$change,
     ])->assertRedirect('/products');
 
     sell(['terms' => $seen])->assertRedirect("/sales/new/{$this->sari->id}")->assertInertiaFlash('toast', [
-        'type' => 'error', 'message' => '10 Kelas baru saja berubah. Belum ada yang dicatat. Cek paket dan harganya lagi.',
+        'type' => 'error', 'message' => '10 Kelas baru saja berubah. Belum ada yang dicatat. Cek produk dan harganya lagi.',
     ]);
     expect(groupCredits($this->sari))->toBe(0);
 
@@ -352,7 +352,8 @@ test('the history has the sale and the payment', function () {
             'kind' => 'sale', 'changedBy' => 'Rani Wijaya', 'person' => 'Sari Utami', 'oldValue' => [],
         ])
         ->and($changes[1]['newValue'])->toEqual([
-            'invoice' => 'KMG-2026-0001', 'product' => '10 Kelas', 'total' => 2_250_000, 'locationId' => $this->kemang,
+            'invoice' => 'KMG-2026-0001', 'product' => '10 Kelas', 'productType' => 'package', 'total' => 2_250_000,
+            'locationId' => $this->kemang,
         ]);
 });
 

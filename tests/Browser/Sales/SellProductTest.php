@@ -39,7 +39,7 @@ test('the front desk sells a package on a phone, and the member prints the invoi
         ->assertSee('Email belum dikonfirmasi')
         ->assertSee('60 hari, hanya Kemang')
         ->assertSee('30 hari, semua lokasi')
-        ->assertButtonDisabled('Pilih paket dulu')
+        ->assertButtonDisabled('Pilih produk dulu')
         ->click('10 Kelas')
         ->assertSee('Rp2.250.000')
         ->assertScript('document.documentElement.scrollWidth <= 360')
@@ -151,6 +151,7 @@ test('an owner adds a package, changes it and stops its sale on a phone', functi
 
     visit('/products')->resize(360, 740)
         ->click('Tambah produk')
+        ->click('Paket')
         ->fill('name', '10 Sesi Privat')
         ->click('Sesi privat')
         ->fill('credits', '10')
@@ -178,5 +179,56 @@ test('an owner adds a package, changes it and stops its sale on a phone', functi
         ->press('Jual lagi')
         ->assertPathIs('/products')
         ->assertDontSee('Dihentikan')
+        ->assertNoJavaScriptErrors();
+});
+
+test('an owner adds a membership, and the front desk sells it on a phone', function () {
+    $this->actingAs($this->owner);
+    visit('/products/new')->resize(360, 740)
+        ->assertDontSee('Berlaku (hari)')
+        ->fill('name', '8 Kelas')
+        ->fill('credits', '8')
+        ->fill('price', '1600000')
+        ->assertSee('Rp200.000 per kredit')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->assertNoAccessibilityIssues()
+        ->press('Simpan dan mulai jual')
+        ->assertPathIs('/products')
+        ->assertSee('8 kredit grup per bulan')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->click('[aria-label="Ubah 8 Kelas"]')
+        ->assertSee('Kredit grup per bulan')
+        ->assertDontSee('Jenis produk')
+        ->assertNoJavaScriptErrors();
+    auth()->logout();
+
+    $this->actingAs($this->rani);
+    visit("/sales/new/{$this->sari->id}")->resize(360, 740)
+        ->assertSee('Rp1.600.000/bulan')
+        ->click('8 Kelas')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->assertNoAccessibilityIssues()
+        ->click('@sell')
+        ->assertSee('8 kredit aktif untuk Sari')
+        ->assertSee('Membership 8 Kelas')
+        ->assertNoAccessibilityIssues()
+        ->navigate('/sales')
+        ->assertSee('Membership 8 Kelas')
+        ->assertNoJavaScriptErrors();
+    auth()->logout();
+
+    $this->sari->markEmailAsVerified();
+    $this->actingAs($this->sari);
+    visit('/schedule')->resize(360, 740)
+        ->click('nav.bottom-0 a[href$="/credits"]')
+        ->assertSee('Kredit saya')
+        ->assertSee('Membership 8 Kelas')
+        ->assertSee('dari 8 kredit')
+        ->assertSee('Berlaku sampai')
+        ->assertScript('document.documentElement.scrollWidth <= 360')
+        ->assertNoAccessibilityIssues()
+        ->click('Invoice saya')
+        ->assertPathIs('/invoices')
+        ->assertSee('Membership 8 Kelas')
         ->assertNoJavaScriptErrors();
 });

@@ -111,7 +111,7 @@ return [
         'class' => 'Class',
         'time' => 'Time',
         'spot' => 'Spot',
-        'left' => ':count group in this package',
+        'left' => ':count group in this purchase',
         'book_other' => 'Book a different session',
         'open_member' => 'Open the page of :name',
         'choose_session' => 'Choose a session for :name',

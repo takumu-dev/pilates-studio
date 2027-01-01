@@ -14,7 +14,12 @@ import { t } from '@/lib/texts';
 import type { Member } from '@/modules/people/types';
 import type { Location } from '@/modules/places/types';
 import DetailRows from '@/modules/sales/DetailRows.vue';
-import { creditKindNames, locationName, saleTerm } from '@/modules/sales/names';
+import {
+    creditKindNames,
+    locationName,
+    productName,
+    saleTerm,
+} from '@/modules/sales/names';
 import type { SaleOffer } from '@/modules/sales/types';
 import { index as findMember, show } from '@/routes/members';
 import { create, store } from '@/routes/sales';
@@ -39,13 +44,28 @@ const props = defineProps<{
 const [firstName = props.member.name] = props.member.name.split(' ');
 const groups = computed(() =>
     [
-        { kind: 'group', title: t('sales.sale.group_packages') },
-        { kind: 'private', title: t('sales.sale.private_packages') },
+        {
+            type: 'membership',
+            kind: 'group',
+            title: t('sales.products.memberships'),
+        },
+        {
+            type: 'package',
+            kind: 'group',
+            title: t('sales.sale.group_packages'),
+        },
+        {
+            type: 'package',
+            kind: 'private',
+            title: t('sales.sale.private_packages'),
+        },
     ]
         .map((group) => ({
             ...group,
             offers: props.offers.filter(
-                ({ product }) => product.details.creditKind === group.kind,
+                ({ product: { details } }) =>
+                    details.type === group.type &&
+                    details.creditKind === group.kind,
             ),
         }))
         .filter(({ offers }) => offers.length > 0),
@@ -62,16 +82,23 @@ const rows = computed(() => {
     }
 
     const { product, tax, firstValidOn, lastValidOn } = chosen.value;
+    const isMembership = product.details.type === 'membership';
+    const credits = {
+        count: product.details.credits,
+        kind: creditKindNames[product.details.creditKind](),
+    };
 
     return [
         {
             name: t('sales.credits'),
-            value: t('sales.credit_amount', {
-                count: product.details.credits,
-                kind: creditKindNames[product.details.creditKind](),
-            }),
+            value: isMembership
+                ? t('sales.credit_amount_month', credits)
+                : t('sales.credit_amount', credits),
         },
-        { name: t('sales.valid'), value: dayRange(firstValidOn, lastValidOn) },
+        {
+            name: isMembership ? t('sales.first_month') : t('sales.valid'),
+            value: dayRange(firstValidOn, lastValidOn),
+        },
         {
             name: t('sales.sale_location'),
             value: locationName(props.location.id, props.locations),
@@ -175,7 +202,7 @@ function sell() {
             <p v-if="offers.length === 0">{{ t('sales.sale.no_products') }}</p>
             <fieldset
                 v-for="group in groups"
-                :key="group.kind"
+                :key="group.title"
                 class="grid min-w-0"
             >
                 <legend class="mb-3 text-lg font-bold">
@@ -205,9 +232,15 @@ function sell() {
                                 }}</span
                             >
                         </span>
-                        <span class="font-bold">{{
-                            rupiah(product.details.price)
-                        }}</span>
+                        <span class="text-right">
+                            <strong>{{
+                                rupiah(product.details.price)
+                            }}</strong><span
+                                v-if="product.details.type === 'membership'"
+                                class="text-sm"
+                                >{{ t('sales.each_month') }}</span
+                            >
+                        </span>
                     </label>
                 </div>
             </fieldset>
@@ -220,7 +253,7 @@ function sell() {
             <template v-if="chosen">
                 <div class="max-lg:hidden">
                     <h2 class="text-lg font-bold wrap-anywhere">
-                        {{ chosen.product.details.name }}
+                        {{ productName(chosen.product.details) }}
                     </h2>
                     <DetailRows :rows="rows" />
                 </div>

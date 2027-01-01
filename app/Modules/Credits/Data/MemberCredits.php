@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Credits\Data;
 
+use App\Modules\Sales\Data\ProductType;
 use App\Support\LocalDay;
 
 /**
@@ -20,6 +21,7 @@ final readonly class MemberCredits
     public function __construct(
         public int $id,
         public string $name,
+        public ProductType $productType,
         public CreditKind $kind,
         public array $locationIds,
         public int $added,

@@ -1,25 +1,21 @@
 <script setup lang="ts">
+import { countCredits } from '@/modules/credits/describe';
 import type { MemberCredits } from '@/modules/credits/types';
 import { creditKindNames } from '@/modules/sales/names';
-import type { CreditKind } from '@/modules/sales/types';
 
-const props = defineProps<{
+defineProps<{
     credits: MemberCredits[];
 }>();
-
-function count(kind: CreditKind): number {
-    return props.credits
-        .filter((batch) => batch.kind === kind)
-        .reduce((sum, { left }) => sum + left, 0);
-}
 </script>
 
 <!-- For example "4 grup, 2 privat". -->
 <template>
     <p class="text-sm">
-        <strong class="text-base">{{ count('group') }}</strong>
+        <strong class="text-base">{{ countCredits(credits, 'group') }}</strong>
         {{ creditKindNames.group() }},
-        <strong class="text-base">{{ count('private') }}</strong>
+        <strong class="text-base">{{
+            countCredits(credits, 'private')
+        }}</strong>
         {{ creditKindNames.private() }}
     </p>
 </template>

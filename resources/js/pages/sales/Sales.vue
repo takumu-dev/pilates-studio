@@ -8,7 +8,7 @@ import { rupiah } from '@/lib/rupiah';
 import { t } from '@/lib/texts';
 import type { Location } from '@/modules/places/types';
 import InvoiceState from '@/modules/sales/InvoiceState.vue';
-import { locationName } from '@/modules/sales/names';
+import { locationName, productName } from '@/modules/sales/names';
 import type { Invoice } from '@/modules/sales/types';
 import { show } from '@/routes/invoices';
 import { index as findMember } from '@/routes/members';
@@ -91,7 +91,7 @@ defineProps<{
                         members[invoice.memberId]
                     }}</span>
                     <span role="cell">
-                        {{ invoice.product.name }}
+                        {{ productName(invoice.product) }}
                         <span class="block text-sm text-muted-foreground">{{
                             locationName(invoice.locationId, locations)
                         }}</span>
