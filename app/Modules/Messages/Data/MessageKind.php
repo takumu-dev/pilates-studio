@@ -15,4 +15,8 @@ enum MessageKind: string
     case MemberInvitation = 'messages.member_invitation';
     case Invoice = 'messages.invoice';
     case PaymentReceived = 'messages.payment_received';
+    case Booked = 'messages.booked';
+    case CancelledInTime = 'messages.cancelled_in_time';
+    case CancelledLate = 'messages.cancelled_late';
+    case Reminder = 'messages.reminder';
 }

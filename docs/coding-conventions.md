@@ -168,7 +168,7 @@ $this->sendMessage->handle($memberId, new LinkMessage(MessageKind::NewPassword, 
 - `float()` and `double()` columns are not permitted, because they round their values. **[checked]**
 - A time is in UTC, in the database and in PHP. The column has the type `timestamp`, and its name ends with `_at`.
 - A day is a day at a location, in the type `App\Support\LocalDay`. The column has the type `date`, and its name ends with `_on`. A day has no time zone.
-- Only `Places` knows the time zones. It answers three questions: which day is it now at this location, on which day is this time at this location, and which time in UTC is this clock time on this day. Other code does not use `today()`, `startOfDay()`, `setTimezone()` and similar calls, because they give the day in UTC. **[checked]**
+- Only `Places` knows the time zones. It answers four questions: which day is it now at this location, on which day is this time at this location, which time in UTC is this clock time on this day, and how does an email write this time at this location. Other code does not use `today()`, `startOfDay()`, `setTimezone()` and similar calls, because they give the day in UTC. **[checked]**
 - `Rupiah` and `LocalDay` do not change after they are made. They accept no value that is not valid, and their methods give a new value.
 
 ## Names and texts

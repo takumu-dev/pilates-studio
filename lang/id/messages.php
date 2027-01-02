@@ -40,4 +40,28 @@ return [
         'button' => 'Lihat pembayaran',
         'note' => 'Jika Anda tidak membeli apa pun, hubungi studio.',
     ],
+    'booked' => [
+        'subject' => 'Booking berhasil: :class, :day',
+        'text' => 'Anda punya tempat :spot di :class: :day, pukul :time, di :location. :cancel',
+        'button' => 'Lihat booking saya',
+        'note' => 'Jika Anda tidak meminta booking ini, hubungi studio.',
+    ],
+    'cancelled_in_time' => [
+        'subject' => 'Booking dibatalkan: :class, :day',
+        'text' => 'Booking Anda untuk tempat :spot di :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini tepat waktu, jadi kredit Anda kembali.',
+        'button' => 'Lihat booking saya',
+        'note' => 'Jika Anda tidak meminta pembatalan ini, hubungi studio.',
+    ],
+    'cancelled_late' => [
+        'subject' => 'Booking dibatalkan: :class, :day',
+        'text' => 'Booking Anda untuk tempat :spot di :class, :day, pukul :time, di :location sudah dibatalkan. Pembatalan ini melewati batas waktu, jadi kredit Anda hangus.',
+        'button' => 'Lihat booking saya',
+        'note' => 'Jika Anda tidak meminta pembatalan ini, hubungi studio.',
+    ],
+    'reminder' => [
+        'subject' => 'Pengingat: :class, :day, :time',
+        'text' => 'Jangan lupa sesi Anda: :class, :day, pukul :time, di :location. Tempat Anda :spot. :cancel',
+        'button' => 'Lihat booking saya',
+        'note' => 'Jika Anda tidak bisa datang, batalkan booking ini supaya tempatnya bisa dipakai member lain.',
+    ],
 ];

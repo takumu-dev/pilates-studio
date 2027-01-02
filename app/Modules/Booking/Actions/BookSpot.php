@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Booking\Actions;
 
+use App\Modules\Booking\Bookings\BookingMessage;
 use App\Modules\Booking\Data\BookingState;
 use App\Modules\Booking\Data\BookingTerms;
 use App\Modules\Booking\Data\BookSpotRefusal;
@@ -13,6 +14,8 @@ use App\Modules\Booking\Queries\FindBookingTerms;
 use App\Modules\Booking\Queries\ListTakenSpots;
 use App\Modules\Credits\Actions\UseCredit;
 use App\Modules\Credits\Data\CreditKind;
+use App\Modules\Messages\Actions\SendMessage;
+use App\Modules\Messages\Data\MessageKind;
 use App\Modules\People\Actions\LockMember;
 use App\Modules\People\Data\Permission;
 use App\Modules\People\Queries\FindAccess;
@@ -44,6 +47,7 @@ final readonly class BookSpot
         private HoldSession $holdSession,
         private LockMember $lockMember,
         private UseCredit $useCredit,
+        private SendMessage $sendMessage,
     ) {}
 
     /**
@@ -86,7 +90,7 @@ final readonly class BookSpot
                     $this->findLocalDay->get($locationId, $session->startsAt),
                 );
 
-                return Booking::query()->create([
+                $bookingId = Booking::query()->create([
                     'session_id' => $sessionId,
                     'spot_id' => $spotId,
                     'member_id' => $memberId,
@@ -94,6 +98,9 @@ final readonly class BookSpot
                     'credit_entry_id' => $entryId,
                     'cancel_hours' => $terms->cancelHours,
                 ])->id;
+                $this->sendMessage->handle($memberId, new BookingMessage(MessageKind::Booked, $bookingId, BookingState::Booked));
+
+                return $bookingId;
             });
         } catch (UniqueConstraintViolationException) {
             // A different member was faster, after the check.
